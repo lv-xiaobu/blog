@@ -1,7 +1,7 @@
 ---
 title: "合约调用三步走：先模拟，再估 gas，最后才让钱包弹窗"
 description: "把 simulateContract、estimateGas 和 writeContract 封成一个函数，让用户少付几次失败交易的 gas。"
-date: 2026-12-10
+date: 2025-09-08
 tags: ["Web3", "wagmi", "viem"]
 minutes: 5
 ---

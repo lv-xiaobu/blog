@@ -1,7 +1,7 @@
 ---
 title: "把 AI 认出的 K 线形态画到图上"
 description: "用 lightweight-charts 在 K 线上叠加双顶、头肩、三角、通道这些形态，坐标、图层和实时更新各有各的坑。"
-date: 2026-12-05
+date: 2025-09-26
 tags: ["AI", "图表", "lightweight-charts"]
 minutes: 6
 ---
