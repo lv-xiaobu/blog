@@ -1205,3 +1205,10 @@ html.theme-vt::view-transition-new(root) {
 .ask-input:disabled {
   opacity: 0.6;
 }
+
+/* Netlify 免费套餐会在页面右下角注入一个角标（iframe），这里藏掉。
+   元素 id 来自 Netlify 的注入脚本，对方改名后这条会失效。 */
+#nl-badge-frame,
+#nl-hud-frame {
+  display: none !important;
+}
