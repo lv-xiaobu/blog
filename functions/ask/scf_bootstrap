@@ -1,0 +1,3 @@
+#!/bin/bash
+# 腾讯云 Web 函数的启动文件
+/var/lang/node20/bin/node server.mjs

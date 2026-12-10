@@ -28,6 +28,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+        env:
+          # 问答函数的地址，在仓库 Settings → Variables 里配；没配时问答入口不显示
+          PUBLIC_ASK_ENDPOINT: ${{ vars.PUBLIC_ASK_ENDPOINT }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

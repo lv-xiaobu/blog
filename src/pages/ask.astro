@@ -1,0 +1,70 @@
+---
+import { url } from '../data/url';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = '问问 AI';
+const description = '不想翻页面的话，直接问。它会去查这个博客上的项目和文章再回答。';
+const enabled = Boolean(import.meta.env.PUBLIC_ASK_ENDPOINT);
+const suggestions = [
+  '他平时怎么用 Claude Code？',
+  '凡溢健康有多少代码是 AI 写的？',
+  '他在 dappOS 做了什么？',
+  'Longstock 是怎么 2 天做完的？',
+];
+---
+
+<BaseLayout title={title} description={description}>
+  <section class="wrap pt-32 md:pt-40" aria-labelledby="ask-title">
+    <header class="px-win mb-8 md:mb-12" data-reveal>
+      <p class="px-win-bar"><span data-decode>AI / ASK</span></p>
+      <h1 id="ask-title" class="text-2xl md:text-4xl">{title}</h1>
+      <p class="mt-4 text-muted">{description}</p>
+    </header>
+
+    {
+      enabled ? (
+        <div data-ask data-endpoint={import.meta.env.PUBLIC_ASK_ENDPOINT}>
+          <div class="px-win">
+            <p class="px-win-bar"><span>NPC · AI</span></p>
+            <ol class="ask-log" role="log" aria-live="polite" aria-label="对话记录" data-ask-log tabindex="0" />
+            <div class="ask-empty" data-ask-empty>
+              <p class="label text-muted" style="text-transform:none">可以这样问</p>
+              <ul class="mt-3 flex flex-col gap-3 md:flex-row md:flex-wrap">
+                {suggestions.map((q) => (
+                  <li>
+                    <button type="button" class="btn btn-ghost ask-suggest" data-ask-suggest={q}>{q}</button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <form class="ask-form" data-ask-form>
+              <label class="sr-only" for="ask-input">你的问题</label>
+              <input
+                id="ask-input"
+                class="ask-input"
+                type="text"
+                name="q"
+                maxlength="500"
+                autocomplete="off"
+                placeholder="问点关于他的事"
+                data-ask-input
+              />
+              <button type="submit" class="btn btn-primary" data-ask-send>发送</button>
+            </form>
+          </div>
+          <p class="label mt-6 bg-surface p-3 text-muted" style="text-transform:none">
+            回答由 DeepSeek 生成，只依据这个博客的内容，可能出错，以项目页和文章原文为准。你输入的内容会发给模型服务商。
+          </p>
+        </div>
+      ) : (
+        <div class="px-win" data-reveal>
+          <p class="px-win-bar"><span>NOT READY</span></p>
+          <p>
+            问答还没接通，先看看 <a class="text-accent underline" href={url('/ai')}>AI 工作流</a> 或者
+            <a class="text-accent underline" href={url('/projects')}>全部项目</a>。
+          </p>
+        </div>
+      )
+    }
+  </section>
+</BaseLayout>

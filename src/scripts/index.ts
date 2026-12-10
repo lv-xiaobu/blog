@@ -11,6 +11,7 @@ import { initCopy } from './copy';
 import { initMarquee } from './marquee';
 import { initReading } from './reading';
 import { initFilter } from './filter';
+import { initAsk } from './ask';
 import { initSpidey } from './spidey';
 import { initCity } from './city';
 import { initDissolve } from './dissolve';
@@ -34,4 +35,5 @@ document.addEventListener('astro:page-load', () => {
   initMarquee();
   initReading();
   initFilter();
+  initAsk();
 });
