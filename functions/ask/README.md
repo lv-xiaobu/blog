@@ -37,7 +37,7 @@ ASK_URL=http://localhost:9000 node evals/run.mjs       # 另开一个终端跑�
    ```
 3. 环境变量加一条 `DEEPSEEK_API_KEY`，值是你的 key。key 只放在这里。
 4. 执行超时时间改成 60 秒以上，内存 128MB 够用。
-5. 开启「函数 URL」，认证方式选不鉴权，拿到一个 `https://xxx.tencentscf.com` 形式的公网地址。
+5. 在「函数 URL 配置」里启用公网访问，授权类型选「开放」（选 CAM 的话浏览器调不通），拿到一个 `https://xxx.tencentscf.com` 形式的公网地址。
 6. 验证：
 
    ```bash
