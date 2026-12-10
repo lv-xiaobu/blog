@@ -7,9 +7,13 @@ tags: ["AI", "Claude Code", "工作流"]
 minutes: 7
 ---
 
+import ParallelFlow from '../../components/ParallelFlow.astro';
+
 Longstock 官网有首页、6 个栏目页和 3 个文章详情模板，桌面和 H5 两套设计稿。排期很紧，我没有一块一块地做：首页按区块拆成 11 个单元，11 个 Claude Code 进程同时做，栏目页再分批并行。最后 2 天交付，88 个组件文件。
 
 下面是具体做法，以及几个不这么做就会翻车的地方。
+
+<ParallelFlow />
 
 ## 分工：贵的模型想，便宜的模型做
 

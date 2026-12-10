@@ -1,0 +1,35 @@
+---
+const units = ['header', 'hero', 'ticker', 'why-longstock', 'global-stocks', 'your-assets', 'one-usdt', 'three-steps', 'faq', 'cta-banner', 'footer'];
+---
+
+<figure class="not-prose my-8">
+  <div class="flex flex-col items-stretch">
+    <div class="px-win">
+      <p class="px-win-bar"><span>主会话 · 最好的模型</span></p>
+      <p class="text-muted">读设计稿、定方案、打地基（token、基础组件、占位文件）</p>
+    </div>
+    <span class="font-pixel my-3 text-center text-2xl leading-none text-accent" aria-hidden="true">▼</span>
+    <div class="px-win">
+      <p class="px-win-bar"><span>11 份任务书</span></p>
+      <p class="text-muted">每份写明文件边界、取稿流程、自检范围、回报格式</p>
+    </div>
+    <span class="font-pixel my-3 text-center text-2xl leading-none text-accent" aria-hidden="true">▼</span>
+    <div class="px-win">
+      <p class="px-win-bar"><span>11 个无头进程 · 便宜的模型</span></p>
+      <ul class="flex flex-wrap gap-2" style="list-style:none;padding:0;margin:0">
+        {units.map((u) => <li class="label border-2 border-line bg-warm px-2 py-1 text-accent-ink" style="margin:0;text-transform:none">{u}</li>)}
+      </ul>
+    </div>
+    <span class="font-pixel my-3 text-center text-2xl leading-none text-accent" aria-hidden="true">▼</span>
+    <div class="px-win">
+      <p class="px-win-bar"><span>11 份报告</span></p>
+      <p class="text-muted">改了哪些文件、哪里拿不准、哪些没做、哪些没验证</p>
+    </div>
+    <span class="font-pixel my-3 text-center text-2xl leading-none text-accent" aria-hidden="true">▼</span>
+    <div class="px-win">
+      <p class="px-win-bar"><span>主会话验收</span></p>
+      <p class="text-muted">真实浏览器逐页截图对稿 → 5 轮返工 → 共性问题写回 CLAUDE.md</p>
+    </div>
+  </div>
+  <figcaption class="label mt-4 text-center text-muted" style="text-transform:none">Longstock 首页的并行过程</figcaption>
+</figure>
