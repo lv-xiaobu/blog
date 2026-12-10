@@ -5,6 +5,7 @@ import Button from '../components/Button.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import PostItem from '../components/PostItem.astro';
+import WebCorner from '../components/WebCorner.astro';
 import { site, stats, strengths, skills, marquee, experience } from '../data/site';
 
 const projects = (await getCollection('projects'))
@@ -19,7 +20,9 @@ const posts = (await getCollection('blog'))
   <!-- Hero -->
   <section class="relative flex min-h-[100svh] items-center overflow-hidden pt-28 pb-16" aria-labelledby="hero-title">
     <div class="pointer-events-none absolute inset-0" aria-hidden="true">
-      <div class="hero-grid absolute inset-0"></div>
+      <div class="hero-dots halftone absolute inset-0"></div>
+      <div class="emblem" data-emblem><i></i></div>
+      <WebCorner position="tl" />
       <div class="blob blob-a top-[10%] left-[8%] h-72 w-72 md:h-[26rem] md:w-[26rem]"></div>
       <div class="blob blob-b right-[6%] bottom-[8%] h-64 w-64 md:h-96 md:w-96"></div>
     </div>
@@ -158,9 +161,11 @@ const posts = (await getCollection('blog'))
   }
 
   <!-- 06 Contact -->
-  <section class="section wrap text-center" aria-label="联系">
-    <p class="label text-accent" data-reveal data-decode>06 / CONTACT</p>
-    <h2 class="mt-4 font-serif-sc text-6xl md:text-8xl" data-reveal>聊聊？</h2>
+  <section class="section wrap relative text-center" aria-label="联系">
+    <WebCorner position="br" />
+    <p class="label text-accent" data-reveal data-decode>ISSUE #06 · CONTACT</p>
+    <h2 class="issue-title mx-auto mt-4 font-serif-sc text-6xl md:text-8xl" data-reveal>聊聊？</h2>
+    <p class="label mt-4 text-muted" data-reveal>WITH GREAT POWER COMES GREAT RESPONSIBILITY</p>
     <div class="mt-10" data-reveal>
       <Button variant="primary" data-copy={site.email} aria-label={`复制邮箱 ${site.email}`}>
         <span class="copy-flip">

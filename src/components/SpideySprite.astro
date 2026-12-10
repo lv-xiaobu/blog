@@ -1,0 +1,18 @@
+---
+interface Props {
+  kind: 'hang' | 'stand';
+  scale?: 1 | 2 | 3;
+  label: string;
+}
+// 帧数和单帧尺寸见 doc/05-蜘蛛侠主题.md 素材表
+const SHEETS = {
+  hang: { src: '/spidey/hang-sheet.png', n: 77, w: 82, h: 124 },
+  stand: { src: '/spidey/stand-sheet.png', n: 76, w: 74, h: 119 },
+};
+const { kind, scale = 2, label } = Astro.props;
+const { src, n, w, h } = SHEETS[kind];
+---
+
+<button type="button" class="spidey" data-spidey={kind} aria-label={label} style={`--n:${n};--fw:${w};--fh:${h};--s:${scale}`}>
+  <span class="spidey-frame"><img src={src} alt="" width={n * w * scale} height={h * scale} draggable="false" /></span>
+</button>

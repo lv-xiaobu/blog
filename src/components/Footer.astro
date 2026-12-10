@@ -1,8 +1,14 @@
 ---
 import { site } from '../data/site';
+import SpideySprite from './SpideySprite.astro';
 ---
 
-<footer class="relative z-10 mt-20 border-t border-line py-10 md:mt-[140px]">
+<footer class="relative z-10 mt-36 border-t border-line py-10 md:mt-[140px]">
+  <div class="footer-dots halftone" aria-hidden="true"></div>
+  <div class="wrap pointer-events-none absolute inset-x-0 -top-px -translate-y-full">
+    <div class="md:hidden"><SpideySprite kind="stand" scale={1} label="戳一下蜘蛛侠" /></div>
+    <div class="hidden md:block"><SpideySprite kind="stand" label="戳一下蜘蛛侠" /></div>
+  </div>
   <div class="wrap label flex flex-col gap-2 text-muted sm:flex-row sm:justify-between">
     <p>© {new Date().getFullYear()} {site.name} · {site.nameEn}</p>
     <p>Built with Astro</p>

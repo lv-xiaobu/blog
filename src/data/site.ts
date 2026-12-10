@@ -3,7 +3,7 @@ export const site = {
   nameEn: 'Lv Haigang',
   title: '吕海港 · AI × Web3 前端工程师',
   description: '8 年前端，2022 年起专做 Web3，做过三类 AI 产品的前端，日常用 Claude Code 做主力开发。',
-  tagline: 'FRONTEND ENGINEER · AI × WEB3',
+  tagline: 'YOUR FRIENDLY NEIGHBORHOOD FRONTEND ENGINEER',
   intro: '8 年前端，2022 年起专做 Web3。做过 AI 健康咨询、AI 交易分析、AI 旅行助手的前端，现在用 Claude Code 把一个人的产出做成一个小组的量。',
   email: 'lhg_523@163.com',
   location: '北京',

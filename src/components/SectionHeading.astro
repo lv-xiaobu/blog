@@ -5,12 +5,13 @@ interface Props {
   title: string;
 }
 const { index, label, title } = Astro.props;
+const issue = /^\d+$/.test(index) ? `ISSUE #${index}` : index;
 ---
 
 <div class="mb-10 flex items-end justify-between gap-6 md:mb-14" data-reveal>
   <div>
-    <p class="label text-accent" data-decode>{index} / {label}</p>
-    <h2 class="mt-3 text-3xl md:text-5xl">{title}</h2>
+    <p class="label text-accent" data-decode>{issue} · {label}</p>
+    <h2 class="issue-title mt-3 text-3xl md:text-5xl">{title}</h2>
   </div>
   <slot />
 </div>
