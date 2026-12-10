@@ -2,6 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import CityBackdrop from '../components/CityBackdrop.astro';
 import HangingSpidey from '../components/HangingSpidey.astro';
 import '../styles/global.css';
 
@@ -37,13 +38,10 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
     <ClientRouter />
   </head>
   <body>
-    <div class="noise" aria-hidden="true"></div>
-    <div id="spotlight" class="spotlight" aria-hidden="true" transition:persist="spotlight"></div>
+    <CityBackdrop />
+    <div class="scanlines" aria-hidden="true"></div>
     <div id="cursor" class="cursor" aria-hidden="true" transition:persist="cursor">
-      <i class="cursor-dot"></i><i class="cursor-ring"></i>
-      <svg class="cursor-sense" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <path d="M34.6 14.6A26 26 0 0 1 45.4 14.6M15.3 32A26 26 0 0 1 20.7 22.6M59.3 22.6A26 26 0 0 1 64.7 32" />
-      </svg>
+      <i class="cursor-dot"></i><i class="cursor-brk"></i>
     </div>
     <HangingSpidey />
     <Header />

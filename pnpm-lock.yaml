@@ -20,12 +20,6 @@ importers:
       '@fontsource-variable/jetbrains-mono':
         specifier: ^5.3.1
         version: 5.3.1
-      '@fontsource-variable/noto-serif-sc':
-        specifier: ^5.3.2
-        version: 5.3.2
-      '@fontsource/instrument-serif':
-        specifier: ^5.3.1
-        version: 5.3.1
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.2(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
@@ -312,12 +306,6 @@ packages:
 
   '@fontsource-variable/jetbrains-mono@5.3.1':
     resolution: {integrity: sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg==}
-
-  '@fontsource-variable/noto-serif-sc@5.3.2':
-    resolution: {integrity: sha512-lyLl4QZBve6DaVWpw6kyynjzpZibuStPnBZ8ZTS7DzayI0gTChcFk9LTI3X+ptfELSfHaSd5LMeGUsLZ+kZGIA==}
-
-  '@fontsource/instrument-serif@5.3.1':
-    resolution: {integrity: sha512-Z1xRLMeqGfl774ebhwMG7LeOjheQVb/y8vonL7stYirkT/tKA506JJr2Pa0gwHBaiYMMf6CN+cw9bpPhBKdhHQ==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2121,10 +2109,6 @@ snapshots:
       tslib: 2.9.1
 
   '@fontsource-variable/jetbrains-mono@5.3.1': {}
-
-  '@fontsource-variable/noto-serif-sc@5.3.2': {}
-
-  '@fontsource/instrument-serif@5.3.1': {}
 
   '@img/colour@1.1.0':
     optional: true

@@ -9,11 +9,12 @@ const { id, data } = post;
 const date = data.date.toISOString().slice(0, 10).replaceAll('-', '.');
 ---
 
-<li class="border-b border-line">
-  <a href={`/blog/${id}`} class="group block py-6">
+<li>
+  <a href={`/blog/${id}`} class="group relative block py-4 pl-6">
+    <span class="post-cursor label text-accent" aria-hidden="true">▶</span>
     <div class="flex flex-wrap items-baseline gap-x-6 gap-y-1">
       <time class="label shrink-0 text-muted md:w-[6.5rem]" datetime={data.date.toISOString()}>{date}</time>
-      <h3 class="flex-1 text-lg max-md:order-last max-md:basis-full md:text-xl"><span class="link-u">{data.title}</span></h3>
+      <h3 class="flex-1 text-2xl max-md:order-last max-md:basis-full">{data.title}</h3>
       <span class="label text-muted max-md:ml-auto">{data.minutes} 分钟</span>
     </div>
     <p class="mt-2 text-muted md:pl-[calc(6.5rem+1.5rem)]">{data.description}</p>

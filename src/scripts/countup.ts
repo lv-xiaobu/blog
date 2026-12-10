@@ -1,6 +1,7 @@
 import { animate, inView } from 'motion';
-import { reducedMotion, EASE } from './env';
+import { reducedMotion } from './env';
 
+// P3：整数跳变，无缓动
 export function initCountup() {
   if (reducedMotion()) return;
   document.querySelectorAll<HTMLElement>('[data-countup]').forEach((el) => {
@@ -13,8 +14,8 @@ export function initCountup() {
         if (el.dataset.counted) return;
         el.dataset.counted = '1';
         animate(0 as number, target, {
-          duration: 1.4,
-          ease: EASE,
+          duration: 1,
+          ease: 'linear',
           onUpdate: (v) => (el.textContent = String(Math.round(v))),
         });
       },

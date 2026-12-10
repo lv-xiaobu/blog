@@ -11,14 +11,14 @@ const tags = [...new Set(projects.flatMap((p) => p.data.tags))];
 <BaseLayout title="全部项目" description="按时间整理的全部项目，可按类型筛选。">
   <section class="wrap pt-32 md:pt-40" aria-label="全部项目">
     <SectionHeading index="ALL" label="PROJECTS" title="全部项目" />
-    <div class="mb-8 flex flex-wrap gap-2" role="group" aria-label="按标签筛选" data-filter-bar data-reveal>
+    <div class="mb-8 flex flex-wrap gap-4" role="group" aria-label="按标签筛选" data-filter-bar data-reveal>
       {
         ['all', ...tags].map((t) => (
           <button
             type="button"
             data-filter={t}
             aria-pressed={t === 'all' ? 'true' : 'false'}
-            class="filter-btn label cursor-pointer rounded-full border border-line px-4 py-2 normal-case text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            class="filter-btn btn btn-ghost normal-case"
           >
             {t === 'all' ? '全部' : t}
           </button>
@@ -26,7 +26,7 @@ const tags = [...new Set(projects.flatMap((p) => p.data.tags))];
       }
     </div>
     <p class="sr-only" role="status" data-filter-status></p>
-    <div class="grid gap-5 md:grid-cols-2" data-stagger data-dim-group data-filter-grid>
+    <div class="grid gap-6 md:grid-cols-2" data-stagger data-dim-group data-filter-grid>
       {
         projects.map((p) => (
           <div class="grid" data-tags={p.data.tags.join('|')}>
@@ -42,6 +42,5 @@ const tags = [...new Set(projects.flatMap((p) => p.data.tags))];
   .filter-btn[aria-pressed='true'] {
     background: var(--accent);
     color: var(--accent-ink);
-    border-color: var(--accent);
   }
 </style>

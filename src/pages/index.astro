@@ -5,7 +5,6 @@ import Button from '../components/Button.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import PostItem from '../components/PostItem.astro';
-import WebCorner from '../components/WebCorner.astro';
 import { site, stats, strengths, skills, marquee, experience } from '../data/site';
 
 const projects = (await getCollection('projects'))
@@ -18,54 +17,43 @@ const posts = (await getCollection('blog'))
 
 <BaseLayout title={site.title} description={site.description}>
   <!-- Hero -->
-  <section class="relative flex min-h-[100svh] items-center overflow-hidden pt-28 pb-16" aria-labelledby="hero-title">
-    <div class="pointer-events-none absolute inset-0" aria-hidden="true">
-      <div class="hero-dots halftone absolute inset-0"></div>
-      <div class="emblem" data-emblem><i></i></div>
-      <WebCorner position="tl" />
-      <div class="blob blob-a top-[10%] left-[8%] h-72 w-72 md:h-[26rem] md:w-[26rem]"></div>
-      <div class="blob blob-b right-[6%] bottom-[8%] h-64 w-64 md:h-96 md:w-96"></div>
-    </div>
+  <section class="relative flex min-h-[100svh] items-start pt-32 pb-8 md:pt-40" aria-labelledby="hero-title">
     <div class="wrap relative">
-      <p class="label text-muted" data-reveal data-delay="0">{site.tagline}</p>
-      <h1
-        id="hero-title"
-        class="mt-6 flex flex-col gap-2 leading-[1.05]"
-        style="font-size: clamp(2.75rem, 8vw, 6.5rem)"
-        aria-label={`${site.name} ${site.nameEn}`}
-      >
-        <span aria-hidden="true" data-decode data-delay="90">{site.name}</span>
-        <span aria-hidden="true" class="font-display font-normal text-accent italic" data-decode data-delay="180">{site.nameEn}</span>
+      <p class="label text-ink" data-reveal data-delay="0">PLAYER 1</p>
+      <h1 id="hero-title" class="mt-4 flex flex-col gap-3">
+        <span class="px-shadow text-5xl md:text-7xl" data-reveal data-delay="90">{site.name}</span>
+        <span class="text-2xl" data-reveal data-delay="180">{site.nameEn}</span>
       </h1>
-      <p class="mt-8 max-w-2xl text-lg text-muted md:text-xl" data-reveal data-delay="270">{site.intro}</p>
-      <div class="mt-10 flex flex-wrap gap-3" data-reveal data-delay="360">
+      <p class="mt-6 max-w-2xl font-sans text-base md:font-pixel md:text-2xl" data-typewriter data-delay="270">{site.intro}</p>
+      <div class="mt-8 flex flex-wrap gap-4" data-reveal data-delay="360">
         <Button href="#projects" variant="primary" arrow>看项目</Button>
         <Button href="/blog" variant="ghost">读文章</Button>
       </div>
-      <dl class="mt-16 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-line pt-8 md:grid-cols-4" data-reveal data-delay="450">
+      <dl class="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4" data-stagger>
         {
           stats.map((s) => (
-            <div>
-              <dd class="font-display text-5xl leading-none md:text-6xl">
-                <span data-countup={s.value}>{s.value}</span>{s.suffix}<span class="ml-1 text-xl text-muted">{s.unit}</span>
+            <div class="px-win p-4">
+              <dt class="label text-muted">{s.label}</dt>
+              <dd class="font-pixel mt-2 text-4xl leading-none">
+                <span data-countup={s.value}>{s.value}</span>{s.suffix}<span class="ml-1 text-xs text-muted">{s.unit}</span>
               </dd>
-              <dt class="mt-2 text-sm text-muted">{s.label}</dt>
             </div>
           ))
         }
       </dl>
+      <p class="blink label mt-10 text-center text-ink" aria-hidden="true">▼ SCROLL</p>
     </div>
   </section>
 
   <!-- 01 About -->
   <section class="section wrap" aria-label="关于我">
     <SectionHeading index="01" label="ABOUT" title="我擅长什么" />
-    <div class="grid gap-5 md:grid-cols-2" data-stagger>
+    <div class="grid gap-6 md:grid-cols-2" data-stagger>
       {
         strengths.map((s) => (
-          <article class="card p-6 md:p-8" data-tilt>
-            <p class="label text-accent">{s.key}</p>
-            <h3 class="mt-4 text-xl md:text-2xl">{s.title}</h3>
+          <article class="px-win">
+            <p class="px-win-bar"><span>{s.key}</span></p>
+            <h3 class="text-2xl">{s.title}</h3>
             <p class="mt-3 text-muted">{s.text}</p>
           </article>
         ))
@@ -77,16 +65,15 @@ const posts = (await getCollection('blog'))
   <section class="section" aria-label="技能">
     <div class="wrap">
       <SectionHeading index="02" label="STACK" title="技术栈" />
-      <div class="grid gap-5 lg:grid-cols-3" data-stagger>
+      <div class="grid gap-6 lg:grid-cols-3" data-stagger>
         {
           skills.map((g) => (
-            <article class="card p-6">
-              <p class="label text-accent">{g.key}</p>
-              <h3 class="mt-3 text-lg">{g.title}</h3>
-              <ul class="mt-4 space-y-2 text-sm text-muted">
+            <article class="px-win">
+              <h3 class="px-win-bar"><span>{g.title}</span><span>{g.key}</span></h3>
+              <ul class="space-y-2 text-sm text-muted">
                 {g.items.map((i) => (
                   <li class="flex gap-2">
-                    <span class="font-mono text-accent" aria-hidden="true">▸</span>
+                    <span class="font-pixel text-accent" aria-hidden="true">▸</span>
                     <span>{i}</span>
                   </li>
                 ))}
@@ -104,7 +91,7 @@ const posts = (await getCollection('blog'))
               {[0, 1].map((n) => (
                 <ul class="marquee-group" aria-hidden={n === 1 ? 'true' : undefined}>
                   {row.map((t) => (
-                    <li class="label rounded-full border border-line bg-surface px-4 py-2 whitespace-nowrap normal-case">{t}</li>
+                    <li class="label border-2 border-line bg-surface px-3 py-1 whitespace-nowrap normal-case">{t}</li>
                   ))}
                 </ul>
               ))}
@@ -118,30 +105,31 @@ const posts = (await getCollection('blog'))
   <!-- 03 Experience -->
   <section class="section wrap" aria-label="工作经历">
     <SectionHeading index="03" label="EXPERIENCE" title="工作经历" />
-    <ol class="relative space-y-12 pl-8 md:pl-10" data-timeline>
-      <span class="absolute top-1 bottom-1 left-0 w-px bg-line" aria-hidden="true"></span>
-      <span class="tl-line absolute top-1 bottom-1 left-0 w-px bg-accent" data-timeline-line aria-hidden="true"></span>
-      {
-        experience.map((e) => (
-          <li class="relative" data-reveal>
-            <span class="tl-node absolute top-2 -left-8 block h-2.5 w-2.5 -translate-x-1/2 rounded-full border border-line bg-bg md:-left-10" data-timeline-node aria-hidden="true" />
-            <p class="label text-muted">{e.period}</p>
-            <h3 class="mt-2 text-xl">{e.role} · {e.company}</h3>
-            <ul class="mt-3 space-y-2 text-muted">
-              {e.points.map((p) => <li>{p}</li>)}
-            </ul>
-          </li>
-        ))
-      }
-    </ol>
+    <div class="px-win">
+      <ol class="relative space-y-12 pl-8 md:pl-10" data-timeline>
+        <span class="px-vline absolute top-1 bottom-1 left-0 w-1" aria-hidden="true"></span>
+        {
+          experience.map((e) => (
+            <li class="relative" data-reveal>
+              <span class="tl-node absolute top-2 -left-9 block h-3 w-3 border-2 border-line bg-surface md:-left-11" data-timeline-node aria-hidden="true" />
+              <p class="label text-muted">{e.period}</p>
+              <h3 class="mt-2 text-2xl">{e.role} · {e.company}</h3>
+              <ul class="mt-3 space-y-2 text-muted">
+                {e.points.map((p) => <li>{p}</li>)}
+              </ul>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
   </section>
 
   <!-- 04 Projects -->
   <section id="projects" class="section wrap scroll-mt-24" aria-label="精选项目">
     <SectionHeading index="04" label="PROJECTS" title="精选项目">
-      <a href="/projects" class="label shrink-0 text-muted hover:text-ink"><span class="link-u">全部项目 →</span></a>
+      <a href="/projects" class="btn btn-ghost" data-ripple>全部项目 →</a>
     </SectionHeading>
-    <div class="grid gap-5 md:grid-cols-2" data-stagger data-dim-group>
+    <div class="grid gap-6 md:grid-cols-2" data-stagger data-dim-group>
       {projects.slice(0, 6).map((p, i) => <ProjectCard project={p} wide={i === 0 || i === 5} />)}
     </div>
   </section>
@@ -151,9 +139,9 @@ const posts = (await getCollection('blog'))
     posts.length > 0 && (
       <section class="section wrap" aria-label="最新文章">
         <SectionHeading index="05" label="WRITING" title="最新文章">
-          <a href="/blog" class="label shrink-0 text-muted hover:text-ink"><span class="link-u">全部文章 →</span></a>
+          <a href="/blog" class="btn btn-ghost" data-ripple>全部文章 →</a>
         </SectionHeading>
-        <ul class="border-t border-line" data-stagger data-dim-group>
+        <ul class="px-win px-menu" data-stagger data-dim-group>
           {posts.map((p) => <PostItem post={p} />)}
         </ul>
       </section>
@@ -161,19 +149,20 @@ const posts = (await getCollection('blog'))
   }
 
   <!-- 06 Contact -->
-  <section class="section wrap relative text-center" aria-label="联系">
-    <WebCorner position="br" />
-    <p class="label text-accent" data-reveal data-decode>ISSUE #06 · CONTACT</p>
-    <h2 class="issue-title mx-auto mt-4 font-serif-sc text-6xl md:text-8xl" data-reveal>聊聊？</h2>
-    <p class="label mt-4 text-muted" data-reveal>WITH GREAT POWER COMES GREAT RESPONSIBILITY</p>
-    <div class="mt-10" data-reveal>
-      <Button variant="primary" data-copy={site.email} aria-label={`复制邮箱 ${site.email}`}>
-        <span class="copy-flip">
-          <span class="copy-a">{site.email}</span>
-          <span class="copy-b" aria-hidden="true">已复制</span>
-        </span>
-        <span class="sr-only" role="status" data-copy-status></span>
-      </Button>
+  <section class="section wrap" aria-label="联系">
+    <div class="px-win text-center">
+      <p class="px-win-bar"><span data-decode>STAGE 06 · CONTACT</span></p>
+      <h2 class="stage-title justify-center text-5xl md:text-7xl" data-typewriter>聊聊？</h2>
+      <p class="label mt-4 text-muted" data-reveal>WITH GREAT POWER COMES GREAT RESPONSIBILITY</p>
+      <div class="mt-8" data-reveal>
+        <Button variant="primary" arrow data-copy={site.email} aria-label={`复制邮箱 ${site.email}`}>
+          <span class="copy-flip">
+            <span class="copy-a">{site.email}</span>
+            <span class="copy-b" aria-hidden="true">已复制</span>
+          </span>
+          <span class="sr-only" role="status" data-copy-status></span>
+        </Button>
+      </div>
     </div>
   </section>
 </BaseLayout>

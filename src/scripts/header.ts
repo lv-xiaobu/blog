@@ -25,9 +25,9 @@ function updateActive() {
     ind.removeAttribute('data-ready');
     return;
   }
-  ind.style.width = `${current.offsetWidth}px`;
-  ind.style.transform = `translateX(${current.offsetLeft}px)`;
-  // 首次定位不要从 0 滑过来
+  // ▶ 光标跳到当前页导航项左侧
+  ind.style.transform = `translateX(${current.offsetLeft + 4}px)`;
+  // 首次定位不要从 0 跳过来
   requestAnimationFrame(() => ind.setAttribute('data-ready', ''));
 }
 

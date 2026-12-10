@@ -6,7 +6,64 @@ import SpideySprite from './SpideySprite.astro';
   <div class="hang-swing">
     <span class="hang-thread" data-hang-thread aria-hidden="true"></span>
     <div class="hang-body" data-hang-body>
-      <SpideySprite kind="hang" label="戳一下蜘蛛侠" />
+      <SpideySprite kind="hang" label="蜘蛛侠：点一下有惊喜，按住拖动可以翻页" />
     </div>
   </div>
 </div>
+
+<style is:global>
+  .hang[data-hang] {
+    width: calc(82px * var(--spidey-hang-scale, 1) * var(--hang-fit, 1));
+    right: 0.5rem;
+    transform-origin: top right;
+  }
+  /* 居中放在内容区(1120px)右侧留白里 */
+  .hang[data-hang][data-mode="side"] {
+    right: max(4px, calc((100vw - 1120px) / 4 - 41px * var(--spidey-hang-scale, 1) * var(--hang-fit, 1)));
+  }
+  .hang[data-hang] .hang-thread {
+    width: 2px;
+    margin-left: -1px;
+  }
+  .hang[data-hang] .spidey {
+    touch-action: none;
+  }
+  .hang[data-hang][data-mode="side"] .spidey {
+    cursor: grab;
+  }
+  .hang[data-hang].is-dragging .spidey {
+    cursor: grabbing;
+  }
+  /* 拖动时停掉钟摆 */
+  .hang[data-hang].is-dragging .hang-swing {
+    animation: none;
+  }
+  /* 松手后大幅回摆一次，再接回常规摇摆 */
+  .hang[data-hang] .hang-swing.is-recoil {
+    animation:
+      hang-recoil 1.2s ease-out 1,
+      hang-swing 5s ease-in-out 1.2s infinite alternate;
+  }
+  @keyframes hang-recoil {
+    0% {
+      transform: rotate(-16deg);
+    }
+    25% {
+      transform: rotate(12deg);
+    }
+    50% {
+      transform: rotate(-8deg);
+    }
+    75% {
+      transform: rotate(5deg);
+    }
+    100% {
+      transform: rotate(-3deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hang[data-hang] .hang-swing.is-recoil {
+      animation: none;
+    }
+  }
+</style>
