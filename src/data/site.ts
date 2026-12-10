@@ -2,9 +2,9 @@ export const site = {
   name: '吕海港',
   nameEn: 'Lv Haigang',
   title: '吕海港 · AI × Web3 前端工程师',
-  description: '8 年前端，2022 年起专做 Web3，做过三类 AI 产品的前端，日常用 Claude Code 做主力开发。',
+  description: '8 年前端，日常带着一群 Claude 干活：我定方案和验收，它们写代码。2022 年起专做 Web3，做过三类 AI 产品的前端。',
   tagline: 'YOUR FRIENDLY NEIGHBORHOOD FRONTEND ENGINEER',
-  intro: '8 年前端，其中 5 年在跟钱包弹窗和 gas 费斗智斗勇。会写 DApp，会给 AI 产品做前端，还会指挥一群 Claude 干活。暂未被蜘蛛咬过。',
+  intro: '8 年前端。现在的干法是我定方案、一群 Claude 写代码：一个人扛下小程序加后台两端的前端，28 小时做完一个官网。之前 5 年在跟钱包弹窗和 gas 费斗智斗勇。暂未被蜘蛛咬过。',
   email: 'lhg_523@163.com',
   location: '北京',
 };
@@ -13,10 +13,15 @@ export const stats = [
   { value: 8, suffix: '', unit: '年', label: '前端经验' },
   { value: 10, suffix: '+', unit: '个', label: '交付的 DApp' },
   { value: 20, suffix: '+', unit: '条', label: '亲手接过的公链：EVM + TON' },
-  { value: 3, suffix: '', unit: '类', label: 'AI 产品前端' },
+  { value: 72, suffix: '%', unit: '', label: '凡溢健康提交由 AI 协作' },
 ];
 
 export const strengths = [
+  {
+    key: 'AI WORKFLOW',
+    title: '带着 AI 干活',
+    text: '我写规矩、定方案、拆任务、验收，一群 Claude 写代码。凡溢健康两端 668 次提交里 72% 是这么完成的；Longstock 官网首页拆给 11 个进程同时做，28 小时交付。CLAUDE.md、子代理、Skills、Figma MCP、无头并行、截图验收这一套都在用。算是提前体验了一把当组长。',
+  },
   {
     key: 'WEB3',
     title: 'Web3 前端',
@@ -26,11 +31,6 @@ export const strengths = [
     key: 'AI PRODUCT',
     title: 'AI 产品前端',
     text: '做过三类，模型和提示词在后端同事手里，我做的是前端这一层：AI 健康咨询（在没有 EventSource 的小程序里硬搓出流式对话）、AI 交易分析（把模型认出的 K 线形态画到图上）、AI 旅行助手（聊着聊着弹出一张酒店卡片）。模型负责聪明，我负责让它看起来聪明。',
-  },
-  {
-    key: 'AI WORKFLOW',
-    title: 'AI 工程化',
-    text: '日常带着 Claude Code 干活：我写规范、拆任务、验收，它们写代码。CLAUDE.md、子代理、Skills、Figma MCP、多进程并行、浏览器截图验收这一套都配齐了。算是提前体验了一把当组长。',
   },
   {
     key: 'FULL CYCLE',

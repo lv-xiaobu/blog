@@ -1,0 +1,100 @@
+---
+import { url } from '../data/url';
+import { getCollection } from 'astro:content';
+import Button from '../components/Button.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import WorkflowLoop from '../components/WorkflowLoop.astro';
+import PostList from '../components/PostList.astro';
+import { workflowIntro, workflowStats, workflowTools, knowledgeBase as kb, workflowReads } from '../data/workflow';
+
+const all = await getCollection('blog');
+const posts = workflowReads.map((id) => all.find((p) => p.id === id)).filter((p) => p !== undefined);
+---
+
+<BaseLayout title={workflowIntro.title} description={workflowIntro.lead}>
+  <section class="wrap pt-32 md:pt-40" aria-labelledby="ai-title">
+    <header class="px-win mb-8 md:mb-12" data-reveal>
+      <p class="px-win-bar"><span data-decode>AI / WORKFLOW</span></p>
+      <h1 id="ai-title" class="text-2xl md:text-4xl">{workflowIntro.title}</h1>
+      <p class="mt-4 text-muted">{workflowIntro.lead}</p>
+      {import.meta.env.PUBLIC_ASK_ENDPOINT && <Button href={url('/ask')} variant="ghost" class="mt-6">直接问 AI →</Button>}
+    </header>
+    <dl class="grid grid-cols-2 gap-4 md:grid-cols-4" data-stagger>
+      {
+        workflowStats.map((s) => (
+          <div class="px-win p-4">
+            <dd class="font-pixel text-4xl leading-none">
+              <span data-countup={s.value}>{s.value}</span>{s.suffix}
+            </dd>
+            <dt class="mt-3 text-sm break-words text-muted">{s.label}</dt>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="section wrap" aria-label="流程">
+    <SectionHeading index="01" label="LOOP" icon="flag" title="一个任务怎么走" />
+    <WorkflowLoop />
+  </section>
+
+  <section class="section wrap" aria-label="工具箱">
+    <SectionHeading index="02" label="TOOLBOX" icon="bolt" title="工具箱" />
+    <ul class="grid gap-6 md:grid-cols-2" data-stagger>
+      {
+        workflowTools.map((t) => (
+          <li class="px-win">
+            <h3 class="text-2xl">{t.name}</h3>
+            <p class="mt-3 text-muted">{t.use}</p>
+            <p class="label mt-3 text-accent" style="text-transform:none">用在：{t.where}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section wrap" aria-label="个人知识库">
+    <SectionHeading index="03" label="WIKI" icon="save" title={kb.title} />
+    <div class="px-win" data-reveal>
+      <p class="text-muted">{kb.lead}</p>
+      <dl class="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+        {
+          kb.stats.map((s) => (
+            <div class="border-2 border-line bg-surface-2 p-3">
+              <dd class="font-pixel text-4xl leading-none"><span data-countup={s.value}>{s.value}</span></dd>
+              <dt class="label mt-2 text-muted">{s.label}</dt>
+            </div>
+          ))
+        }
+      </dl>
+      <ol class="mt-6 space-y-3">
+        {
+          kb.steps.map((s, i) => (
+            <li class="flex gap-3">
+              <span class="px-chip shrink-0" aria-hidden="true">{i + 1}</span>
+              <span class="text-muted">{s}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <h3 class="mt-8 text-xl md:text-2xl">{kb.questionsTitle}</h3>
+      <ul class="mt-3 space-y-2 text-muted">
+        {
+          kb.questions.map((q) => (
+            <li class="flex gap-2">
+              <span class="font-pixel text-accent" aria-hidden="true">▸</span>
+              <span>{q}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-8 border-4 border-accent bg-surface-2 p-4" role="note">{kb.rule}</p>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-label="相关文章">
+    <SectionHeading index="04" label="READ" icon="scroll" title="相关文章" />
+    <PostList posts={posts} />
+  </section>
+</BaseLayout>
