@@ -1,0 +1,9 @@
+# Netlify 部署配置。站点在根路径，base 的切换见 astro.config.mjs。
+[build]
+  command = "pnpm build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+  # 问答函数的公网地址，和 GitHub 仓库变量 PUBLIC_ASK_ENDPOINT 保持一致
+  PUBLIC_ASK_ENDPOINT = "https://1557182258-dqavi3ux22.ap-beijing.tencentscf.com"
