@@ -1,0 +1,61 @@
+name: Deploy ask function
+
+# 站点内容、问答函数代码有变化时，重新生成资料库并更新腾讯云函数的代码。
+# 需要仓库 Secrets：TENCENT_SECRET_ID、TENCENT_SECRET_KEY（子用户密钥，只有 scf:UpdateFunctionCode 权限）。
+# 函数的环境变量和配置不在这里管，仍在腾讯云控制台改。
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/content/**'
+      - 'src/data/**'
+      - 'scripts/build-knowledge.mjs'
+      - 'functions/ask/**'
+      - '!functions/ask/README.md'
+      - '.github/workflows/deploy-ask.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ask-function
+  cancel-in-progress: false
+
+env:
+  FUNCTION_NAME: helloworld-1796924898
+  FUNCTION_NAMESPACE: default
+  TENCENTCLOUD_REGION: ap-beijing
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: 重新生成资料库
+        run: node scripts/build-knowledge.mjs
+      - name: 打包
+        working-directory: functions/ask
+        run: zip ask.zip server.mjs prompt.mjs knowledge.json scf_bootstrap
+      - name: 更新函数代码
+        working-directory: functions/ask
+        env:
+          TENCENTCLOUD_SECRET_ID: ${{ secrets.TENCENT_SECRET_ID }}
+          TENCENTCLOUD_SECRET_KEY: ${{ secrets.TENCENT_SECRET_KEY }}
+        run: |
+          pipx install tccli >/dev/null
+          tccli scf UpdateFunctionCode \
+            --FunctionName "$FUNCTION_NAME" \
+            --Namespace "$FUNCTION_NAMESPACE" \
+            --ZipFile "$(base64 -w0 ask.zip)"
+      - name: 等函数更新完再跑评测
+        if: vars.PUBLIC_ASK_ENDPOINT != ''
+        working-directory: functions/ask
+        env:
+          ASK_URL: ${{ vars.PUBLIC_ASK_ENDPOINT }}
+        run: |
+          sleep 30
+          node evals/run.mjs

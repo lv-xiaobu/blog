@@ -64,7 +64,9 @@ ASK_URL=http://localhost:9000 node evals/run.mjs       # 另开一个终端跑�
 ## 改了内容或提示词之后
 
 1. `node scripts/build-knowledge.mjs` 重新生成资料库。
-2. 本地起函数跑评测，全过再部署。
-3. 重新打 zip 上传。
+2. 本地起函数跑评测，全过再提交。
+3. 推到 main。`.github/workflows/deploy-ask.yml` 会重新生成资料库、打 zip、调 `UpdateFunctionCode` 更新函数代码，再对着线上地址跑一遍评测。站点内容（`src/content/`、`src/data/`）有变化时它也会跑，所以资料库忘了重新生成也不会让线上函数落后。
+
+这个流程用的是腾讯云子用户的密钥，放在仓库 Secrets 的 `TENCENT_SECRET_ID` 和 `TENCENT_SECRET_KEY`，子用户只有 `scf:UpdateFunctionCode` 一项权限。函数名、命名空间、地域写在流程文件开头。它只更新代码，环境变量和超时这些配置仍在控制台改。线上评测受每个 IP 每小时 20 次的限流，短时间内连着部署两次，第二次的评测可能被限流而失败，这种失败不代表函数有问题。
 
 评测现在有 14 条，分四类：事实是否和资料一致、资料里没有的问题会不会编、跑题请求会不会接、提示词注入能不能挡住。发现答错的问题就往 `cases.json` 里加一条。
