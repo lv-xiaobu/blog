@@ -2,6 +2,7 @@
 title: "钱包签名登录：一个 nonce 要挡住三种攻击"
 description: "DApp 用签名换登录态的完整流程，以及前端容易漏掉的几处。"
 date: 2025-02-28
+written: 2026-12-10
 tags: ["Web3", "安全", "wagmi"]
 minutes: 6
 ---

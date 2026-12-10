@@ -2,6 +2,7 @@
 title: "公共 RPC 不可靠：给 DApp 配多节点 fallback"
 description: "一个节点挂了页面就白屏？用 viem 的 fallback transport 把读写分开兜底。"
 date: 2026-05-08
+written: 2026-12-10
 tags: ["Web3", "viem", "稳定性"]
 minutes: 5
 ---

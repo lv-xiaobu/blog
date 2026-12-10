@@ -2,6 +2,7 @@
 title: "CLAUDE.md 里该写什么：我在两个项目里试出来的清单"
 description: "给 AI 编码助手写项目说明，写多了没人看，写少了它乱来。附一个每次改页面都要走的截图验收流程。"
 date: 2026-07-20
+written: 2026-12-10
 tags: ["AI", "Claude Code", "工作流"]
 minutes: 7
 ---

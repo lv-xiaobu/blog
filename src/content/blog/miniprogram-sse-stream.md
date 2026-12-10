@@ -2,6 +2,7 @@
 title: "小程序里没有 EventSource，AI 流式对话怎么做"
 description: "用 wx.request 的 enableChunked 手动解析 SSE，顺带解决中文被切成乱码的问题。"
 date: 2026-06-10
+written: 2026-12-10
 tags: ["AI", "小程序", "SSE"]
 minutes: 6
 ---

@@ -2,13 +2,14 @@
 title: "合约调用三步走：先模拟，再估 gas，最后才让钱包弹窗"
 description: "把 simulateContract、estimateGas 和 writeContract 封成一个函数，让用户少付几次失败交易的 gas。"
 date: 2025-09-08
+written: 2026-12-10
 tags: ["Web3", "wagmi", "viem"]
 minutes: 5
 ---
 
 DApp 里最伤用户的事，是交易上链之后才失败：gas 花了，事没办成，钱包里只留一句 `execution reverted`。
 
-在 WorldBank 和 SAAS 盲盒两个项目里，我把合约写操作统一封成了一个函数，名字就叫它做的三件事：`simulateEstimateAndWrite`。
+在 WorldBank、SAAS 盲盒和后来的 VORAN 里，我把合约写操作统一封成了一个函数，名字就叫它做的三件事：`simulateEstimateAndWrite`。
 
 ## 第一步：模拟
 

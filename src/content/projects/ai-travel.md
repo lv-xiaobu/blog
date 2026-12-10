@@ -6,7 +6,7 @@ summary: "对话式 AI 旅行助手，聊天里直接出酒店、报价和订单
 stack: ["Vue 3", "TypeScript", "Vite", "Element Plus", "UnoCSS", "VueUse", "markdown-it", "Shiki"]
 tags: ["AI"]
 featured: false
-order: 7
+order: 8
 ---
 
 对话式 AI 旅行助手，用户在聊天中查询酒店和报价并下单，后端通过工具调用返回结构化结果。

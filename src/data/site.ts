@@ -12,7 +12,7 @@ export const site = {
 export const stats = [
   { value: 8, suffix: '', unit: '年', label: '前端经验' },
   { value: 10, suffix: '+', unit: '个', label: '交付的 DApp' },
-  { value: 8, suffix: '', unit: '条', label: '公链：EVM 多链 + TON' },
+  { value: 20, suffix: '+', unit: '条', label: '亲手接过的公链：EVM + TON' },
   { value: 3, suffix: '', unit: '类', label: 'AI 产品前端' },
 ];
 
@@ -20,12 +20,12 @@ export const strengths = [
   {
     key: 'WEB3',
     title: 'Web3 前端',
-    text: '2022 年入坑，交付了 10 多个 DApp，Ethereum、BSC、Arbitrum、Polygon、TON 都踩过。钱包、质押、Launchpad、OTC、跨链桥、NFT 市场、Telegram Mini App 做了个遍，看到 execution reverted 已经不会心跳加速了。',
+    text: '2022 年入坑，交付了 10 多个 DApp，BSC、Arbitrum、Polygon、Avalanche、zkSync、Manta、TON 都踩过，亲手接进项目的 EVM 链有 20 多条。钱包、质押、Launchpad、OTC、跨链桥、NFT 市场、Telegram Mini App 做了个遍，看到 execution reverted 已经不会心跳加速了。',
   },
   {
     key: 'AI PRODUCT',
     title: 'AI 产品前端',
-    text: '做过三类：AI 健康咨询（在没有 EventSource 的小程序里硬搓出流式对话）、AI 交易分析（把模型认出的 K 线形态画到图上）、AI 旅行助手（聊着聊着弹出一张酒店卡片）。模型负责聪明，我负责让它看起来聪明。',
+    text: '做过三类，模型和提示词在后端同事手里，我做的是前端这一层：AI 健康咨询（在没有 EventSource 的小程序里硬搓出流式对话）、AI 交易分析（把模型认出的 K 线形态画到图上）、AI 旅行助手（聊着聊着弹出一张酒店卡片）。模型负责聪明，我负责让它看起来聪明。',
   },
   {
     key: 'AI WORKFLOW',
@@ -60,8 +60,8 @@ export const skills = [
       'Reown AppKit、MetaMask、Binance Web3 Wallet、thirdweb、TON Connect',
       'simulate 预检 + gas 估算缓冲的通用合约调用封装',
       '钱包签名登录、后端签名 + 合约验签',
-      'TON：Jetton 创建与买卖、DeDust、Telegram Mini App',
-      'ERC-20 / ERC-721 / LayerZero OFT，lightweight-charts K 线',
+      'TON：Jetton 创建与买卖、comment 充值、Telegram Mini App',
+      'EIP-712 多签签名聚合、LayerZero OFT、lightweight-charts K 线',
     ],
   },
   {
@@ -91,7 +91,7 @@ export const experience = [
     points: [
       '负责公司多条产品线的前端：Web3 DApp、AI 产品、微信小程序、管理后台和官网，多数项目独立负责前端。',
       '承担技术选型和项目搭建，React、Vue 两套技术栈按项目切换，覆盖 PC、H5、小程序、Telegram Mini App。',
-      '2025 年起把 AI 编码工具引入日常开发，形成项目规范文档、子代理分工、设计稿取数、截图验收的固定流程。',
+      '2025 年起把 AI 编码工具引入日常开发，形成项目规范文档、子代理分工、设计稿取数、截图验收的固定流程。凡溢健康前后端三个仓库都按这种方式开发，接口文档由后端维护、前端脚本同步。',
     ],
   },
   {

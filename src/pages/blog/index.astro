@@ -11,7 +11,7 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf()
     <header class="px-win mb-8 md:mb-12" data-reveal>
       <p class="px-win-bar"><span data-decode>BLOG / 文章</span></p>
       <h1 id="blog-title" class="text-2xl md:text-4xl">全部文章</h1>
-      <p class="mt-4 text-muted">写的都是项目里真做过的事</p>
+      <p class="mt-4 text-muted">写的都是项目里真做过的事。日期是这件事在项目里做完的时间，文章是 2026 年 12 月统一整理的。</p>
     </header>
     <PostList posts={posts} />
   </section>

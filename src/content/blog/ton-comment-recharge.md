@@ -2,6 +2,7 @@
 title: "TON 链上充值：用一条 comment 认出是谁付的钱"
 description: "Telegram Mini App 里做链上充值，没有合约也能把转账和用户对上号。"
 date: 2024-09-27
+written: 2026-12-10
 tags: ["Web3", "TON", "Telegram"]
 minutes: 6
 ---
