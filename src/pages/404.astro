@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+---
+
+<BaseLayout title="404" description="这个区块不存在">
+  <section class="wrap flex min-h-[100svh] flex-col items-center justify-center text-center" aria-labelledby="nf-title">
+    <p class="glitch font-mono text-[clamp(6rem,24vw,16rem)] leading-none font-bold" data-text="404" aria-hidden="true">404</p>
+    <h1 id="nf-title" class="mt-6 text-2xl md:text-3xl"><span class="sr-only">404 </span>这个区块不存在</h1>
+    <div class="mt-10">
+      <Button href="/" variant="primary" arrow>回首页</Button>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .glitch {
+    position: relative;
+    display: inline-block;
+    color: var(--ink);
+  }
+  .glitch::before,
+  .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    opacity: 0.8;
+  }
+  .glitch::before {
+    color: var(--accent);
+    clip-path: inset(0 0 55% 0);
+  }
+  .glitch::after {
+    color: var(--warm);
+    clip-path: inset(55% 0 0 0);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .glitch::before {
+      animation: glitch-a 2.4s steps(1) infinite;
+    }
+    .glitch::after {
+      animation: glitch-b 2.4s steps(1) infinite;
+    }
+  }
+  @keyframes glitch-a {
+    0%, 100% { transform: translate(0); }
+    10% { transform: translate(-6px, 2px); }
+    14% { transform: translate(5px, -2px); }
+    18% { transform: translate(0); }
+    60% { transform: translate(4px, 0); }
+    64% { transform: translate(0); }
+  }
+  @keyframes glitch-b {
+    0%, 100% { transform: translate(0); }
+    12% { transform: translate(6px, -2px); }
+    16% { transform: translate(-5px, 2px); }
+    20% { transform: translate(0); }
+    62% { transform: translate(-4px, 0); }
+    66% { transform: translate(0); }
+  }
+</style>

@@ -1,0 +1,30 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'type'> {
+  href?: string;
+  variant?: 'primary' | 'ghost';
+  arrow?: boolean;
+}
+
+const { href, variant = 'primary', arrow = false, class: className, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+const attrs = href ? { href } : { type: 'button' as const };
+---
+
+<Tag
+  {...attrs}
+  {...rest}
+  class:list={['btn', variant === 'primary' ? 'btn-primary' : 'btn-ghost', className]}
+  data-magnetic
+  data-ripple
+>
+  <slot />
+  {
+    arrow && (
+      <svg class="btn-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 8h10M9 4l4 4-4 4" />
+      </svg>
+    )
+  }
+</Tag>

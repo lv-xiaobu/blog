@@ -1,0 +1,10 @@
+---
+import { site } from '../data/site';
+---
+
+<footer class="relative z-10 mt-20 border-t border-line py-10 md:mt-[140px]">
+  <div class="wrap label flex flex-col gap-2 text-muted sm:flex-row sm:justify-between">
+    <p>© {new Date().getFullYear()} {site.name} · {site.nameEn}</p>
+    <p>Built with Astro</p>
+  </div>
+</footer>

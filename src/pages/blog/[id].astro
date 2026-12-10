@@ -1,0 +1,153 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../../components/Button.astro';
+import Tag from '../../components/Tag.astro';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  return posts.map((post, i) => ({
+    params: { id: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2);
+const { data } = post;
+const date = data.date.toISOString().slice(0, 10).replaceAll('-', '.');
+---
+
+<BaseLayout title={data.title} description={data.description}>
+  <div class="reading-bar" data-reading-bar aria-hidden="true"></div>
+  <div class="wrap pt-32 md:pt-40">
+    <a href="/blog" class="label text-muted hover:text-ink" data-reveal><span class="link-u">← 全部文章</span></a>
+
+    <header class="mt-8 max-w-3xl" data-reveal>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <time class="label text-muted" datetime={data.date.toISOString()}>{date}</time>
+        <span class="label text-muted">{data.minutes} MIN</span>
+        <ul class="flex flex-wrap gap-2" aria-label="标签">
+          {data.tags.map((t) => <li><Tag label={t} /></li>)}
+        </ul>
+      </div>
+      <h1 class="mt-5 text-3xl md:text-5xl">{data.title}</h1>
+      <p class="mt-5 text-lg text-muted md:text-xl">{data.description}</p>
+    </header>
+
+    <div class="mt-12 gap-12 lg:grid lg:grid-cols-[minmax(0,68ch)_1fr]">
+      <article class="prose-post min-w-0" data-reveal>
+        <Content />
+      </article>
+      {
+        toc.length > 0 && (
+          <nav class="toc hidden lg:block" aria-label="目录" data-toc data-reveal>
+            <p class="label mb-3 text-muted">ON THIS PAGE</p>
+            <ul>
+              {toc.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`} data-toc-link={h.slug}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+    </div>
+
+    <nav class="mt-16 border-t border-line pt-8" aria-label="上下篇" data-reveal>
+      <div class="grid gap-6 sm:grid-cols-2">
+        {
+          newer ? (
+            <a href={`/blog/${newer.id}`} class="group block">
+              <p class="label text-muted">← 上一篇</p>
+              <p class="mt-2 text-lg"><span class="link-u">{newer.data.title}</span></p>
+            </a>
+          ) : <span />
+        }
+        {
+          older && (
+            <a href={`/blog/${older.id}`} class="group block sm:text-right">
+              <p class="label text-muted">下一篇 →</p>
+              <p class="mt-2 text-lg"><span class="link-u">{older.data.title}</span></p>
+            </a>
+          )
+        }
+      </div>
+      <div class="mt-10">
+        <Button href="/blog" variant="ghost">回到文章列表</Button>
+      </div>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .reading-bar {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 60;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+  }
+  .toc {
+    position: sticky;
+    top: 7rem;
+    align-self: start;
+    font-size: 0.875rem;
+  }
+  .toc a {
+    display: block;
+    padding: 0.35rem 0 0.35rem 0.9rem;
+    border-left: 1px solid var(--line);
+    color: var(--muted);
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .toc a:hover {
+    color: var(--ink);
+  }
+  .toc a.is-active {
+    border-left-color: var(--accent);
+    color: var(--accent);
+  }
+  .toc a:focus-visible,
+  .code-copy:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .prose-post pre {
+    position: relative;
+  }
+  .code-copy {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--muted);
+    opacity: 0;
+    transition: opacity 0.2s, color 0.2s;
+  }
+  .prose-post pre:hover .code-copy,
+  .code-copy:focus-visible,
+  .code-copy.is-done {
+    opacity: 1;
+  }
+  .code-copy:hover,
+  .code-copy.is-done {
+    color: var(--accent);
+  }
+  @media (hover: none) {
+    .code-copy {
+      opacity: 1;
+    }
+  }
+</style>

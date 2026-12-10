@@ -1,0 +1,20 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostItem from '../../components/PostItem.astro';
+
+const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<BaseLayout title="文章" description="写的都是项目里真做过的事">
+  <section class="wrap pt-32 md:pt-40" aria-labelledby="blog-title">
+    <header class="mb-10 md:mb-14" data-reveal>
+      <p class="label text-accent" data-decode>BLOG / 文章</p>
+      <h1 id="blog-title" class="mt-3 text-4xl md:text-6xl">全部文章</h1>
+      <p class="mt-4 text-lg text-muted">写的都是项目里真做过的事</p>
+    </header>
+    <ul class="border-t border-line" data-stagger data-dim-group>
+      {posts.map((p) => <PostItem post={p} />)}
+    </ul>
+  </section>
+</BaseLayout>

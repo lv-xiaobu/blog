@@ -1,0 +1,21 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+const { post } = Astro.props;
+const { id, data } = post;
+const date = data.date.toISOString().slice(0, 10).replaceAll('-', '.');
+---
+
+<li class="border-b border-line">
+  <a href={`/blog/${id}`} class="group block py-6">
+    <div class="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+      <time class="label shrink-0 text-muted md:w-[6.5rem]" datetime={data.date.toISOString()}>{date}</time>
+      <h3 class="flex-1 text-lg md:text-xl"><span class="link-u">{data.title}</span></h3>
+      <span class="label text-muted">{data.minutes} 分钟</span>
+    </div>
+    <p class="mt-2 text-muted md:pl-[calc(6.5rem+1.5rem)]">{data.description}</p>
+  </a>
+</li>

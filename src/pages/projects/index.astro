@@ -1,0 +1,47 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const tags = [...new Set(projects.flatMap((p) => p.data.tags))];
+---
+
+<BaseLayout title="全部项目" description="按时间整理的全部项目，可按类型筛选。">
+  <section class="wrap pt-32 md:pt-40" aria-label="全部项目">
+    <SectionHeading index="ALL" label="PROJECTS" title="全部项目" />
+    <div class="mb-8 flex flex-wrap gap-2" role="group" aria-label="按标签筛选" data-filter-bar data-reveal>
+      {
+        ['all', ...tags].map((t) => (
+          <button
+            type="button"
+            data-filter={t}
+            aria-pressed={t === 'all' ? 'true' : 'false'}
+            class="filter-btn label cursor-pointer rounded-full border border-line px-4 py-2 normal-case text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            {t === 'all' ? '全部' : t}
+          </button>
+        ))
+      }
+    </div>
+    <p class="sr-only" role="status" data-filter-status></p>
+    <div class="grid gap-5 md:grid-cols-2" data-stagger data-dim-group data-filter-grid>
+      {
+        projects.map((p) => (
+          <div class="grid" data-tags={p.data.tags.join('|')}>
+            <ProjectCard project={p} />
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .filter-btn[aria-pressed='true'] {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+</style>

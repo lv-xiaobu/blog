@@ -1,0 +1,16 @@
+---
+interface Props {
+  index: string;
+  label: string;
+  title: string;
+}
+const { index, label, title } = Astro.props;
+---
+
+<div class="mb-10 flex items-end justify-between gap-6 md:mb-14" data-reveal>
+  <div>
+    <p class="label text-accent" data-decode>{index} / {label}</p>
+    <h2 class="mt-3 text-3xl md:text-5xl">{title}</h2>
+  </div>
+  <slot />
+</div>
