@@ -1,4 +1,5 @@
 ---
+import { url } from '../data/url';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
@@ -29,7 +30,7 @@ const hudIcons = ['heart', 'coin', 'chain', 'chip'] as const;
       <p class="mt-6 max-w-2xl font-sans text-base md:font-pixel md:text-2xl" data-typewriter data-delay="270">{site.intro}</p>
       <div class="mt-8 flex flex-wrap gap-4" data-reveal data-delay="360">
         <Button href="#projects" variant="primary" arrow>看项目</Button>
-        <Button href="/blog" variant="ghost">读文章</Button>
+        <Button href={url('/blog')} variant="ghost">读文章</Button>
       </div>
       <dl class="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4" data-stagger>
         {
@@ -132,7 +133,7 @@ const hudIcons = ['heart', 'coin', 'chain', 'chip'] as const;
   <!-- 04 Projects -->
   <section id="projects" class="section wrap scroll-mt-24" aria-label="精选项目">
     <SectionHeading index="04" label="PROJECTS" icon="key" title="精选项目">
-      <a href="/projects" class="btn btn-ghost" data-ripple>全部项目 →</a>
+      <a href={url('/projects')} class="btn btn-ghost" data-ripple>全部项目 →</a>
     </SectionHeading>
     <div class="grid gap-6 md:grid-cols-2" data-stagger data-dim-group>
       {projects.slice(0, 6).map((p, i) => <ProjectCard project={p} wide={i === 0 || i === 5} />)}
@@ -144,7 +145,7 @@ const hudIcons = ['heart', 'coin', 'chain', 'chip'] as const;
     posts.length > 0 && (
       <section class="section wrap" aria-label="最新文章">
         <SectionHeading index="05" label="WRITING" icon="scroll" title="最新文章">
-          <a href="/blog" class="btn btn-ghost" data-ripple>全部文章 →</a>
+          <a href={url('/blog')} class="btn btn-ghost" data-ripple>全部文章 →</a>
         </SectionHeading>
         <PostList posts={posts} />
       </section>

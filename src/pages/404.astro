@@ -1,4 +1,5 @@
 ---
+import { url } from '../data/url';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
 import SpideySprite from '../components/SpideySprite.astro';
@@ -16,7 +17,7 @@ import SpideySprite from '../components/SpideySprite.astro';
         <SpideySprite kind="stand" label="戳一下蜘蛛侠" />
       </div>
       <div class="mt-6">
-        <Button href="/" variant="primary"><span class="blink" aria-hidden="true">▶</span>CONTINUE</Button>
+        <Button href={url('/')} variant="primary"><span class="blink" aria-hidden="true">▶</span>CONTINUE</Button>
       </div>
     </div>
   </section>

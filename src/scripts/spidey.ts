@@ -1,5 +1,6 @@
 import { scroll } from 'motion';
 import { reducedMotion } from './env';
+import { url } from '../data/url';
 
 let bound = false;
 let progress = 0;
@@ -8,13 +9,16 @@ const HANG_W = 82; // 倒挂精灵单帧尺寸
 const HANG_H = 124;
 const DRAG_THRESHOLD = 4;
 
+// 是否在站点首页（带 base 子路径）
+const isHome = () => location.pathname.replace(/\/$/, '') === url('');
+
 const hang = () => document.querySelector<HTMLElement>('[data-hang]');
 
 // <768 隐藏；<1280 只在首页 Hero 静态悬挂；≥1280 在右侧留白随滚动下降
 function layoutMode(): 'off' | 'hero' | 'side' {
   const w = innerWidth;
   if (w < 768) return 'off';
-  if (w < 1280) return location.pathname === '/' ? 'hero' : 'off';
+  if (w < 1280) return isHome() ? 'hero' : 'off';
   return 'side';
 }
 
@@ -98,7 +102,7 @@ function dragEnd() {
 }
 
 function click(btn: HTMLElement) {
-  const audio = new Audio('/spidey/jingle.mp3');
+  const audio = new Audio(url('/spidey/jingle.mp3'));
   audio.volume = 0.5;
   audio.play().catch(() => {});
   if (!reducedMotion()) {

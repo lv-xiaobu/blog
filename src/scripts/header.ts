@@ -12,10 +12,11 @@ function updateActive() {
   const h = header();
   if (!h) return;
   const path = location.pathname.replace(/\/$/, '') || '/';
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
   const links = Array.from(h.querySelectorAll<HTMLAnchorElement>('[data-nav-link]'));
   for (const a of links) {
-    const href = a.getAttribute('href') ?? '';
-    const on = href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+    const href = (a.getAttribute('href') ?? '').replace(/\/$/, '') || '/';
+    const on = href === base ? path === base : path === href || path.startsWith(`${href}/`);
     if (on) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
