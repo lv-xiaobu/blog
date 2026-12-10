@@ -11,11 +11,13 @@ export function initCopy() {
     } catch {
       return;
     }
-    el.classList.add('is-copied');
-    el.querySelector('[data-copy-status]')?.replaceChildren('已复制到剪贴板');
+    // 提示显示在最近的 [data-copy-scope] 里（掌机屏幕），没有就用按钮自己
+    const scope = el.closest<HTMLElement>('[data-copy-scope]') ?? el;
+    scope.classList.add('is-copied');
+    scope.querySelector('[data-copy-status]')?.replaceChildren('已复制到剪贴板');
     setTimeout(() => {
-      el.classList.remove('is-copied');
-      el.querySelector('[data-copy-status]')?.replaceChildren();
+      scope.classList.remove('is-copied');
+      scope.querySelector('[data-copy-status]')?.replaceChildren();
     }, 1800);
   });
 }

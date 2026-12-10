@@ -12,7 +12,7 @@ export async function getStaticPaths() {
 }
 
 const { project, prev, next } = Astro.props;
-const { id, data } = project;
+const { data } = project;
 const { Content } = await render(project);
 const num = `#${String(data.order).padStart(3, '0')}`;
 const neighbors = [
@@ -29,7 +29,7 @@ const neighbors = [
         <span data-decode>{num}</span>
         <span>{data.period}</span>
       </p>
-      <h1 class="text-2xl md:text-4xl" transition:name={`project-${id}`}>{data.title}</h1>
+      <h1 class="text-2xl md:text-4xl">{data.title}</h1>
       <p class="mt-6 text-lg text-muted">{data.summary}</p>
       <p class="label mt-6 text-muted">
         {data.role && <span>{data.role} · </span>}<span>{data.period}</span>

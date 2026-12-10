@@ -1,11 +1,18 @@
 ---
 import { site } from '../data/site';
+import PixelIcon from './PixelIcon.astro';
 
 const links = [
   { href: '/', label: '首页' },
   { href: '/projects', label: '项目' },
   { href: '/blog', label: '文章' },
 ];
+const dpad = [
+  { dir: 'up', label: '向上滚动', icon: 'dpad-up' },
+  { dir: 'down', label: '向下滚动', icon: 'dpad-down' },
+  { dir: 'left', label: '上一页', icon: 'dpad-left' },
+  { dir: 'right', label: '下一页', icon: 'dpad-right' },
+] as const;
 ---
 
 <header
@@ -14,42 +21,42 @@ const links = [
   transition:persist="site-header"
   class="pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center px-3 md:top-5"
 >
-  <div class="px-win pointer-events-auto flex items-center gap-1 p-2 sm:gap-3">
-    <a href="/" class="font-pixel flex items-center gap-2 px-1 text-xs whitespace-nowrap" aria-label={`${site.name}，回到首页`}>
-      {site.name}
-      <img src="/spidey/head-icon.png" alt="" class="head-icon" width="19" height="20" />
-    </a>
-    <nav aria-label="主导航" class="relative flex">
-      <span data-nav-indicator aria-hidden="true" class="font-pixel absolute top-0 left-0 flex h-full items-center text-xs text-accent">▶</span>
+  <div class="px-win pad pointer-events-auto">
+    <div class="pad-dpad max-md:hidden" role="group" aria-label="方向键">
       {
-        links.map((l) => (
-          <a href={l.href} data-nav-link class="font-pixel relative z-10 py-2 pr-2 pl-5 text-xs sm:pr-3">
-            <span class="link-u">{l.label}</span>
-          </a>
+        dpad.map((d) => (
+          <button type="button" data-pad={d.dir} aria-label={d.label} class="pad-key" style={`grid-area: ${d.dir}`}>
+            <PixelIcon name={d.icon} size={16} />
+          </button>
         ))
       }
-    </nav>
-    <button
-      type="button"
-      data-theme-toggle
-      data-ripple
-      aria-label="切换昼夜主题"
-      class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center border-2 border-line bg-surface-2"
-    >
-      <svg class="icon-sun" width="24" height="24" viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="3" y="3" width="6" height="6" />
-        <rect x="5" y="0" width="2" height="2" />
-        <rect x="5" y="10" width="2" height="2" />
-        <rect x="0" y="5" width="2" height="2" />
-        <rect x="10" y="5" width="2" height="2" />
-        <rect x="1" y="1" width="2" height="2" />
-        <rect x="9" y="1" width="2" height="2" />
-        <rect x="1" y="9" width="2" height="2" />
-        <rect x="9" y="9" width="2" height="2" />
-      </svg>
-      <svg class="icon-moon" width="24" height="24" viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
-        <path d="M3 0h5v1H3zM1 1h4v1H1zM0 2h3v1H0zM0 3h3v1H0zM0 4h3v1H0zM0 5h3v1H0zM0 6h3v1H0zM1 7h4v1H1zM3 8h8v1H3zM4 9h6v1H4z" />
-      </svg>
-    </button>
+    </div>
+    <div class="flex items-center gap-2 md:flex-col md:gap-2">
+      <a href="/" class="font-pixel flex items-center gap-2 text-xs whitespace-nowrap" aria-label={`${site.name}，回到首页`}>
+        {site.name}
+        <img src="/spidey/head-icon.png" alt="" class="head-icon" width="19" height="20" />
+      </a>
+      <nav aria-label="主导航" class="flex gap-2">
+        {
+          links.map((l) => (
+            <a href={l.href} data-nav-link aria-label={`前往${l.label}页`} class="pad-key">
+              {l.label}
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+    <div class="flex items-start gap-3">
+      <div class="flex flex-col items-center gap-1">
+        <button type="button" data-theme-toggle data-ripple aria-label="A 键：切换昼夜主题" class="pad-key pad-key-a">A</button>
+        <span class="pad-cap flex items-center gap-1 max-md:hidden">
+          <PixelIcon name="sun" size={16} class="icon-sun" /><PixelIcon name="moon" size={16} class="icon-moon" />昼夜
+        </span>
+      </div>
+      <div class="flex flex-col items-center gap-1 max-md:hidden">
+        <button type="button" data-pad="top" aria-label="B 键：回到页面顶部" class="pad-key pad-key-b">B</button>
+        <span class="pad-cap">顶部</span>
+      </div>
+    </div>
   </div>
 </header>

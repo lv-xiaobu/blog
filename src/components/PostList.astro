@@ -1,0 +1,17 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import PostItem from './PostItem.astro';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+}
+const { posts } = Astro.props;
+---
+
+<div class="px-win">
+  <p class="px-win-bar"><span>LOG</span><span>{posts.length} 篇</span></p>
+  <ul class="px-menu" data-stagger data-dim-group>
+    {posts.map((p) => <PostItem post={p} />)}
+  </ul>
+  <p class="px-win-foot"><span class="px-chip" aria-hidden="true">A</span>阅读</p>
+</div>

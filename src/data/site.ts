@@ -4,7 +4,7 @@ export const site = {
   title: '吕海港 · AI × Web3 前端工程师',
   description: '8 年前端，2022 年起专做 Web3，做过三类 AI 产品的前端，日常用 Claude Code 做主力开发。',
   tagline: 'YOUR FRIENDLY NEIGHBORHOOD FRONTEND ENGINEER',
-  intro: '8 年前端，2022 年起专做 Web3。做过 AI 健康咨询、AI 交易分析、AI 旅行助手的前端，现在用 Claude Code 把一个人的产出做成一个小组的量。',
+  intro: '8 年前端，其中 5 年在跟钱包弹窗和 gas 费斗智斗勇。会写 DApp，会给 AI 产品做前端，还会指挥一群 Claude 干活。暂未被蜘蛛咬过。',
   email: 'lhg_523@163.com',
   location: '北京',
 };
@@ -12,30 +12,30 @@ export const site = {
 export const stats = [
   { value: 8, suffix: '', unit: '年', label: '前端经验' },
   { value: 10, suffix: '+', unit: '个', label: '交付的 DApp' },
-  { value: 3, suffix: '', unit: '条', label: '公链：BSC / Ethereum / TON' },
-  { value: 2, suffix: '', unit: '天', label: '用多 Agent 交付 12 页官网' },
+  { value: 8, suffix: '', unit: '条', label: '公链：EVM 多链 + TON' },
+  { value: 3, suffix: '', unit: '类', label: 'AI 产品前端' },
 ];
 
 export const strengths = [
   {
     key: 'WEB3',
     title: 'Web3 前端',
-    text: '2022 年起专做 Web3，主导或独立交付过 10 余个 DApp，覆盖 BSC、Ethereum、TON，做过钱包、DeFi 质押、Launchpad 认购、OTC、跨链桥、NFT 市场和 Telegram Mini App。',
+    text: '2022 年入坑，交付了 10 多个 DApp，Ethereum、BSC、Arbitrum、Polygon、TON 都踩过。钱包、质押、Launchpad、OTC、跨链桥、NFT 市场、Telegram Mini App 做了个遍，看到 execution reverted 已经不会心跳加速了。',
   },
   {
     key: 'AI PRODUCT',
     title: 'AI 产品前端',
-    text: '做过三类 AI 产品：AI 健康咨询（小程序 SSE 流式对话、语音转写、传图识别）、AI 交易分析（K 线形态识别、量化问答 Bot）、AI 旅行助手（工具调用结果卡片）。',
+    text: '做过三类：AI 健康咨询（在没有 EventSource 的小程序里硬搓出流式对话）、AI 交易分析（把模型认出的 K 线形态画到图上）、AI 旅行助手（聊着聊着弹出一张酒店卡片）。模型负责聪明，我负责让它看起来聪明。',
   },
   {
     key: 'AI WORKFLOW',
     title: 'AI 工程化',
-    text: '日常用 Claude Code 做主力开发：CLAUDE.md 项目规范、自定义子代理、Skills、Figma MCP 取稿、无头模式多进程并行、真实浏览器截图验收。',
+    text: '日常带着 Claude Code 干活：我写规范、拆任务、验收，它们写代码。CLAUDE.md、子代理、Skills、Figma MCP、多进程并行、浏览器截图验收这一套都配齐了。算是提前体验了一把当组长。',
   },
   {
     key: 'FULL CYCLE',
     title: '独立交付',
-    text: 'React / Vue 双栈，TypeScript 为主。做过 Taro 小程序、管理后台、官网、H5，能一个人从搭建做到 CI 发布。',
+    text: 'React / Vue 双修，TypeScript 是母语。小程序、管理后台、官网、H5 都能一个人从搭建做到上线。习惯了自己提的 bug 自己修。',
   },
 ];
 

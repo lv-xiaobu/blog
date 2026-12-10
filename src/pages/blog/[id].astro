@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Button from '../../components/Button.astro';
 import Tag from '../../components/Tag.astro';
+import PixelIcon from '../../components/PixelIcon.astro';
 
 export async function getStaticPaths() {
   const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
@@ -30,7 +31,7 @@ const date = data.date.toISOString().slice(0, 10).replaceAll('-', '.');
       <div class="px-win min-w-0" data-reveal>
         <header>
           <div class="px-win-bar">
-            <time datetime={data.date.toISOString()}>{date}</time>
+            <span>LOG · <time datetime={data.date.toISOString()}>{date}</time></span>
             <span>{data.minutes} MIN</span>
           </div>
           <ul class="mb-5 flex flex-wrap gap-2" aria-label="标签">
@@ -47,7 +48,7 @@ const date = data.date.toISOString().slice(0, 10).replaceAll('-', '.');
       {
         toc.length > 0 && (
           <nav class="toc px-win hidden lg:block" aria-label="目录" data-toc>
-            <p class="px-win-bar"><span>ON THIS PAGE</span></p>
+            <p class="px-win-bar"><span>MAP</span></p>
             <ul>
               {toc.map((h) => (
                 <li>
@@ -60,24 +61,30 @@ const date = data.date.toISOString().slice(0, 10).replaceAll('-', '.');
       }
     </div>
 
-    <nav class="mt-12 grid gap-6 sm:grid-cols-2" aria-label="上下篇" data-reveal>
-      {
-        newer ? (
-          <a href={`/blog/${newer.id}`} class="px-win px-card block">
-            <p class="label text-accent">← 上一篇</p>
-            <p class="mt-2 text-2xl">{newer.data.title}</p>
-          </a>
-        ) : <span />
-      }
-      {
-        older && (
-          <a href={`/blog/${older.id}`} class="px-win px-card block sm:text-right">
-            <p class="label text-accent">下一篇 →</p>
-            <p class="mt-2 text-2xl">{older.data.title}</p>
-          </a>
-        )
-      }
-    </nav>
+    <section class="px-win mt-12" aria-label="存档点" data-reveal>
+      <p class="px-win-bar"><span>SAVE POINT</span></p>
+      <p class="font-pixel flex items-center gap-3 text-2xl">
+        <PixelIcon name="save" size={24} class="shrink-0 text-gold" />GAME SAVED · 读完了
+      </p>
+      <nav class="mt-6 grid gap-4 sm:grid-cols-2" aria-label="上下篇">
+        {
+          newer ? (
+            <a href={`/blog/${newer.id}`} class="save-link block">
+              <p class="label text-accent">← 上一篇</p>
+              <p class="mt-2 text-2xl">{newer.data.title}</p>
+            </a>
+          ) : <span />
+        }
+        {
+          older && (
+            <a href={`/blog/${older.id}`} class="save-link block sm:text-right">
+              <p class="label text-accent">下一篇 →</p>
+              <p class="mt-2 text-2xl">{older.data.title}</p>
+            </a>
+          )
+        }
+      </nav>
+    </section>
     <div class="mt-10">
       <Button href="/blog" variant="ghost">回到文章列表</Button>
     </div>
@@ -106,6 +113,14 @@ const date = data.date.toISOString().slice(0, 10).replaceAll('-', '.');
   }
   .prose-post pre {
     position: relative;
+  }
+  .save-link {
+    padding: 12px;
+    border: 2px solid var(--line);
+    background: var(--surface-2);
+  }
+  .save-link:hover {
+    border-color: var(--accent);
   }
   .code-copy {
     position: absolute;

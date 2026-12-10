@@ -1,17 +1,24 @@
 ---
+import PixelIcon from './PixelIcon.astro';
+import type { IconName } from './pixel-icons';
+
 interface Props {
   index: string;
   label: string;
   title: string;
+  icon?: IconName;
 }
-const { index, label, title } = Astro.props;
+const { index, label, title, icon } = Astro.props;
 const stage = /^\d+$/.test(index) ? `STAGE ${index}` : index;
 ---
 
 <div class="mb-8 flex flex-wrap items-end justify-between gap-6 md:mb-12" data-reveal>
-  <div class="px-win p-4">
-    <p class="label text-accent" data-decode>{stage} · {label}</p>
-    <h2 class="stage-title mt-3 text-2xl md:text-4xl" data-typewriter>{title}</h2>
+  <div class="px-win flex items-center gap-4 p-4">
+    {icon && <PixelIcon name={icon} size={16} class="shrink-0 text-accent" />}
+    <div>
+      <p class="label text-accent" data-decode>{stage} · {label}</p>
+      <h2 class="stage-title mt-3 text-2xl md:text-4xl" data-typewriter>{title}</h2>
+    </div>
   </div>
   <slot />
 </div>

@@ -1,3 +1,6 @@
+import { navigate } from 'astro:transitions/client';
+import { reducedMotion } from './env';
+
 let bound = false;
 let lastY = 0;
 
@@ -10,25 +13,12 @@ function updateActive() {
   if (!h) return;
   const path = location.pathname.replace(/\/$/, '') || '/';
   const links = Array.from(h.querySelectorAll<HTMLAnchorElement>('[data-nav-link]'));
-  let current: HTMLAnchorElement | null = null;
   for (const a of links) {
     const href = a.getAttribute('href') ?? '';
     const on = href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
-    if (on) {
-      a.setAttribute('aria-current', 'page');
-      current = a;
-    } else a.removeAttribute('aria-current');
+    if (on) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
   }
-  const ind = h.querySelector<HTMLElement>('[data-nav-indicator]');
-  if (!ind) return;
-  if (!current) {
-    ind.removeAttribute('data-ready');
-    return;
-  }
-  // ▶ 光标跳到当前页导航项左侧
-  ind.style.transform = `translateX(${current.offsetLeft + 4}px)`;
-  // 首次定位不要从 0 跳过来
-  requestAnimationFrame(() => ind.setAttribute('data-ready', ''));
 }
 
 export function initHeader() {
@@ -48,5 +38,21 @@ export function initHeader() {
     },
     { passive: true },
   );
-  window.addEventListener('resize', updateActive);
+  document.addEventListener('click', (e) => {
+    const dir = (e.target as Element | null)?.closest<HTMLElement>('[data-pad]')?.dataset.pad;
+    if (!dir) return;
+    const behavior = reducedMotion() ? 'auto' : 'smooth';
+    if (dir === 'up' || dir === 'down') {
+      window.scrollBy({ top: (dir === 'down' ? 1 : -1) * innerHeight * 0.8, behavior });
+    } else if (dir === 'top') {
+      window.scrollTo({ top: 0, behavior });
+    } else {
+      // 左右键在导航页之间循环切换
+      const links = Array.from(header()?.querySelectorAll<HTMLAnchorElement>('[data-nav-link]') ?? []);
+      const i = links.findIndex((a) => a.hasAttribute('aria-current'));
+      const step = dir === 'right' ? 1 : -1;
+      const next = i < 0 ? (step > 0 ? 0 : links.length - 1) : (i + step + links.length) % links.length;
+      if (links[next]) navigate(links[next].getAttribute('href') ?? '/');
+    }
+  });
 }

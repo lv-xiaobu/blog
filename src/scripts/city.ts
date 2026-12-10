@@ -7,6 +7,7 @@ const PAD = 32; // 楼群左右多生成的内部像素，留给视差偏移
 
 // 颜色变量及兜底（06 颜色表「夜晚」列）。JS 里允许十六进制的唯一场合
 const FALLBACK = {
+  '--bg': '#0B1030',
   '--sky-top': '#070A24',
   '--sky-mid': '#121A52',
   '--sky-low': '#2A2F86',
@@ -20,6 +21,8 @@ const FALLBACK = {
   '--sun': '#FFD84A',
 };
 type Colors = Record<keyof typeof FALLBACK, string>;
+// 遮罩透明度：页顶 / 滚过一屏之后（06「背景压暗」）
+const DIM_FALLBACK = { top: 0.25, rest: 0.62 };
 
 type Win = { x: number; y: number; on: boolean; alt: boolean };
 type Building = { x: number; w: number; h: number; kind: 0 | 1 | 2 | 3 };
@@ -34,6 +37,7 @@ let sky: HTMLCanvasElement | null = null;
 let W = 0;
 let H = 0;
 let colors: Colors = { ...FALLBACK };
+let dim = { ...DIM_FALLBACK };
 let layers: Layer[] = [];
 let stars: Star[] = [];
 let clouds: Cloud[] = [];
@@ -65,6 +69,9 @@ function readColors() {
     next[k] = cs.getPropertyValue(k).trim() || FALLBACK[k];
   }
   colors = next;
+  const top = parseFloat(cs.getPropertyValue('--city-dim-top'));
+  const rest = parseFloat(cs.getPropertyValue('--city-dim-rest'));
+  dim = { top: Number.isNaN(top) ? DIM_FALLBACK.top : top, rest: Number.isNaN(rest) ? DIM_FALLBACK.rest : rest };
 }
 
 function scrollProgress() {
@@ -160,8 +167,8 @@ function build() {
   }));
   layers = [
     genLayer(11, 0.22, 0.45, 8, 18, 0.0),
-    genLayer(23, 0.15, 0.36, 10, 22, 0.28),
-    genLayer(37, 0.08, 0.3, 14, 30, 0.38),
+    genLayer(23, 0.15, 0.36, 10, 22, 0.14),
+    genLayer(37, 0.08, 0.3, 14, 30, 0.19),
   ];
   nextMeteor = 6000 + rnd() * 6000;
   meteor = null;
@@ -206,7 +213,7 @@ function draw(now: number) {
   if (!ctx || !sky) return;
   const c = ctx;
   const day = isDay();
-  const dt = Math.min(0.2, Math.max(0, (now - lastTime) / 1000));
+  const dt = reducedMotion() ? 0 : Math.min(0.2, Math.max(0, (now - lastTime) / 1000));
   lastTime = now;
   c.globalAlpha = 1;
   c.drawImage(sky, 0, 0);
@@ -298,6 +305,13 @@ function draw(now: number) {
       c.fillRect(w.x + ox, w.y, 2, 2);
     }
   });
+
+  // 压暗遮罩：页顶 dim.top，滚过一屏高度后到 dim.rest
+  const k = Math.min(1, scrollY / innerHeight);
+  c.globalAlpha = dim.top + (dim.rest - dim.top) * k;
+  c.fillStyle = colors['--bg'];
+  c.fillRect(0, 0, W, H);
+  c.globalAlpha = 1;
 }
 
 // 偶尔开关一扇灯
@@ -305,7 +319,8 @@ function toggleWindow() {
   const layer = layers[1 + Math.floor(Math.random() * 2)];
   if (!layer || !layer.wins.length) return;
   const w = layer.wins[Math.floor(Math.random() * layer.wins.length)];
-  w.on = !w.on;
+  // 关灯必成功，开灯只有两成概率，亮窗比例不会漂回一半
+  w.on = w.on ? false : Math.random() < 0.2;
   w.alt = w.on && Math.random() < 0.12;
 }
 
@@ -337,6 +352,20 @@ export function initCity(): void {
       clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(build, 150);
     });
+    // reduced-motion 没有渲染循环，滚动时节流重画一帧（带新的遮罩值）
+    let scrollQueued = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!reducedMotion() || scrollQueued) return;
+        scrollQueued = true;
+        requestAnimationFrame(() => {
+          scrollQueued = false;
+          draw(lastTime);
+        });
+      },
+      { passive: true },
+    );
     window.addEventListener('mousemove', (e) => {
       mouseX = e.clientX / innerWidth - 0.5;
     }, { passive: true });

@@ -4,7 +4,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import PostItem from '../components/PostItem.astro';
+import PostList from '../components/PostList.astro';
+import PixelIcon from '../components/PixelIcon.astro';
 import { site, stats, strengths, skills, marquee, experience } from '../data/site';
 
 const projects = (await getCollection('projects'))
@@ -13,6 +14,7 @@ const projects = (await getCollection('projects'))
 const posts = (await getCollection('blog'))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 3);
+const hudIcons = ['heart', 'coin', 'chain', 'chip'] as const;
 ---
 
 <BaseLayout title={site.title} description={site.description}>
@@ -31,12 +33,15 @@ const posts = (await getCollection('blog'))
       </div>
       <dl class="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4" data-stagger>
         {
-          stats.map((s) => (
-            <div class="px-win p-4">
-              <dt class="label text-muted">{s.label}</dt>
-              <dd class="font-pixel mt-2 text-4xl leading-none">
-                <span data-countup={s.value}>{s.value}</span>{s.suffix}<span class="ml-1 text-xs text-muted">{s.unit}</span>
-              </dd>
+          stats.map((s, i) => (
+            <div class="px-win flex items-center gap-3 p-4" data-hud>
+              <PixelIcon name={hudIcons[i]} size={24} class="hud-icon shrink-0 text-gold" />
+              <div class="min-w-0">
+                <dt class="label text-muted">{s.label}</dt>
+                <dd class="font-pixel mt-2 text-4xl leading-none">
+                  <span data-countup={s.value}>{s.value}</span>{s.suffix}<span class="ml-1 text-xs text-muted">{s.unit}</span>
+                </dd>
+              </div>
             </div>
           ))
         }
@@ -47,7 +52,7 @@ const posts = (await getCollection('blog'))
 
   <!-- 01 About -->
   <section class="section wrap" aria-label="关于我">
-    <SectionHeading index="01" label="ABOUT" title="我擅长什么" />
+    <SectionHeading index="01" label="ABOUT" icon="star" title="我擅长什么" />
     <div class="grid gap-6 md:grid-cols-2" data-stagger>
       {
         strengths.map((s) => (
@@ -64,7 +69,7 @@ const posts = (await getCollection('blog'))
   <!-- 02 Stack -->
   <section class="section" aria-label="技能">
     <div class="wrap">
-      <SectionHeading index="02" label="STACK" title="技术栈" />
+      <SectionHeading index="02" label="STACK" icon="chip" title="技术栈" />
       <div class="grid gap-6 lg:grid-cols-3" data-stagger>
         {
           skills.map((g) => (
@@ -104,7 +109,7 @@ const posts = (await getCollection('blog'))
 
   <!-- 03 Experience -->
   <section class="section wrap" aria-label="工作经历">
-    <SectionHeading index="03" label="EXPERIENCE" title="工作经历" />
+    <SectionHeading index="03" label="EXPERIENCE" icon="flag" title="工作经历" />
     <div class="px-win">
       <ol class="relative space-y-12 pl-8 md:pl-10" data-timeline>
         <span class="px-vline absolute top-1 bottom-1 left-0 w-1" aria-hidden="true"></span>
@@ -126,7 +131,7 @@ const posts = (await getCollection('blog'))
 
   <!-- 04 Projects -->
   <section id="projects" class="section wrap scroll-mt-24" aria-label="精选项目">
-    <SectionHeading index="04" label="PROJECTS" title="精选项目">
+    <SectionHeading index="04" label="PROJECTS" icon="key" title="精选项目">
       <a href="/projects" class="btn btn-ghost" data-ripple>全部项目 →</a>
     </SectionHeading>
     <div class="grid gap-6 md:grid-cols-2" data-stagger data-dim-group>
@@ -138,30 +143,39 @@ const posts = (await getCollection('blog'))
   {
     posts.length > 0 && (
       <section class="section wrap" aria-label="最新文章">
-        <SectionHeading index="05" label="WRITING" title="最新文章">
+        <SectionHeading index="05" label="WRITING" icon="scroll" title="最新文章">
           <a href="/blog" class="btn btn-ghost" data-ripple>全部文章 →</a>
         </SectionHeading>
-        <ul class="px-win px-menu" data-stagger data-dim-group>
-          {posts.map((p) => <PostItem post={p} />)}
-        </ul>
+        <PostList posts={posts} />
       </section>
     )
   }
 
   <!-- 06 Contact -->
   <section class="section wrap" aria-label="联系">
-    <div class="px-win text-center">
-      <p class="px-win-bar"><span data-decode>STAGE 06 · CONTACT</span></p>
-      <h2 class="stage-title justify-center text-5xl md:text-7xl" data-typewriter>聊聊？</h2>
-      <p class="label mt-4 text-muted" data-reveal>WITH GREAT POWER COMES GREAT RESPONSIBILITY</p>
-      <div class="mt-8" data-reveal>
-        <Button variant="primary" arrow data-copy={site.email} aria-label={`复制邮箱 ${site.email}`}>
-          <span class="copy-flip">
-            <span class="copy-a">{site.email}</span>
-            <span class="copy-b" aria-hidden="true">已复制</span>
-          </span>
-          <span class="sr-only" role="status" data-copy-status></span>
-        </Button>
+    <div class="handheld" data-copy-scope data-reveal>
+      <div class="hh-screen">
+        <p class="label" data-decode>STAGE 06 · CONTACT</p>
+        <h2 class="stage-title mt-3 justify-center text-5xl" data-typewriter>聊聊？</h2>
+        <p class="label mt-3 opacity-70">WITH GREAT POWER COMES GREAT RESPONSIBILITY</p>
+        <p class="copy-flip font-pixel mt-4 text-2xl normal-case">
+          <span class="copy-a">{site.email}</span>
+          <span class="copy-b" aria-hidden="true">已复制</span>
+        </p>
+        <span class="sr-only" role="status" data-copy-status></span>
+        <p class="label mt-4 flex items-center justify-center gap-2 opacity-70" aria-hidden="true">
+          <span class="px-chip">A</span>复制 <span class="px-chip px-chip-b">B</span>顶部
+        </p>
+      </div>
+      <div class="hh-keys">
+        <div class="hh-dpad" aria-hidden="true"></div>
+        <div class="hh-ab">
+          <button type="button" data-copy={site.email} data-ripple aria-label={`A 键：复制邮箱 ${site.email}`} class="pad-key pad-key-a pad-key-lg">A</button>
+          <button type="button" data-pad="top" data-ripple aria-label="B 键：回到页面顶部" class="pad-key pad-key-b pad-key-lg">B</button>
+        </div>
+      </div>
+      <div class="hh-speaker" aria-hidden="true">
+        {Array.from({ length: 6 }, () => <i />)}
       </div>
     </div>
   </section>

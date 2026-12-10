@@ -43,6 +43,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
     <div id="cursor" class="cursor" aria-hidden="true" transition:persist="cursor">
       <i class="cursor-dot"></i><i class="cursor-brk"></i>
     </div>
+    <canvas data-dissolve class="dissolve" aria-hidden="true" transition:persist="dissolve"></canvas>
     <HangingSpidey />
     <Header />
     <main class="relative z-10">

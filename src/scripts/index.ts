@@ -13,6 +13,7 @@ import { initReading } from './reading';
 import { initFilter } from './filter';
 import { initSpidey } from './spidey';
 import { initCity } from './city';
+import { initDissolve } from './dissolve';
 
 document.addEventListener('astro:page-load', () => {
   // 挂在 document / window 上的监听，模块内部各自只绑一次
@@ -23,6 +24,7 @@ document.addEventListener('astro:page-load', () => {
   initHeader();
   initSpidey();
   initCity();
+  initDissolve();
   // 依赖页面元素的效果，每次换页重新扫描
   initReveal();
   initDecode();

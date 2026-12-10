@@ -1,5 +1,5 @@
 ---
-title: "十几个 Claude Code 进程并行还原 Figma：2 天做完 12 页官网"
+title: "多个 Claude Code 进程并行还原 Figma：任务书怎么写"
 description: "怎么拆任务书、划文件边界，让多个 Agent 同时开工而不互相踩脚。"
 date: 2026-12-10
 tags: ["AI", "Claude Code", "工作流"]

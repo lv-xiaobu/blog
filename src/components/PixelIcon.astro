@@ -1,0 +1,27 @@
+---
+import { icons, type IconName } from './pixel-icons';
+
+interface Props {
+  name: IconName;
+  size?: number;
+  class?: string;
+}
+const { name, size = 16, class: className } = Astro.props;
+
+// 每行把连续的 1 合并成一个 rect
+const rects = icons[name].flatMap((row, y) =>
+  Array.from(row.matchAll(/1+/g), (m) => ({ x: m.index!, y, w: m[0].length })),
+);
+---
+
+<svg
+  class={className}
+  width={size}
+  height={size}
+  viewBox="0 0 8 8"
+  fill="currentColor"
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+>
+  {rects.map((r) => <rect x={r.x} y={r.y} width={r.w} height="1" />)}
+</svg>

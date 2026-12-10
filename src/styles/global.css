@@ -13,6 +13,7 @@
 :root {
   color-scheme: dark;
   --px: 4px;
+  --frame: 0 -4px 0 0 var(--line), 0 4px 0 0 var(--line), -4px 0 0 0 var(--line), 4px 0 0 0 var(--line);
   --bg: #0b1030;
   --surface: #0e1336;
   --surface-2: #1a2158;
@@ -34,6 +35,10 @@
   --win-alt: #ff6b6b;
   --star: #ffffff;
   --shade: rgb(0 0 0 / 0.55);
+  --screen: #05071a;
+  --screen-ink: #a8ffb8;
+  --city-dim-top: 0.25;
+  --city-dim-rest: 0.62;
 }
 
 [data-theme="light"] {
@@ -59,6 +64,10 @@
   --win-alt: #b8d4ff;
   --star: #ffffff;
   --shade: rgb(26 26 46 / 0.45);
+  --screen: #1a1a2e;
+  --screen-ink: #a8ffb8;
+  --city-dim-top: 0.1;
+  --city-dim-rest: 0.45;
 }
 
 @theme inline {
@@ -111,7 +120,11 @@ h3,
 .font-pixel,
 .label,
 .btn,
-.px-win-bar {
+.px-win-bar,
+.px-win-foot,
+.px-chip,
+.pad-key,
+.pad-cap {
   font-family: var(--font-pixel);
   font-weight: 400;
   font-synthesis: none;
@@ -180,28 +193,112 @@ h3 {
 
 /* ───────── 像素界面套件 ───────── */
 @layer components {
-  /* 窗口：四向 box-shadow 拼出缺角的 4px 边框 */
+  /* 窗口：缺角的 4px 外框（--frame）+ 内圈 2px 线（::before）+ 四颗铆钉（::after）+ 8px 硬投影 */
   .px-win {
-    --frame: 0 calc(var(--px) * -1) 0 0 var(--line), 0 var(--px) 0 0 var(--line), calc(var(--px) * -1) 0 0 0 var(--line),
-      var(--px) 0 0 0 var(--line);
     position: relative;
     padding: 24px;
     background: var(--surface);
     color: var(--ink);
-    box-shadow: var(--frame);
+    box-shadow:
+      var(--frame),
+      12px 12px 0 0 var(--shade);
   }
+  .px-win::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 2px solid var(--muted);
+    pointer-events: none;
+  }
+  .px-win::after {
+    --r: linear-gradient(var(--muted), var(--muted));
+    content: "";
+    position: absolute;
+    inset: 8px;
+    z-index: 2;
+    pointer-events: none;
+    background:
+      var(--r) 0 0 / 4px 4px,
+      var(--r) 100% 0 / 4px 4px,
+      var(--r) 0 100% / 4px 4px,
+      var(--r) 100% 100% / 4px 4px;
+    background-repeat: no-repeat;
+  }
+  /* 标题条：左边三颗指示灯（红灯每 2 秒闪一下），第一个子元素是标题，其余靠右 */
   .px-win-bar {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 12px;
     margin: -24px -24px 24px;
-    padding: 4px 12px;
+    padding: 4px 20px;
     background: var(--line);
     color: var(--bg);
     font-size: 12px;
     line-height: 20px;
     text-transform: uppercase;
+  }
+  .px-win-bar::before,
+  .px-win-bar::after {
+    content: "";
+    flex: none;
+    width: 26px;
+    height: 6px;
+    background:
+      linear-gradient(var(--accent), var(--accent)) 0 0 / 6px 6px,
+      linear-gradient(var(--gold), var(--gold)) 10px 0 / 6px 6px,
+      linear-gradient(var(--warm), var(--warm)) 20px 0 / 6px 6px;
+    background-repeat: no-repeat;
+  }
+  .px-win-bar::after {
+    position: absolute;
+    top: 50%;
+    left: 20px;
+    width: 6px;
+    margin-top: -3px;
+    background: var(--line);
+    opacity: 0;
+    animation: led 2s steps(1) infinite;
+  }
+  .px-win-bar > :first-child {
+    margin-right: auto;
+  }
+  @keyframes led {
+    0% {
+      opacity: 0;
+    }
+    90% {
+      opacity: 1;
+    }
+  }
+  /* 底部提示条 */
+  .px-win-foot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 24px -24px -24px;
+    padding: 4px 20px;
+    border-top: 2px solid var(--muted);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 20px;
+  }
+  .px-chip {
+    display: inline-grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 12px;
+    line-height: 1;
+  }
+  .px-chip-b {
+    background: var(--warm);
   }
 
   .btn {
@@ -361,6 +458,29 @@ h3 {
   }
 }
 
+/* 卡带：悬浮时上移 8px，触点闪一下 */
+@media (hover: hover) {
+  .px-cart {
+    transition: translate 0.2s steps(2);
+  }
+  .px-cart:hover,
+  .px-cart:focus-visible {
+    translate: 0 -8px;
+  }
+  .px-cart:hover .cart-pins > i,
+  .px-cart:focus-visible .cart-pins > i {
+    animation: pin-flash 0.4s steps(1) 1;
+  }
+}
+@keyframes pin-flash {
+  0% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 /* 文章列表：悬浮项左边出现闪烁的 ▶ */
 .post-cursor {
   position: absolute;
@@ -430,13 +550,6 @@ a:focus-visible > .link-u::after {
 [data-header][data-hidden="true"]:not(:focus-within) {
   transform: translateY(-160%);
 }
-[data-nav-indicator] {
-  opacity: 0;
-}
-[data-nav-indicator][data-ready] {
-  opacity: 1;
-  transition: transform 0.2s steps(3);
-}
 .icon-sun {
   display: none;
 }
@@ -450,6 +563,202 @@ a:focus-visible > .link-u::after {
   height: 20px;
   width: auto;
   image-rendering: pixelated;
+}
+
+/* ───────── 手柄键（Header 和掌机共用） ───────── */
+.pad {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.pad-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 2px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 4px 0 0 var(--shade);
+}
+.pad-key:active,
+.pad-key[aria-current="page"] {
+  translate: 0 4px;
+  box-shadow: none;
+}
+.pad-key[aria-current="page"] {
+  background: var(--surface);
+}
+.pad-key[aria-current="page"]::before {
+  content: "▶";
+  color: var(--accent);
+}
+.pad-key-a {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.pad-key-b {
+  background: var(--warm);
+  color: var(--accent-ink);
+}
+.pad-key-lg {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 24px;
+}
+.pad-cap {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+.pad-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 32px);
+  grid-template-areas:
+    ". up ."
+    "left down right";
+  gap: 4px;
+}
+.pad-dpad .pad-key {
+  min-width: 0;
+  padding: 0;
+}
+@media (min-width: 768px) {
+  .pad {
+    gap: 24px;
+  }
+}
+/* 手机上放不下十字键。写在这里而不是用 max-md:hidden，因为上面的 display: grid 不在层里，会盖过工具类 */
+@media (max-width: 767px) {
+  .pad-dpad {
+    display: none;
+  }
+}
+
+/* ───────── 卡带（项目卡片） ───────── */
+.px-cart {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px 0;
+  background: var(--surface-2);
+  color: var(--ink);
+  box-shadow:
+    var(--frame),
+    12px 12px 0 0 var(--shade);
+}
+.cart-grip {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.cart-grip > i {
+  width: 24px;
+  height: 4px;
+  background: var(--muted);
+}
+.cart-label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 16px;
+  border: 2px solid var(--line);
+  background: var(--surface);
+}
+.cart-label .px-win-bar {
+  flex-wrap: wrap;
+  margin: -16px -16px 16px;
+}
+.cart-pins {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.cart-pins > i {
+  width: 8px;
+  height: 8px;
+  background: var(--gold);
+}
+
+/* ───────── 掌机（联系区） ───────── */
+.handheld {
+  position: relative;
+  width: min(100%, 22rem);
+  margin-inline: auto;
+  padding: 24px 24px 20px;
+  background: var(--surface-2);
+  color: var(--ink);
+  box-shadow:
+    var(--frame),
+    12px 12px 0 0 var(--shade);
+}
+.hh-screen {
+  padding: 16px;
+  border: 4px solid var(--line);
+  background: var(--screen);
+  color: var(--screen-ink);
+  text-align: center;
+}
+.hh-keys {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24px;
+}
+.hh-dpad {
+  position: relative;
+  width: 72px;
+  height: 72px;
+}
+.hh-dpad::before,
+.hh-dpad::after {
+  content: "";
+  position: absolute;
+  background: var(--screen);
+}
+.hh-dpad::before {
+  inset: 24px 0;
+}
+.hh-dpad::after {
+  inset: 0 24px;
+}
+.hh-ab {
+  position: relative;
+  width: 104px;
+  height: 72px;
+}
+.hh-ab > :first-child {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.hh-ab > :last-child {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+.hh-speaker {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+  padding-right: 8px;
+}
+.hh-speaker > i {
+  width: 4px;
+  height: 20px;
+  background: var(--screen);
+  transform: skewX(-20deg);
 }
 
 /* ───────── 区块标题 ───────── */
@@ -724,33 +1033,23 @@ a:focus-visible > .link-u::after {
   background: repeating-linear-gradient(to right, var(--line) 0 8px, transparent 8px 16px);
 }
 
-/* ───────── View Transitions ───────── */
-/* 红色幕布：旧页面从右向左被红色吞掉，新页面再从右向左展开，6 格推进 */
-::view-transition-group(root) {
-  background: var(--accent);
+/* ───────── 换页：像素溶解画布（dissolve.ts 绘制） ───────── */
+.dissolve {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: pixelated;
 }
+
+/* ───────── View Transitions ───────── */
+/* 换页由溶解画布负责，root 不再做过渡动画 */
 ::view-transition-old(root),
 ::view-transition-new(root) {
+  animation: none;
   mix-blend-mode: normal;
-}
-::view-transition-old(root) {
-  animation: curtain-out 0.3s steps(6) both !important;
-}
-::view-transition-new(root) {
-  animation: curtain-in 0.3s steps(6) 0.3s both !important;
-}
-@keyframes curtain-out {
-  to {
-    clip-path: inset(0 100% 0 0);
-  }
-}
-@keyframes curtain-in {
-  from {
-    clip-path: inset(0 0 0 100%);
-  }
-  to {
-    clip-path: inset(0);
-  }
 }
 
 /* 昼夜切换：圆形扩散，8 格 */
@@ -787,7 +1086,9 @@ html.theme-vt::view-transition-new(root) {
   .thwip,
   .blink,
   .tw-cursor,
-  .post-cursor {
+  .post-cursor,
+  .px-win-bar::after,
+  .cart-pins > i {
     animation: none !important;
   }
   .marquee {
@@ -802,10 +1103,6 @@ html.theme-vt::view-transition-new(root) {
   }
   .btn:active {
     translate: none;
-  }
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none !important;
   }
   [data-reveal]:not([data-revealed]),
   [data-stagger] > :not([data-revealed]) {
