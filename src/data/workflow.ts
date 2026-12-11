@@ -24,7 +24,7 @@ export const workflowSteps = [
     key: 'PLAN',
     title: '定方案',
     who: '我 + 最好的模型',
-    text: '读需求、读设计稿、读现有代码，把方案和验收标准定下来。这一步用最贵的模型，因为贵的是判断。',
+    text: '读需求、读设计稿、读现有代码，把方案定下来，验收标准写成一条条能照着操作的用例，每条标明出自需求的哪一句。这一步用最贵的模型，因为贵的是判断。',
   },
   {
     key: 'SPLIT',
@@ -40,9 +40,9 @@ export const workflowSteps = [
   },
   {
     key: 'CHECK',
-    title: '真机验收',
-    who: 'AI 先看，我再看',
-    text: '它说完成不算数。让它在真实浏览器或微信开发者工具里打开页面、截图、对照原型，深色浅色、桌面手机各一遍。',
+    title: '用例验收',
+    who: '另一个代理先验，我再看',
+    text: '它说完成不算数。写代码的不验自己：另一个代理只拿需求和用例，在真实浏览器或微信开发者工具里逐条操作，读页面上的内容对照预期，不通过的打回去改。功能过了再截图看视觉，深色浅色、桌面手机各一遍。',
   },
   {
     key: 'LEARN',
@@ -61,7 +61,7 @@ export const workflowTools = [
   },
   {
     name: '子代理',
-    use: '自己写了两个：implementer 用便宜模型、只按方案落地、不许自己改方案；designer 不依赖 Figma，直接出 HTML 设计稿并截图。',
+    use: '自己写了三个：implementer 用便宜模型、只按方案落地、不许自己改方案；verifier 按用例清单逐条验收，只验不改，也看不到 implementer 的自述；designer 不依赖 Figma，直接出 HTML 设计稿并截图。',
     where: '全局配置，所有项目通用',
   },
   {
@@ -81,7 +81,7 @@ export const workflowTools = [
   },
   {
     name: 'Skills',
-    use: 'agent-browser 做浏览器截图验收；微信开发者工具的自动化 Skill 做小程序全量回归；飞书系列 Skill 写文档和报告。',
+    use: 'agent-browser 在浏览器里按用例操作和截图；微信开发者工具的自动化 Skill 做小程序全量回归；飞书系列 Skill 写文档和报告。',
     where: '凡溢健康后台每次改页面都截图；小程序全量回归 19 个页面',
   },
   {
@@ -108,8 +108,8 @@ export const knowledgeBase = {
   stats: [
     { value: 66, label: '扫描过的项目' },
     { value: 69, label: '盘出的技术' },
-    { value: 148, label: '消化过的素材' },
-    { value: 97, label: '实体页' },
+    { value: 149, label: '消化过的素材' },
+    { value: 99, label: '实体页' },
   ],
   steps: [
     '一个脚本扫所有项目的 package.json，得出每项技术在哪些项目里出现过。',

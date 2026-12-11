@@ -20,7 +20,7 @@ export const strengths = [
   {
     key: 'AI WORKFLOW',
     title: '带着 AI 干活',
-    text: '我写规矩、定方案、拆任务、验收，一群 Claude 写代码。凡溢健康两端 668 次提交里 72% 是这么完成的；Longstock 官网首页拆给 11 个进程同时做，28 小时交付。CLAUDE.md、子代理、Skills、Figma MCP、无头并行、截图验收这一套都在用。算是提前体验了一把当组长。',
+    text: '我写规矩、定方案、拆任务、验收，一群 Claude 写代码。凡溢健康两端 668 次提交里 72% 是这么完成的；Longstock 官网首页拆给 11 个进程同时做，28 小时交付。CLAUDE.md、子代理、Skills、Figma MCP、无头并行、用例验收这一套都在用。算是提前体验了一把当组长。',
   },
   {
     key: 'WEB3',
@@ -49,7 +49,7 @@ export const skills = [
       '长耗时 AI 任务的异步轮询与兜底',
       'Claude Code：CLAUDE.md、子代理、Skills、Figma MCP',
       '多 Agent 并行开发：拆任务书、划文件边界、无头批量执行',
-      'agent-browser 截图验收；Copilot、Kiro、spec / plan 工作流',
+      'agent-browser 用例验收和截图；Copilot、Kiro、spec / plan 工作流',
     ],
   },
   {
@@ -91,7 +91,7 @@ export const experience = [
     points: [
       '负责公司多条产品线的前端：Web3 DApp、AI 产品、微信小程序、管理后台和官网，多数项目独立负责前端。',
       '承担技术选型和项目搭建，React、Vue 两套技术栈按项目切换，覆盖 PC、H5、小程序、Telegram Mini App。',
-      '2025 年起把 AI 编码工具引入日常开发，形成项目规范文档、子代理分工、设计稿取数、截图验收的固定流程。凡溢健康前后端三个仓库都按这种方式开发，接口文档由后端维护、前端脚本同步。',
+      '2025 年起把 AI 编码工具引入日常开发，形成项目规范文档、子代理分工、设计稿取数、用例和截图验收的固定流程。凡溢健康前后端三个仓库都按这种方式开发，接口文档由后端维护、前端脚本同步。',
     ],
   },
   {
