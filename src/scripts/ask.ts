@@ -175,4 +175,11 @@ export function initAsk() {
   root.querySelectorAll<HTMLElement>('[data-ask-suggest]').forEach((b) =>
     b.addEventListener('click', () => void ask(b.dataset.askSuggest ?? '')),
   );
+
+  const params = new URLSearchParams(location.search);
+  const preset = params.get('q');
+  if (preset !== null) {
+    window.history.replaceState(window.history.state, '', location.pathname + location.hash);
+    if (preset.trim()) void ask(preset);
+  }
 }

@@ -1,6 +1,7 @@
 export const site = {
   name: '吕海港',
   nameEn: 'Lv Haigang',
+  role: 'AI × Web3 前端工程师',
   title: '吕海港 · AI × Web3 前端工程师',
   description: '8 年前端，日常带着一群 Claude 干活：我定方案和验收，它们写代码。2022 年起专做 Web3，做过三类 AI 产品的前端。',
   tagline: 'YOUR FRIENDLY NEIGHBORHOOD FRONTEND ENGINEER',
@@ -19,21 +20,25 @@ export const stats = [
 export const strengths = [
   {
     key: 'AI WORKFLOW',
+    hook: '668 次提交 · 72% 由 AI 完成',
     title: '带着 AI 干活',
     text: '我写规矩、定方案、拆任务、验收，一群 Claude 写代码。凡溢健康两端 668 次提交里 72% 是这么完成的；Longstock 官网首页拆给 11 个进程同时做，28 小时交付。CLAUDE.md、子代理、Skills、Figma MCP、无头并行、用例验收这一套都在用。算是提前体验了一把当组长。',
   },
   {
     key: 'WEB3',
+    hook: '10+ DApp · 20+ 条链',
     title: 'Web3 前端',
     text: '2022 年入坑，交付了 10 多个 DApp，BSC、Arbitrum、Polygon、Avalanche、zkSync、Manta、TON 都踩过，亲手接进项目的 EVM 链有 20 多条。钱包、质押、Launchpad、OTC、跨链桥、NFT 市场、Telegram Mini App 做了个遍，看到 execution reverted 已经不会心跳加速了。',
   },
   {
     key: 'AI PRODUCT',
+    hook: '健康 · 交易 · 旅行 三类 AI 前端',
     title: 'AI 产品前端',
     text: '做过三类，模型和提示词在后端同事手里，我做的是前端这一层：AI 健康咨询（在没有 EventSource 的小程序里硬搓出流式对话）、AI 交易分析（把模型认出的 K 线形态画到图上）、AI 旅行助手（聊着聊着弹出一张酒店卡片）。模型负责聪明，我负责让它看起来聪明。',
   },
   {
     key: 'FULL CYCLE',
+    hook: '小程序到官网 · 一个人上线',
     title: '独立交付',
     text: 'React / Vue 双修，TypeScript 是母语。小程序、管理后台、官网、H5 都能一个人从搭建做到上线。习惯了自己提的 bug 自己修。',
   },

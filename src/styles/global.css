@@ -559,6 +559,13 @@ a:focus-visible > .link-u::after {
 [data-theme="light"] .icon-sun {
   display: block;
 }
+/* Hero 头衔：夜晚用金色；白天直接压在浅蓝天空上，金色看不清，改用墨色 */
+.hero-role {
+  color: var(--gold);
+}
+[data-theme="light"] .hero-role {
+  color: var(--ink);
+}
 .head-icon {
   height: 20px;
   width: auto;
@@ -1211,4 +1218,14 @@ html.theme-vt::view-transition-new(root) {
 #nl-badge-frame,
 #nl-hud-frame {
   display: none !important;
+}
+
+/* 首屏问答入口：手机上输入框独占一行，按钮换到下一行；.ask-input 的 flex: 1 不在 layer 里，Tailwind 的 basis 类盖不过它 */
+.hero-ask {
+  flex-basis: 100%;
+}
+@media (min-width: 768px) {
+  .hero-ask {
+    flex-basis: 0%;
+  }
 }

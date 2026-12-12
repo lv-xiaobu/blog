@@ -1,16 +1,11 @@
 ---
 import { url } from '../data/url';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { askSuggestions } from '../data/ask';
 
 const title = '问问 AI';
 const description = '不想翻页面的话，直接问。它会去查这个博客上的项目和文章再回答。';
 const enabled = Boolean(import.meta.env.PUBLIC_ASK_ENDPOINT);
-const suggestions = [
-  '他平时怎么用 Claude Code？',
-  '凡溢健康有多少代码是 AI 写的？',
-  '他在 dappOS 做了什么？',
-  'Longstock 是怎么 2 天做完的？',
-];
 ---
 
 <BaseLayout title={title} description={description}>
@@ -30,7 +25,7 @@ const suggestions = [
             <div class="ask-empty" data-ask-empty>
               <p class="label text-muted" style="text-transform:none">可以这样问</p>
               <ul class="mt-3 flex flex-col gap-3 md:flex-row md:flex-wrap">
-                {suggestions.map((q) => (
+                {askSuggestions.map((q) => (
                   <li>
                     <button type="button" class="btn btn-ghost ask-suggest" data-ask-suggest={q}>{q}</button>
                   </li>

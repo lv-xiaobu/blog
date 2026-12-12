@@ -7,6 +7,7 @@ import SectionHeading from '../components/SectionHeading.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import PostList from '../components/PostList.astro';
 import PixelIcon from '../components/PixelIcon.astro';
+import { askSuggestions } from '../data/ask';
 import { site, stats, strengths, skills, marquee, experience } from '../data/site';
 
 const projects = (await getCollection('projects'))
@@ -15,6 +16,7 @@ const projects = (await getCollection('projects'))
 const posts = (await getCollection('blog'))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 3);
+const askUrl = import.meta.env.PUBLIC_ASK_ENDPOINT ? url('/ask') : null;
 const hudIcons = ['heart', 'coin', 'chain', 'chip'] as const;
 ---
 
@@ -27,10 +29,41 @@ const hudIcons = ['heart', 'coin', 'chain', 'chip'] as const;
         <span class="px-shadow text-5xl md:text-7xl" data-reveal data-delay="90">{site.name}</span>
         <span class="text-2xl" data-reveal data-delay="180">{site.nameEn}</span>
       </h1>
-      <p class="mt-6 max-w-2xl font-sans text-base md:font-pixel md:text-2xl" data-typewriter data-delay="270">{site.intro}</p>
+      <p class="hero-role font-pixel mt-3 text-2xl" data-reveal data-delay="225">{site.role}</p>
+      <div class="px-win mt-6 max-w-3xl" data-reveal data-delay="270">
+        <p class="px-win-bar"><span>BIO</span></p>
+        <p class="font-sans text-base text-ink md:text-lg">{site.intro}</p>
+        {
+          askUrl && (
+            <div class="mt-4 border-t-2 border-muted pt-4">
+              <form action={askUrl} method="get" class="flex flex-wrap gap-3">
+                <label class="sr-only" for="hero-ask">问问 AI</label>
+                <input
+                  id="hero-ask"
+                  class="ask-input hero-ask"
+                  type="text"
+                  name="q"
+                  required
+                  maxlength="500"
+                  pattern=".*\S.*"
+                  autocomplete="off"
+                  placeholder="比如：怎么用 Claude Code？"
+                />
+                <button type="submit" class="btn btn-primary" data-ripple>▶ 问</button>
+              </form>
+              <ul class="mt-3 flex flex-col gap-3 md:flex-row md:flex-wrap">
+                {[askSuggestions[0], askSuggestions[2]].map((q) => (
+                  <li>
+                    <a class="btn btn-ghost" data-ripple href={askUrl + '?q=' + encodeURIComponent(q)}>{q}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </div>
       <div class="mt-8 flex flex-wrap gap-4" data-reveal data-delay="360">
-        <Button href={url('/ai')} variant="primary" arrow>看我怎么用 AI</Button>
-        {import.meta.env.PUBLIC_ASK_ENDPOINT && <Button href={url('/ask')} variant="ghost">问问 AI</Button>}
+        <Button href={url('/ai')} variant={askUrl ? 'ghost' : 'primary'} arrow>看我怎么用 AI</Button>
         <Button href="#projects" variant="ghost">看项目</Button>
         <Button href={url('/blog')} variant="ghost">读文章</Button>
       </div>
@@ -62,6 +95,7 @@ const hudIcons = ['heart', 'coin', 'chain', 'chip'] as const;
           <article class="px-win">
             <p class="px-win-bar"><span>{s.key}</span></p>
             <h3 class="text-2xl">{s.title}</h3>
+            <p class="font-pixel mt-2 text-xs text-warm">{s.hook}</p>
             <p class="mt-3 text-muted">{s.text}</p>
             {s.key === 'AI WORKFLOW' && (
               <a href={url('/ai')} class="label mt-4 inline-block text-accent underline">看完整流程 →</a>
