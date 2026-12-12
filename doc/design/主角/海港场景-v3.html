@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>海港场景 v3</title>
+<link rel="stylesheet" href="design.css">
+<style>
+  /* 新加的色阶（之后补进 global.css），以及站里已有、design.css 没抄的几个变量 */
+  :root {
+    --hb-sea-far: #1f2675; --hb-sea-mid: #161c5c; --hb-sea-near: #0e1342;
+    --hb-lamp-far: #a89048; --hb-accent-shade: #a8162b; --hb-wood: #3a2e52; --hb-wood-hi: #54456e;
+    --hb-outline: #05071a; --hb-port-hi: #343e99;
+    --hb-box-r: #b8293a; --hb-box-g: #c98a00; --hb-box-b: #2a55c8;
+    --hb-red-hi: #ff6b6b;
+    --screen-ink: #a8ffb8; --city-dim-top: 0.25; --city-dim-rest: 0.62;
+  }
+  [data-theme="light"] {
+    --hb-sea-far: #9cd3f5; --hb-sea-mid: #5fa4e2; --hb-sea-near: #3474c6;
+    --hb-lamp-far: #8fb0e8; --hb-accent-shade: #a3162a; --hb-wood: #8a5a3c; --hb-wood-hi: #b07a50;
+    --hb-outline: #1a1a2e; --hb-port-hi: #a9c2ee;
+    --hb-box-r: #d61f35; --hb-box-g: #c98a00; --hb-box-b: #1f4fd6;
+    --hb-red-hi: #f2606e;
+    --city-dim-top: 0.1; --city-dim-rest: 0.45;
+  }
+  canvas.bgc { position: fixed; left: 0; top: 0; width: 100vw; image-rendering: pixelated; z-index: 0; }
+  .full canvas.bgc { position: absolute; }
+  .scanlines { position: fixed; inset: 0; z-index: 60; pointer-events: none; background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.06) 0 2px, transparent 2px 4px); }
+  header { position: fixed; inset-inline: 0; top: 20px; z-index: 50; display: flex; justify-content: center; padding-inline: 12px; }
+  .full header { position: absolute; }
+
+  /* 首屏：内容收在左侧约 60%，右侧留给场景 */
+  .hero { position: relative; z-index: 2; box-sizing: border-box; padding: 152px 0 0 120px; width: 820px; }
+  .hero h1 { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .hero .name { font-size: 72px; line-height: 1.2; }
+  .hero .en { font-size: 24px; }
+  .hero .role { margin-top: 8px; font-size: 24px; color: var(--gold); }
+  [data-theme="light"] .hero .role { color: var(--ink); }
+  .bio { margin-top: 20px; }
+  .bio .intro { font-size: 18px; }
+  .ask { margin-top: 16px; padding-top: 16px; border-top: 2px solid var(--muted); }
+  .ask form { display: flex; flex-wrap: wrap; gap: 12px; }
+  .ask-input { flex: 1 1 0%; min-width: 0; min-height: 44px; padding: 8px 12px; border: 4px solid var(--line); background: var(--surface-2); color: var(--ink); font-family: var(--font-sans); font-size: 16px; }
+  .ask-input::placeholder { color: var(--muted); }
+  .ask ul { list-style: none; padding: 0; margin-top: 12px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 24px;
+    border: 4px solid var(--line); font-family: var(--font-pixel); font-size: 12px; line-height: 1.5;
+    -webkit-font-smoothing: none; box-shadow: 0 4px 0 0 var(--shade); text-decoration: none; color: var(--ink); background: var(--surface); cursor: pointer;
+  }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btns { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 16px; }
+  /* HUD 移到首屏下方 */
+  .below { position: relative; z-index: 2; padding: 80px 120px 0; }
+  .hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; max-width: 1200px; }
+  .hud .px-win { display: flex; align-items: center; gap: 12px; padding: 16px; }
+  .hud dt { font-family: var(--font-pixel); font-size: 12px; line-height: 1.5; color: var(--muted); -webkit-font-smoothing: none; }
+  .hud dd { margin-top: 8px; font-family: var(--font-pixel); font-size: 36px; line-height: 1; -webkit-font-smoothing: none; }
+  .hud dd small { margin-left: 4px; font-size: 12px; color: var(--muted); }
+  .hud svg { color: var(--gold); flex: none; }
+  .scroll-hint { margin-top: 24px; text-align: center; }
+  .next-title { margin-top: 64px; display: flex; align-items: center; gap: 12px; }
+  .next-title::before { content: ""; width: 8px; height: 8px; background: var(--accent); }
+  .next-title h2 { font-size: 36px; }
+  .cast { position: fixed; z-index: 1; left: 0; right: 0; height: 0; }
+  .full .cast { position: absolute; }
+  .who { position: absolute; bottom: 0; }
+  .walker { animation: stroll 6s steps(40) infinite alternate; }
+  @keyframes stroll { to { transform: translateX(-120px); } }
+  .theme-note { position: fixed; z-index: 4; right: 16px; top: 16px; font-family: var(--font-pixel); font-size: 12px; color: var(--ink); background: var(--surface); padding: 4px 8px; box-shadow: var(--frame); }
+  @media (max-width: 767px) {
+    .pad-dpad, .pad-only-md { display: none !important; }
+    .pad { gap: 12px; }
+    /* 手机：导航下面留 180px 场景带，内容往下排 */
+    .hero { width: auto; padding: 292px 20px 0; }
+    .hero h1 { margin-top: 8px; gap: 4px; }
+    .hero .role { margin-top: 4px; }
+    .bio { margin-top: 16px; }
+    .ask { margin-top: 12px; padding-top: 12px; }
+    .hero .name { font-size: 48px; }
+    .bio .intro { font-size: 16px; }
+    .ask-input { flex-basis: 100%; }
+    .ask ul { flex-direction: column; }
+    .below { padding: 48px 20px 0; }
+    .hud { grid-template-columns: repeat(2, 1fr); }
+    .theme-note { top: auto; bottom: 8px; right: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .walker { animation: none; } }
+
+  /* 船只表 */
+  body.sheet { padding: 48px 0 96px; }
+  .sheet h1 { font-size: 36px; }
+  .sheet .sub { margin-top: 8px; color: var(--muted); }
+  .boat { display: grid; grid-template-columns: 1fr 360px; gap: 32px; margin-top: 48px; align-items: start; }
+  .boat .frames { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+  .boat figure { margin: 0; }
+  .boat canvas { display: block; image-rendering: pixelated; outline: 4px solid var(--line); }
+  .boat figcaption { margin-top: 8px; font-family: var(--font-pixel); font-size: 12px; color: var(--muted); -webkit-font-smoothing: none; }
+  .boat h2 { font-size: 24px; }
+  .boat .meta { margin-top: 8px; font-family: var(--font-pixel); font-size: 12px; color: var(--gold); -webkit-font-smoothing: none; }
+  .boat p { margin-top: 8px; font-size: 15px; }
+  .sw { list-style: none; padding: 0; margin-top: 12px; display: grid; gap: 6px; }
+  .sw li { display: grid; grid-template-columns: 20px 150px 1fr; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); }
+  .sw i { width: 20px; height: 20px; outline: 2px solid var(--line); }
+  .sw b { font-weight: 400; font-family: var(--font-pixel); font-size: 12px; color: var(--ink); -webkit-font-smoothing: none; }
+</style>
+</head>
+<body>
+<script src="sprites.js"></script>
+<script src="harbor-v3.js"></script>
+<script>
+  const Q = new URLSearchParams(location.search);
+  const root = document.documentElement;
+  if (location.hash === '#light') root.dataset.theme = 'light';
+  const mode = Q.has('ships') ? 'ships' : Q.has('full') ? 'full' : 'scene';
+  document.body.className = mode === 'ships' ? 'sheet' : mode;
+  const ICON = {
+    heart: ['01100110', '11111111', '11111111', '11111111', '01111110', '00111100', '00011000', '00000000'],
+    coin: ['00111100', '01111110', '11100111', '11011011', '11011011', '11100111', '01111110', '00111100'],
+    chain: ['00000000', '11111111', '10011001', '10011001', '10011001', '10011001', '11111111', '00000000'],
+    chip: ['00101010', '01111110', '11111111', '01111110', '11111111', '01111110', '00101010', '00000000'],
+  };
+  const icon = (n, s) => `<svg width="${s}" height="${s}" viewBox="0 0 8 8" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">${ICON[n].flatMap((row, y) => [...row.matchAll(/1+/g)].map((m) => `<rect x="${m.index}" y="${y}" width="${m[0].length}" height="1"/>`)).join('')}</svg>`;
+</script>
+
+<template id="t-scene">
+  <canvas class="bgc" data-bg="0" aria-hidden="true"></canvas>
+  <div class="scanlines"></div>
+  <header>
+    <div class="px-win pad">
+      <div class="pad-dpad" role="group" aria-label="方向键">
+        <span class="pad-key" style="grid-area:up"><svg width="16" height="16" viewBox="0 0 8 8" fill="currentColor" shape-rendering="crispEdges"><path d="M3 0h2v1h1v1h1v1h1v1H5v3H3V4H0V3h1V2h1V1h1z"/></svg></span>
+        <span class="pad-key" style="grid-area:left"><svg width="16" height="16" viewBox="0 0 8 8" fill="currentColor" shape-rendering="crispEdges"><path d="M3 0h1v8H3V7H2V6H1V5H0V3h1V2h1V1h1zM4 3h4v2H4z"/></svg></span>
+        <span class="pad-key" style="grid-area:down"><svg width="16" height="16" viewBox="0 0 8 8" fill="currentColor" shape-rendering="crispEdges"><path d="M3 1h2v3h3v1H7v1H6v1H5v1H3V7H2V6H1V5H0V4h3z"/></svg></span>
+        <span class="pad-key" style="grid-area:right"><svg width="16" height="16" viewBox="0 0 8 8" fill="currentColor" shape-rendering="crispEdges"><path d="M4 0h1v1h1v1h1v1h1v2H7v1H6v1H5v1H4zM0 3h4v2H0z"/></svg></span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+        <a class="font-pixel" style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink);text-decoration:none" href="#">吕海港 <span data-mini></span></a>
+        <nav style="display:flex;gap:8px"><a class="pad-key" aria-current="page" href="#">首页</a><a class="pad-key" href="#">AI</a><a class="pad-key" href="#">项目</a><a class="pad-key" href="#">文章</a></nav>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><button class="pad-key pad-key-a" data-toggle aria-label="A 键：切换昼夜主题">A</button><span class="pad-cap pad-only-md">昼夜</span></div>
+        <div class="pad-only-md" style="display:flex;flex-direction:column;align-items:center;gap:4px"><span class="pad-key pad-key-b">B</span><span class="pad-cap">顶部</span></div>
+      </div>
+    </div>
+  </header>
+  <section class="hero" aria-labelledby="hero-title">
+    <p class="label" style="color:var(--ink)">PLAYER 1</p>
+    <h1 id="hero-title"><span class="name px-shadow">吕海港</span><span class="en">Lv Haigang</span></h1>
+    <p class="role font-pixel">AI × Web3 前端工程师</p>
+    <div class="px-win bio">
+      <p class="px-win-bar"><span>BIO</span></p>
+      <p class="intro">8 年前端。现在的干法是我定方案、一群 Claude 写代码：一个人扛下小程序加后台两端的前端，28 小时做完一个官网。之前 5 年在跟钱包弹窗和 gas 费斗智斗勇。暂未被蜘蛛咬过。</p>
+      <div class="ask">
+        <form onsubmit="return false">
+          <label class="label" for="hero-ask" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">问问 AI</label>
+          <input id="hero-ask" class="ask-input" type="text" placeholder="比如：怎么用 Claude Code？" autocomplete="off">
+          <button type="submit" class="btn btn-primary">▶ 问</button>
+        </form>
+        <ul><li><a class="btn" href="#">他平时怎么用 Claude Code？</a></li><li><a class="btn" href="#">他在 dappOS 做了什么？</a></li></ul>
+      </div>
+    </div>
+    <div class="btns"><a class="btn" href="#">▶ 看我怎么用 AI</a><a class="btn" href="#">看项目</a><a class="btn" href="#">读文章</a></div>
+  </section>
+  <section class="below" data-below>
+    <dl class="hud" data-hud></dl>
+    <p class="blink label scroll-hint" style="color:var(--ink)" aria-hidden="true">▼ SCROLL</p>
+    <div class="next-title"><span class="label">STAGE 01 · ABOUT</span><h2>我擅长什么</h2></div>
+  </section>
+  <div class="cast" data-cast></div>
+  <p class="theme-note" data-note></p>
+</template>
+
+<template id="t-ships">
+  <main class="wrap">
+    <p class="label">HARBOR · BOATS · 4× · 夜晚上排、白天下排</p>
+    <h1>船只</h1>
+    <p class="sub">每种船都是一个程序化元件（本地坐标、水线 y=0、可左右镜像），尺寸按所在深度定：越远越小、越接近背景色。移动的船从画面外开进、另一侧开出，循环出现；reduced-motion 时停在固定位置，烟和尾迹不动。</p>
+    <div data-ships></div>
+  </main>
+</template>
+
+<script>
+  document.body.appendChild(document.getElementById(mode === 'ships' ? 't-ships' : 't-scene').content.cloneNode(true));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (mode !== 'ships') {
+    const S = HARBOR3.S;
+    const VW = innerWidth, VH = innerHeight; // 首次进入时的视口，整页截图时不跟着变
+    const crab = CHARACTERS.crab4;
+    document.querySelector('[data-mini]').innerHTML = frameSVG(crab.frames[0].grid, 1);
+    const stats = [['heart', '前端经验', 8, '', '年'], ['coin', '交付的 DApp', 10, '+', '个'], ['chain', '亲手接过的公链：EVM + TON', 20, '+', '条'], ['chip', '凡溢健康提交由 AI 协作', 72, '%', '']];
+    document.querySelector('[data-hud]').innerHTML = stats.map(([ic, l, v, suf, u]) => `<div class="px-win">${icon(ic, 24)}<div><dt>${l}</dt><dd>${v}${suf}<small>${u}</small></dd></div></div>`).join('');
+    document.querySelector('.hero').style.minHeight = VH + 'px';
+    const cvs = [document.querySelector('canvas.bgc')];
+    if (mode === 'full') {
+      // 整页：第二块画布画「滚过一屏」时固定背景的样子（压暗换成 dim-rest）
+      const c2 = cvs[0].cloneNode();
+      c2.dataset.bg = '1'; c2.style.top = VH + 'px';
+      cvs[0].after(c2); cvs.push(c2);
+      document.body.style.minHeight = VH * 2 + 'px';
+    }
+    cvs.forEach((cv) => (cv.style.height = VH + 'px'));
+    const W = Math.ceil(VW / S), H = Math.ceil(VH / S);
+    const w = HARBOR3.makeWorld(W, H);
+    let P = HARBOR3.palette();
+    cvs.forEach((cv) => { cv.width = W; cv.height = H; });
+    const cast = document.querySelector('[data-cast]');
+    if (w.mobile) {
+      cast.style.top = w.bwTop * S + 'px';
+      cast.innerHTML = `<div class="who" style="left:16px">${loopHTML(crab, 'idle', 2, 1.2)}</div>`;
+    } else {
+      cast.style.top = (w.quayTop + 2) * S + 'px';
+      cast.innerHTML = `<div class="who" style="right:40px">${loopHTML(crab, 'idle', 4, 1.2)}</div>
+        <div class="who walker" style="left:${Math.round(VW * 0.74)}px">${loopHTML(crab, 'walk', 2, 0.5)}</div>`;
+    }
+    let mouse = 0, last = 0;
+    function draw(t) {
+      cvs.forEach((cv, i) => {
+        const c = cv.getContext('2d');
+        const r = HARBOR3.render(c, w, P, t, mouse, { frozen: reduced });
+        c.globalAlpha = i === 0 ? P.dimTop : P.dimRest; // 站里的页顶压暗遮罩
+        c.fillStyle = P.bg; c.fillRect(0, 0, W, H); c.globalAlpha = 1;
+        if (i === 0) cast.style.transform = `translateX(${(r.shift(1) - w.baseOX) * S}px)`;
+      });
+    }
+    function tick(t) { requestAnimationFrame(tick); if (t - last < 1000 / 12) return; last = t; draw(t); }
+    draw(Number(Q.get('t') || 0));
+    if (!reduced && !Q.has('t')) requestAnimationFrame(tick);
+    addEventListener('mousemove', (e) => (mouse = e.clientX / innerWidth - 0.5));
+    const note = document.querySelector('[data-note]');
+    const setNote = () => (note.textContent = HARBOR3.isDay() ? '白天 · data-theme="light"' : '夜晚 · 默认');
+    setNote();
+    document.querySelector('[data-toggle]').addEventListener('click', () => {
+      if (root.dataset.theme === 'light') delete root.dataset.theme; else root.dataset.theme = 'light';
+      P = HARBOR3.palette(); setNote();
+    });
+  }
+
+  if (mode === 'ships') {
+    const H2 = HARBOR3, R = H2.ROLES;
+    const types = [
+      { name: '大货轮', meta: 'L3 港区 · 停靠不动 · 视差 0.2 · 52×20', text: '满载集装箱（红、金、蓝三色加港区亮边色随机组合，每堆 1 到 3 层），船楼在尾部、两排舷窗，烟囱冒烟 3 帧往左上飘散。夜晚舷窗、桅灯、船首红灯亮。', w: 64, h: 32, wl: 26, x: 6, n: 3, draw: (px, P, f) => H2.cargoShip(px, P, 6, 26, f, { len: 52, tiers: [2, 3, 1, 2, 3, 2, 1, 3, 2, 2], cols: [0, 1, 2, 3, 1, 0, 2, 1, 0, 3, 2, 1, 0, 2, 1, 3, 0, 1, 2, 0, 1, 2, 3, 0, 2, 1, 0, 1, 2, 3] }), roles: ['port', 'portHi', 'boxR', 'boxG', 'boxB', 'lamp', 'redLamp', 'smoke'], frames: ['烟 1', '烟 2', '烟 3'] },
+      { name: '渡轮', meta: '中远景航道（港区与防波堤之间）· 向左 1.4 像素/秒 · 视差 0.3 · 32×12', text: '白船身、蓝腰线，上下两层舷窗，夜晚全亮；桅灯、红绿航行灯。按行进方向镜像。', w: 40, h: 20, wl: 16, x: 4, n: 1, draw: (px, P) => H2.ferry(px, P, 4, 16, -1), roles: ['ferry', 'boxB', 'ferryWin', 'outline', 'accent', 'redLamp', 'greenLamp'], frames: ['行驶'] },
+      { name: '拖轮', meta: '中景航道（防波堤前）· 向右 2.2 像素/秒 · 视差 0.6 · 22×16', text: '小而胖，红船身、黑色上层建筑和舷墙，船首黑色护舷；尾迹两行断续白线 3 帧，烟 3 帧。', w: 44, h: 24, wl: 20, x: 16, n: 3, draw: (px, P, f) => H2.tug(px, P, 16, 20, 1, f), roles: ['accent', 'accentShade', 'accentHi', 'outline', 'tugWin', 'foam', 'smoke', 'greenLamp', 'redLamp'], frames: ['尾迹 1', '尾迹 2', '尾迹 3'] },
+      { name: '小帆船', meta: '近处水面 · 锚泊 · 视差 0.8 · 13×19', text: '木船身、白色主帆和前帆，桅顶红旗；随波上下 1 格（2 帧，600ms）。夜晚桅顶一盏小灯，水面有倒影。', w: 20, h: 26, wl: 22, x: 3, n: 2, draw: (px, P, f) => H2.sailboat(px, P, 3, 22, f), roles: ['wood', 'woodHi', 'outline', 'lhWhite', 'lhShade', 'accent', 'lamp'], frames: ['浮 1', '浮 2'] },
+      { name: '浮标', meta: '近处水面 · 视差 0.8 · 5×9', text: '红身白箍；随波上下 1 格，夜晚顶灯 1 秒闪一次（亮 / 灭 2 帧）。', w: 12, h: 14, wl: 11, x: 3, n: 2, draw: (px, P, f) => H2.buoy(px, P, 3, 11, f, f === 0), roles: ['accent', 'accentShade', 'lhWhite', 'outline', 'lamp'], frames: ['亮', '灭'] },
+      { name: '海鸥', meta: '天空 · 向左 4–5 像素/秒 · 视差 0.05 · 5×3', text: '两只，翅膀上下 2 帧（300ms）。夜晚用 --muted，白天用 --line。', w: 10, h: 7, wl: 3, x: 2, n: 2, draw: (px, P, f) => H2.gull(px, P, 2, 3, f), roles: ['gull'], frames: ['扇 1', '扇 2'], sky: true },
+    ];
+    const host = document.querySelector('[data-ships]');
+    const csN = getComputedStyle(root);
+    for (const ty of types) {
+      const sec = document.createElement('section');
+      sec.className = 'boat';
+      const fr = document.createElement('div');
+      fr.className = 'frames';
+      sec.appendChild(fr); host.appendChild(sec); // 先挂进页面，取色才有值
+      for (const day of [false, true])
+        for (let f = 0; f < (day ? 1 : ty.n); f++) {
+          const fig = document.createElement('figure');
+          if (day) fig.dataset.theme = 'light';
+          const cv = document.createElement('canvas');
+          cv.width = ty.w; cv.height = ty.h; cv.style.width = ty.w * 4 + 'px';
+          fig.appendChild(cv);
+          fig.insertAdjacentHTML('beforeend', `<figcaption>${day ? '白天' : '夜晚 · ' + ty.frames[f]}</figcaption>`);
+          fr.appendChild(fig);
+          const P = H2.palette(fig);
+          const c = cv.getContext('2d'), px = H2.pen(c);
+          if (ty.sky) px(0, 0, ty.w, ty.h, P.skyMid);
+          else { px(0, 0, ty.w, ty.wl, P.skyLow); px(0, ty.wl, ty.w, ty.h - ty.wl, P.seaFar); }
+          const lights = ty.draw(px, P, f) || [];
+          for (const [x, col] of lights) for (let y = ty.wl + 1; y < ty.h; y += 2) px(x, y, 1, 1, col);
+        }
+      const night = (v) => csN.getPropertyValue(v).trim().toUpperCase();
+      const tmp = document.createElement('div'); tmp.dataset.theme = 'light'; document.body.appendChild(tmp);
+      const csD = getComputedStyle(tmp);
+      const dayv = (v) => csD.getPropertyValue(v).trim().toUpperCase();
+      const rows = ty.roles.map((r) => `<li><i style="background:${night(R[r][0])}"></i><b>${R[r][0]}${R[r][0] !== R[r][1] ? ' / ' + R[r][1] : ''}</b>${night(R[r][0])} / ${dayv(R[r][1])}${R[r][0].startsWith('--hb-') ? ' · 新加' : ''}</li>`).join('');
+      tmp.remove();
+      const info = document.createElement('div');
+      info.innerHTML = `<h2>${ty.name}</h2><p class="meta">${ty.meta} · 夜晚 ${ty.n} 帧</p><p>${ty.text}</p><ul class="sw">${rows}</ul>`;
+      sec.appendChild(info);
+    }
+  }
+</script>
+</body>
+</html>

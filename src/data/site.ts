@@ -4,8 +4,8 @@ export const site = {
   role: 'AI × Web3 前端工程师',
   title: '吕海港 · AI × Web3 前端工程师',
   description: '8 年前端，日常带着一群 Claude 干活：我定方案和验收，它们写代码。2022 年起专做 Web3，做过三类 AI 产品的前端。',
-  tagline: 'YOUR FRIENDLY NEIGHBORHOOD FRONTEND ENGINEER',
-  intro: '8 年前端。现在的干法是我定方案、一群 Claude 写代码：一个人扛下小程序加后台两端的前端，28 小时做完一个官网。之前 5 年在跟钱包弹窗和 gas 费斗智斗勇。暂未被蜘蛛咬过。',
+  tagline: 'HARBOR OF A FRONTEND ENGINEER',
+  intro: '8 年前端。现在的干法是我定方案、一群 Claude 写代码：一个人扛下小程序加后台两端的前端，28 小时做完一个官网。之前 5 年在跟钱包弹窗和 gas 费斗智斗勇。暂未被螃蟹夹过。',
   email: 'lhg_523@163.com',
   location: '北京',
 };

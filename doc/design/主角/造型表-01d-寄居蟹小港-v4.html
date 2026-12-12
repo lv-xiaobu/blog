@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>造型表 · 寄居蟹「小港」v4</title>
+<link rel="stylesheet" href="design.css">
+<link rel="stylesheet" href="sheet.css">
+</head>
+<body data-char="crab4">
+<main class="wrap">
+  <header class="sheet-head">
+    <div>
+      <p class="label">CHARACTER SHEET · 候选 01 第四版 · 网格 32×32</p>
+      <h1 class="px-shadow">寄居蟹「小港」v4</h1>
+      <p class="font-pixel en">HERMIT CRAB · XIAOGANG v4</p>
+    </div>
+    <div class="hero-loop"><span data-loop="idle" data-scale="6" data-dur="1.2"></span><span class="label">待机循环 · 6×</span></div>
+  </header>
+
+  <div class="px-win concept">
+    <div class="px-win-bar" style="grid-column:1/-1"><span>REVISION</span><span>01d · 32×32</span></div>
+    <div><h3>横向排开</h3><p>网格换成 32×32。从左到右是：集装箱壳（17×13）→ 从箱口探出的蟹身和脸（露出 6×10）→ 大螯（7×7，最右）。轮廓 31 宽 × 22 高（含描边），部件左右排开，不往上叠。</p></div>
+    <div><h3>脸</h3><p>两只 3×3 白眼，右侧两格黑瞳朝右看，两眼之间空 1 格；眼柄只有 2 格，眼睛底边高出箱顶 1 格。蟹身上一格嘴、一格腮红。待机第二帧眨眼：白眼压成一横。</p></div>
+    <div><h3>钳子和腿</h3><p>大螯上颚 3 行、下颚 2 行，朝右的 V 口深 3 格，用描边和身体隔开。小螯 4×3，在大螯左下方，上下左右都至少空 1 格透明。腿每侧 2 条，后腿从箱底往左下张，前腿从蟹身往右下张，中间空出 5 格。</p></div>
+  </div>
+
+  <section>
+    <div class="sec-title"><h2>v1 / v2 / v3 / v4</h2><span class="label">同一待机帧 · 1× 原尺寸（v1–v3 是 24px，v4 是 32px）、浅底 1×、4×</span></div>
+    <div class="px-win" style="padding:0"><div class="compare many" data-compare="crab,crab2,crab3,crab4" data-labels="v1,v2,v3,v4"></div></div>
+  </section>
+
+  <section>
+    <div class="sec-title"><h2>全部帧</h2><span class="label">4× 放大 · 右下是 1× 原尺寸 32px · 底格每格 = 1 像素</span></div>
+    <div class="frames" data-frames data-scale="4"></div>
+  </section>
+
+  <section>
+    <div class="sec-title"><h2>动起来</h2><span class="label">CSS steps() 逐帧循环</span></div>
+    <div class="loops">
+      <div class="px-win"><div class="px-win-bar"><span>IDLE</span><span>4 格 · 1.2s</span></div><div class="stage"><span data-loop="idle" data-scale="4" data-dur="1.2"></span></div><p>第二格下沉 1 格、眨眼（白眼变一横）、大螯张大</p></div>
+      <div class="px-win"><div class="px-win-bar"><span>WALK</span><span>4 格 · 0.5s</span></div><div class="stage"><span data-loop="walk" data-scale="4" data-dur="0.5"></span></div><p>前后两组腿交替张开和收拢，横着走</p></div>
+      <div class="px-win"><div class="px-win-bar"><span>DOCK RUN</span><span>4× · 每步 4px</span></div><div class="dock" data-walker></div><p>4× 放大在码头上走一趟，位移也按 4px 一格跳，和背景画布的像素对齐</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title"><h2>小尺寸</h2><span class="label">1× 2× 3× 4× · 夜晚和白天底色</span></div>
+    <div class="px-win" style="padding:0"><div class="ladder" data-ladder></div></div>
+  </section>
+
+  <section class="two">
+    <div>
+      <div class="sec-title"><h2>用色</h2><span class="label">全部来自 global.css token</span></div>
+      <div class="px-win"><ul class="palette" data-palette></ul></div>
+    </div>
+    <div>
+      <div class="sec-title"><h2>备注</h2><span class="label">识别点 · 撞脸自查</span></div>
+      <div class="px-win"><ul class="notes">
+        <li><b>1× 的眼睛</b>：两个 3×3 的白块，中间隔一格，黑瞳在右侧占两格，32px 下能看出「一对眼睛朝右看」。</li>
+        <li><b>1× 的钳子</b>：大螯的 V 口有 3 格深，1× 下是一道看得见的暗缺口，能读成夹子；小螯在 1× 下是一个小红点，看不出形状。</li>
+        <li><b>和石居蟹的区别</b>：壳是方正的集装箱（直角、金色竖瓦楞、角件、蓝色方块），不是灰褐色的不规则岩块；身体是正红，不是橙色。</li>
+        <li><b>尺寸</b>：32×32 比站点其他像素图标大，导航头像按 1× 放是 32px，比原来 19×20 的蜘蛛侠头像高一截。</li>
+      </ul></div>
+    </div>
+  </section>
+</main>
+<script src="sprites.js"></script>
+<script src="sheet.js"></script>
+</body>
+</html>

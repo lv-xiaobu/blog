@@ -39,6 +39,19 @@
   --screen-ink: #a8ffb8;
   --city-dim-top: 0.25;
   --city-dim-rest: 0.62;
+  --hb-sea-far: #1f2675;
+  --hb-sea-mid: #161c5c;
+  --hb-sea-near: #0e1342;
+  --hb-lamp-far: #a89048;
+  --hb-accent-shade: #a8162b;
+  --hb-red-hi: #ff6b6b;
+  --hb-wood: #3a2e52;
+  --hb-wood-hi: #54456e;
+  --hb-outline: #05071a;
+  --hb-port-hi: #343e99;
+  --hb-box-r: #b8293a;
+  --hb-box-g: #c98a00;
+  --hb-box-b: #2a55c8;
 }
 
 [data-theme="light"] {
@@ -68,6 +81,19 @@
   --screen-ink: #a8ffb8;
   --city-dim-top: 0.1;
   --city-dim-rest: 0.45;
+  --hb-sea-far: #9cd3f5;
+  --hb-sea-mid: #5fa4e2;
+  --hb-sea-near: #3474c6;
+  --hb-lamp-far: #8fb0e8;
+  --hb-accent-shade: #a3162a;
+  --hb-red-hi: #f2606e;
+  --hb-wood: #8a5a3c;
+  --hb-wood-hi: #b07a50;
+  --hb-outline: #1a1a2e;
+  --hb-port-hi: #a9c2ee;
+  --hb-box-r: #d61f35;
+  --hb-box-g: #c98a00;
+  --hb-box-b: #1f4fd6;
 }
 
 @theme inline {
@@ -88,7 +114,7 @@
 }
 
 /* ───────── 基础排版 ───────── */
-/* html 背景只是画布加载前的兜底色；body 透明，不盖住固定在最底层的城市画布 */
+/* html 背景只是画布加载前的兜底色；body 透明，不盖住固定在最底层的海港画布 */
 html {
   background: var(--bg);
 }
@@ -801,121 +827,13 @@ a:focus-visible > .link-u::after {
   background-repeat: repeat-x;
 }
 
-/* ───────── 蜘蛛侠序列帧（#26 #27 #28） ───────── */
-.spidey {
-  position: relative;
-  display: block;
-  cursor: pointer;
+/* 首页：小港站在内容下面，容器本身不吃点击，只有里面的窗口、按钮、文字响应（让透明的版块不挡住小港） */
+.home-pass {
+  pointer-events: none;
+}
+.home-pass > :not(.home-pass) {
   pointer-events: auto;
 }
-.spidey-frame {
-  display: block;
-  width: calc(var(--fw) * var(--s) * 1px);
-  height: calc(var(--fh) * var(--s) * 1px);
-  overflow: hidden;
-}
-.spidey-frame > img {
-  display: block;
-  max-width: none;
-  width: calc(var(--n) * var(--fw) * var(--s) * 1px);
-  height: calc(var(--fh) * var(--s) * 1px);
-  image-rendering: pixelated;
-  will-change: transform;
-  animation: spidey-play calc(var(--n) / 12 * 1s) steps(var(--n)) infinite;
-}
-@keyframes spidey-play {
-  to {
-    transform: translateX(calc(var(--n) * var(--fw) * var(--s) * -1px));
-  }
-}
-.spidey.is-bounce {
-  animation: spidey-bounce 0.4s steps(4);
-}
-@keyframes spidey-bounce {
-  40% {
-    transform: translateY(-12px);
-  }
-}
-.thwip {
-  --frame: 0 -4px 0 0 var(--line), 0 4px 0 0 var(--line), -4px 0 0 0 var(--line), 4px 0 0 0 var(--line);
-  position: absolute;
-  top: 0;
-  z-index: 2;
-  padding: 4px 8px;
-  background: var(--surface);
-  color: var(--ink);
-  font-family: var(--font-pixel);
-  font-size: 12px;
-  line-height: 1.5;
-  white-space: nowrap;
-  pointer-events: none;
-  box-shadow: var(--frame);
-  -webkit-font-smoothing: none;
-  font-smooth: never;
-  animation: thwip 0.8s steps(4) forwards;
-}
-.spidey[data-spidey="hang"] .thwip {
-  right: 100%;
-}
-.spidey[data-spidey="stand"] .thwip {
-  left: 100%;
-}
-@keyframes thwip {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  20%,
-  80% {
-    opacity: 1;
-    transform: none;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
-/* 倒挂蜘蛛侠：固定在视口右上，长度和位置由 spidey.ts 驱动 */
-.hang {
-  position: fixed;
-  top: 0;
-  right: 0.5rem;
-  z-index: 40;
-  width: 164px;
-  pointer-events: none;
-  transform-origin: top right;
-}
-.hang[data-mode="off"] {
-  display: none;
-}
-.hang-swing {
-  position: relative;
-  transform-origin: top center;
-  animation: hang-swing 5s ease-in-out infinite alternate;
-}
-@keyframes hang-swing {
-  from {
-    transform: rotate(-3deg);
-  }
-  to {
-    transform: rotate(3deg);
-  }
-}
-.hang-thread {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 1px;
-  height: 100svh;
-  background: var(--ink);
-  opacity: 0.55;
-  transform-origin: top;
-  transform: scaleY(0.1);
-}
-.hang-body {
-  position: relative;
-}
-
 
 /* ───────── 跑马灯 ───────── */
 .marquee {
@@ -1088,9 +1006,6 @@ html.theme-vt::view-transition-new(root) {
     scroll-behavior: auto !important;
   }
   .marquee-track,
-  .hang-swing,
-  .spidey-frame > img,
-  .thwip,
   .blink,
   .tw-cursor,
   .post-cursor,

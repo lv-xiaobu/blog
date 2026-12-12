@@ -3,8 +3,7 @@ import { url } from '../data/url';
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import CityBackdrop from '../components/CityBackdrop.astro';
-import HangingSpidey from '../components/HangingSpidey.astro';
+import HarborBackdrop from '../components/HarborBackdrop.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -29,7 +28,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
     <meta property="og:locale" content="zh_CN" />
     {canonical && <meta property="og:url" content={canonical} />}
     <meta name="twitter:card" content="summary" />
-    <link rel="icon" type="image/png" href={url('/spidey/head-icon.png')} />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
     <meta name="generator" content={Astro.generator} />
     <script is:inline>
       try {
@@ -39,13 +38,12 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
     <ClientRouter />
   </head>
   <body>
-    <CityBackdrop />
+    <HarborBackdrop />
     <div class="scanlines" aria-hidden="true"></div>
     <div id="cursor" class="cursor" aria-hidden="true" transition:persist="cursor">
       <i class="cursor-dot"></i><i class="cursor-brk"></i>
     </div>
     <canvas data-dissolve class="dissolve" aria-hidden="true" transition:persist="dissolve"></canvas>
-    <HangingSpidey />
     <Header />
     <main class="relative z-10">
       <slot />

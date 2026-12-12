@@ -1,0 +1,260 @@
+---
+import { CRAB_FRAMES, CRAB_COLORS, framePaths, type CrabFrameKey } from '../data/crab';
+
+interface Props {
+  // player：首页上能操控的小港；deco：页脚和 404 的装饰；avatar：Header 站名旁的头像裁切版
+  variant: 'player' | 'deco' | 'avatar';
+  scale?: number;
+}
+const { variant, scale = 2 } = Astro.props;
+
+const keys: CrabFrameKey[] = variant === 'player' ? ['idle1', 'idle2', 'walk1', 'walk2', 'walk3', 'walk4', 'jump', 'act'] : ['idle1', 'idle2'];
+const frames = keys.map((k) => ({ k, paths: framePaths(CRAB_FRAMES[k]) }));
+const label = '小港：点一下开始操控，方向键走、空格跳、下键缩进壳里、Esc 退出';
+---
+
+{
+  variant === 'avatar' ? (
+    // 箱子加眼睛的裁切：32×32 网格里取 19×20，按 1 倍显示，和原头像同尺寸
+    <svg class="head-icon" viewBox="5 7 19 20" width="19" height="20" shape-rendering="crispEdges" aria-hidden="true">
+      {framePaths(CRAB_FRAMES.idle1).map(([c, d]) => (
+        <path d={d} style={`fill:var(${CRAB_COLORS[c]})`} />
+      ))}
+    </svg>
+  ) : (
+    <Fragment>
+      {variant === 'player' ? (
+        <button type="button" class="xg xg-player" data-xiaogang data-state="idle" data-dir="1" aria-pressed="false" aria-label={label}>
+          <span class="xg-lift">
+            <span class="xg-tag" data-xg-tag hidden aria-hidden="true">PLAYER 1</span>
+            <span class="xg-body">
+              {frames.map((f) => (
+                <svg class="xg-f" data-k={f.k} viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+                  {f.paths.map(([c, d]) => (
+                    <path d={d} style={`fill:var(${CRAB_COLORS[c]})`} />
+                  ))}
+                </svg>
+              ))}
+            </span>
+          </span>
+        </button>
+      ) : (
+        <span class="xg xg-deco" data-state="idle" data-dir="1" aria-hidden="true" style={`--xs:${scale}`}>
+          <span class="xg-lift">
+            <span class="xg-body">
+              {frames.map((f) => (
+                <svg class="xg-f" data-k={f.k} viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+                  {f.paths.map(([c, d]) => (
+                    <path d={d} style={`fill:var(${CRAB_COLORS[c]})`} />
+                  ))}
+                </svg>
+              ))}
+            </span>
+          </span>
+        </span>
+      )}
+    </Fragment>
+  )
+}
+
+<style is:global>
+  .xg {
+    display: block;
+    width: calc(32px * var(--xs, 2));
+    height: calc(32px * var(--xs, 2));
+  }
+  .xg-deco {
+    position: relative;
+  }
+  /* 首页的小港：固定在视口底部，脚踩码头顶面；层级在内容下面（main 自成层叠上下文） */
+  .xg-player {
+    position: fixed;
+    left: 0;
+    bottom: var(--dock-bottom, 11vh);
+    z-index: -1;
+    padding: 0;
+    border: 0;
+    background: none;
+    line-height: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .xg-player:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  /* 手机：站在场景带里防波堤的左端，1 倍，随页面滚动 */
+  @media (max-width: 767px) {
+    .xg-player {
+      --xs: 1;
+      position: absolute;
+      bottom: auto;
+      top: calc(var(--dock-top, 0px) - 32px);
+    }
+  }
+  .xg-lift,
+  .xg-body {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+  /* 只画朝右，朝左镜像 */
+  .xg[data-dir="-1"] .xg-body {
+    transform: scaleX(-1);
+  }
+  .xg-f {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    visibility: hidden;
+  }
+
+  /* 待机：4 格 1.2 秒（第 1 帧停 2 格，眨眼帧停 2 格） */
+  .xg[data-state="idle"] .xg-f[data-k="idle1"] {
+    animation: xg-show-first 1.2s steps(1, end) infinite;
+  }
+  .xg[data-state="idle"] .xg-f[data-k="idle2"] {
+    animation: xg-show-second 1.2s steps(1, end) infinite;
+  }
+  /* 走路：4 帧 0.5 秒 */
+  .xg[data-state="walk"] .xg-f[data-k="walk1"] {
+    animation: xg-walk-1 0.5s steps(1, end) infinite;
+  }
+  .xg[data-state="walk"] .xg-f[data-k="walk2"] {
+    animation: xg-walk-2 0.5s steps(1, end) infinite;
+  }
+  .xg[data-state="walk"] .xg-f[data-k="walk3"] {
+    animation: xg-walk-3 0.5s steps(1, end) infinite;
+  }
+  .xg[data-state="walk"] .xg-f[data-k="walk4"] {
+    animation: xg-walk-4 0.5s steps(1, end) infinite;
+  }
+  /* 跳：跳跃帧加一次上抛下落，steps() 逐格 */
+  .xg[data-state="jump"] .xg-f[data-k="jump"] {
+    visibility: visible;
+  }
+  .xg[data-state="jump"] .xg-lift {
+    animation: xg-jump 0.5s steps(1, end);
+  }
+  /* 缩进壳里：直接显示缩壳帧，没有过渡 */
+  .xg[data-state="hide"] .xg-f[data-k="act"] {
+    visibility: visible;
+  }
+  @keyframes xg-show-first {
+    0%,
+    49.99% {
+      visibility: visible;
+    }
+    50%,
+    100% {
+      visibility: hidden;
+    }
+  }
+  @keyframes xg-show-second {
+    0%,
+    49.99% {
+      visibility: hidden;
+    }
+    50%,
+    100% {
+      visibility: visible;
+    }
+  }
+  @keyframes xg-walk-1 {
+    0%,
+    24.99% {
+      visibility: visible;
+    }
+    25%,
+    100% {
+      visibility: hidden;
+    }
+  }
+  @keyframes xg-walk-2 {
+    0%,
+    24.99%,
+    50%,
+    100% {
+      visibility: hidden;
+    }
+    25%,
+    49.99% {
+      visibility: visible;
+    }
+  }
+  @keyframes xg-walk-3 {
+    0%,
+    49.99%,
+    75%,
+    100% {
+      visibility: hidden;
+    }
+    50%,
+    74.99% {
+      visibility: visible;
+    }
+  }
+  @keyframes xg-walk-4 {
+    0%,
+    74.99% {
+      visibility: hidden;
+    }
+    75%,
+    100% {
+      visibility: visible;
+    }
+  }
+  @keyframes xg-jump {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    15%,
+    85% {
+      translate: 0 calc(var(--xs, 2) * -6px);
+    }
+    30%,
+    70% {
+      translate: 0 calc(var(--xs, 2) * -12px);
+    }
+    45%,
+    55% {
+      translate: 0 calc(var(--xs, 2) * -16px);
+    }
+  }
+
+  /* 操控模式的头顶标签 */
+  .xg-tag {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--xs, 2) * -4px);
+    translate: -50% 0;
+    padding: 2px 6px;
+    border: 2px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-pixel);
+    font-size: 10px;
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .xg-tag[hidden] {
+    display: none;
+  }
+
+  /* reduced-motion：只显示待机第 1 帧，没有帧动画和跳跃 */
+  @media (prefers-reduced-motion: reduce) {
+    .xg .xg-f {
+      animation: none !important;
+      visibility: hidden !important;
+    }
+    .xg .xg-f[data-k="idle1"] {
+      visibility: visible !important;
+    }
+    .xg .xg-lift {
+      animation: none !important;
+    }
+  }
+</style>

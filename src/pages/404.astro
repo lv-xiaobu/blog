@@ -2,7 +2,7 @@
 import { url } from '../data/url';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
-import SpideySprite from '../components/SpideySprite.astro';
+import Xiaogang from '../components/Xiaogang.astro';
 ---
 
 <BaseLayout title="404" description="这个区块不存在">
@@ -14,7 +14,7 @@ import SpideySprite from '../components/SpideySprite.astro';
       </h1>
       <p class="mt-6 text-2xl">这个区块不存在</p>
       <div class="mt-6">
-        <SpideySprite kind="stand" label="戳一下蜘蛛侠" />
+        <Xiaogang variant="deco" scale={2} />
       </div>
       <div class="mt-6">
         <Button href={url('/')} variant="primary"><span class="blink" aria-hidden="true">▶</span>CONTINUE</Button>

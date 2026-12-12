@@ -1,0 +1,73 @@
+/* 造型表版式 */
+body { padding-block: 48px 96px; }
+.sheet-head { display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: end; }
+.sheet-head h1 { font-size: 72px; margin-top: 12px; }
+.sheet-head .en { font-size: 24px; color: var(--muted); }
+.hero-loop { padding: 24px 24px 16px; background: var(--surface-2); box-shadow: var(--frame); }
+.hero-loop .label { display: block; margin-top: 8px; text-align: center; }
+
+.concept { margin-top: 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 36px; }
+.concept h3 { font-size: 12px; color: var(--gold); margin-bottom: 8px; }
+.concept p { font-size: 16px; color: var(--ink); }
+
+section { margin-top: 72px; }
+.sec-title { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+.sec-title::before { content: ""; width: 8px; height: 8px; background: var(--accent); }
+.sec-title h2 { font-size: 36px; }
+.sec-title .label { margin-left: 12px; }
+
+.frames { display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px 32px; }
+.frame { margin: 0; padding-bottom: 20px; }
+.frame-body { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.grid6 {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, rgb(166 176 220 / 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(166 176 220 / 0.14) 1px, transparent 1px);
+  background-size: 6px 6px;
+  outline: 2px solid var(--muted);
+}
+.one { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.one-box { padding: 8px; background: var(--bg); outline: 2px solid var(--muted); }
+
+.loops { display: grid; grid-template-columns: auto auto 1fr; gap: 32px; align-items: stretch; }
+.loops .px-win { display: flex; flex-direction: column; }
+.loops .stage { display: grid; place-items: center; flex: 1; background: var(--bg); padding: 12px; }
+.loops p { margin-top: 12px; font-size: 14px; color: var(--muted); }
+.dock {
+  position: relative; flex: 1; min-height: 144px; overflow: hidden;
+  background:
+    repeating-linear-gradient(to right, var(--gold) 0 16px, var(--line) 16px 32px) left bottom 24px / 100% 4px no-repeat,
+    linear-gradient(var(--bld-far), var(--bld-far)) left bottom / 100% 24px no-repeat,
+    var(--sky-mid);
+}
+.walker { position: absolute; left: 16px; bottom: 28px; animation: cross 6s steps(110) infinite; }
+@keyframes cross { to { transform: translateX(440px); } }
+
+.ladder { display: grid; gap: 0; }
+.ladder-row { position: relative; display: flex; align-items: flex-end; gap: 40px; padding: 20px 24px; }
+.ladder-cell { display: flex; align-items: flex-end; gap: 8px; }
+.ladder-x, .ladder-name { font-family: var(--font-pixel); font-size: 12px; -webkit-font-smoothing: none; }
+.ladder-name { margin-left: auto; }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+.palette { list-style: none; padding: 0; display: grid; gap: 8px; }
+.palette li { display: grid; grid-template-columns: 24px 96px 1fr; gap: 12px; align-items: center; font-size: 14px; }
+.palette .font-pixel { font-size: 12px; }
+.palette .sw { width: 24px; height: 24px; outline: 2px solid var(--line); }
+.palette .tok { color: var(--muted); }
+.notes { padding-left: 0; list-style: none; display: grid; gap: 12px; }
+.notes li { position: relative; padding-left: 20px; font-size: 16px; }
+.notes li::before { content: "▸"; position: absolute; left: 0; color: var(--gold); font-family: var(--font-pixel); }
+.notes b { color: var(--gold); font-weight: 600; }
+
+.compare { display: grid; grid-template-columns: 1fr 1fr; }
+.compare > div { display: flex; align-items: flex-end; gap: 32px; padding: 24px; }
+.compare > div + div { border-left: 4px solid var(--line); }
+.compare .cap { font-family: var(--font-pixel); font-size: 12px; -webkit-font-smoothing: none; color: var(--muted); }
+.compare .cap b { display: block; font-weight: 400; font-size: 24px; color: var(--ink); margin-bottom: 8px; }
+.compare .sz { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.compare .light { background: #FFF8E7; padding: 8px; }
+.compare.many > div { flex-wrap: wrap; gap: 16px; padding: 16px; }
+.compare.many > div > .cap:first-child { flex-basis: 100%; }
+.compare.many .cap b { margin-bottom: 0; }

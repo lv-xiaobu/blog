@@ -7,6 +7,7 @@ import SectionHeading from '../components/SectionHeading.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import PostList from '../components/PostList.astro';
 import PixelIcon from '../components/PixelIcon.astro';
+import Xiaogang from '../components/Xiaogang.astro';
 import { askSuggestions } from '../data/ask';
 import { site, stats, strengths, skills, marquee, experience } from '../data/site';
 
@@ -21,73 +22,80 @@ const hudIcons = ['heart', 'coin', 'chain', 'chip'] as const;
 ---
 
 <BaseLayout title={site.title} description={site.description}>
-  <!-- Hero -->
-  <section class="relative flex min-h-[100svh] items-start pt-32 pb-8 md:pt-40" aria-labelledby="hero-title">
-    <div class="wrap relative">
-      <p class="label text-ink" data-reveal data-delay="0">PLAYER 1</p>
-      <h1 id="hero-title" class="mt-4 flex flex-col gap-3">
-        <span class="px-shadow text-5xl md:text-7xl" data-reveal data-delay="90">{site.name}</span>
-        <span class="text-2xl" data-reveal data-delay="180">{site.nameEn}</span>
-      </h1>
-      <p class="hero-role font-pixel mt-3 text-2xl" data-reveal data-delay="225">{site.role}</p>
-      <div class="px-win mt-6 max-w-3xl" data-reveal data-delay="270">
-        <p class="px-win-bar"><span>BIO</span></p>
-        <p class="font-sans text-base text-ink md:text-lg">{site.intro}</p>
-        {
-          askUrl && (
-            <div class="mt-4 border-t-2 border-muted pt-4">
-              <form action={askUrl} method="get" class="flex flex-wrap gap-3">
-                <label class="sr-only" for="hero-ask">问问 AI</label>
-                <input
-                  id="hero-ask"
-                  class="ask-input hero-ask"
-                  type="text"
-                  name="q"
-                  required
-                  maxlength="500"
-                  pattern=".*\S.*"
-                  autocomplete="off"
-                  placeholder="比如：怎么用 Claude Code？"
-                />
-                <button type="submit" class="btn btn-primary" data-ripple>▶ 问</button>
-              </form>
-              <ul class="mt-3 flex flex-col gap-3 md:flex-row md:flex-wrap">
-                {[askSuggestions[0], askSuggestions[2]].map((q) => (
-                  <li>
-                    <a class="btn btn-ghost" data-ripple href={askUrl + '?q=' + encodeURIComponent(q)}>{q}</a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )
-        }
-      </div>
-      <div class="mt-8 flex flex-wrap gap-4" data-reveal data-delay="360">
-        <Button href={url('/ai')} variant={askUrl ? 'ghost' : 'primary'} arrow>看我怎么用 AI</Button>
-        <Button href="#projects" variant="ghost">看项目</Button>
-        <Button href={url('/blog')} variant="ghost">读文章</Button>
-      </div>
-      <dl class="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4" data-stagger>
-        {
-          stats.map((s, i) => (
-            <div class="px-win flex items-center gap-3 p-4" data-hud>
-              <PixelIcon name={hudIcons[i]} size={24} class="hud-icon shrink-0 text-gold" />
-              <div class="min-w-0">
-                <dt class="label text-muted">{s.label}</dt>
-                <dd class="font-pixel mt-2 text-4xl leading-none">
-                  <span data-countup={s.value}>{s.value}</span>{s.suffix}<span class="ml-1 text-xs text-muted">{s.unit}</span>
-                </dd>
+  <Xiaogang variant="player" />
+  <!-- Hero：桌面内容收在左侧约 57%，右边留给场景和小港；手机顶部留 180px 场景带 -->
+  <section class="home-pass relative flex min-h-[100svh] items-start pt-[288px] pb-8 md:pt-40" aria-labelledby="hero-title">
+    <div class="wrap home-pass relative">
+      <div class="lg:w-[57%]">
+        <p class="label text-ink" data-reveal data-delay="0">PLAYER 1</p>
+        <h1 id="hero-title" class="mt-4 flex flex-col gap-3">
+          <span class="px-shadow text-5xl md:text-7xl" data-reveal data-delay="90">{site.name}</span>
+          <span class="text-2xl" data-reveal data-delay="180">{site.nameEn}</span>
+        </h1>
+        <p class="hero-role font-pixel mt-3 text-2xl" data-reveal data-delay="225">{site.role}</p>
+        <div class="px-win mt-6 max-w-3xl" data-reveal data-delay="270">
+          <p class="px-win-bar"><span>BIO</span></p>
+          <p class="font-sans text-base text-ink md:text-lg">{site.intro}</p>
+          {
+            askUrl && (
+              <div class="mt-4 border-t-2 border-muted pt-4">
+                <form action={askUrl} method="get" class="flex flex-wrap gap-3">
+                  <label class="sr-only" for="hero-ask">问问 AI</label>
+                  <input
+                    id="hero-ask"
+                    class="ask-input hero-ask"
+                    type="text"
+                    name="q"
+                    required
+                    maxlength="500"
+                    pattern=".*\S.*"
+                    autocomplete="off"
+                    placeholder="比如：怎么用 Claude Code？"
+                  />
+                  <button type="submit" class="btn btn-primary" data-ripple>▶ 问</button>
+                </form>
+                <ul class="mt-3 flex flex-col gap-3 md:flex-row md:flex-wrap">
+                  {[askSuggestions[0], askSuggestions[2]].map((q) => (
+                    <li>
+                      <a class="btn btn-ghost" data-ripple href={askUrl + '?q=' + encodeURIComponent(q)}>{q}</a>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </div>
-          ))
-        }
-      </dl>
-      <p class="blink label mt-10 text-center text-ink" aria-hidden="true">▼ SCROLL</p>
+            )
+          }
+        </div>
+        <div class="mt-8 flex flex-wrap gap-4" data-reveal data-delay="360">
+          <Button href={url('/ai')} variant={askUrl ? 'ghost' : 'primary'} arrow>看我怎么用 AI</Button>
+          <Button href="#projects" variant="ghost">看项目</Button>
+          <Button href={url('/blog')} variant="ghost">读文章</Button>
+        </div>
+        <p class="blink label mt-6 text-center text-ink" aria-hidden="true">▼ SCROLL</p>
+      </div>
     </div>
   </section>
 
+  <!-- HUD：移出首屏，单独一行，在 STAGE 01 之前 -->
+  <section class="home-pass wrap mt-12 md:mt-16" aria-label="数据">
+    <dl class="grid grid-cols-2 gap-4 md:grid-cols-4" data-stagger>
+      {
+        stats.map((s, i) => (
+          <div class="px-win flex items-center gap-3 p-4" data-hud>
+            <PixelIcon name={hudIcons[i]} size={24} class="hud-icon shrink-0 text-gold" />
+            <div class="min-w-0">
+              <dt class="label text-muted">{s.label}</dt>
+              <dd class="font-pixel mt-2 text-4xl leading-none">
+                <span data-countup={s.value}>{s.value}</span>{s.suffix}<span class="ml-1 text-xs text-muted">{s.unit}</span>
+              </dd>
+            </div>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
   <!-- 01 About -->
-  <section class="section wrap" aria-label="关于我">
+  <section class="home-pass section wrap" aria-label="关于我">
     <SectionHeading index="01" label="ABOUT" icon="star" title="我擅长什么" />
     <div class="grid gap-6 md:grid-cols-2" data-stagger>
       {
@@ -107,8 +115,8 @@ const hudIcons = ['heart', 'coin', 'chain', 'chip'] as const;
   </section>
 
   <!-- 02 Stack -->
-  <section class="section" aria-label="技能">
-    <div class="wrap">
+  <section class="home-pass section" aria-label="技能">
+    <div class="home-pass wrap">
       <SectionHeading index="02" label="STACK" icon="chip" title="技术栈" />
       <div class="grid gap-6 lg:grid-cols-3" data-stagger>
         {
@@ -148,7 +156,7 @@ const hudIcons = ['heart', 'coin', 'chain', 'chip'] as const;
   </section>
 
   <!-- 03 Experience -->
-  <section class="section wrap" aria-label="工作经历">
+  <section class="home-pass section wrap" aria-label="工作经历">
     <SectionHeading index="03" label="EXPERIENCE" icon="flag" title="工作经历" />
     <div class="px-win">
       <ol class="relative space-y-12 pl-8 md:pl-10" data-timeline>
@@ -182,7 +190,7 @@ const hudIcons = ['heart', 'coin', 'chain', 'chip'] as const;
   <!-- 05 Writing -->
   {
     posts.length > 0 && (
-      <section class="section wrap" aria-label="最新文章">
+      <section class="home-pass section wrap" aria-label="最新文章">
         <SectionHeading index="05" label="WRITING" icon="scroll" title="最新文章">
           <a href={url('/blog')} class="btn btn-ghost" data-ripple>全部文章 →</a>
         </SectionHeading>
@@ -192,12 +200,12 @@ const hudIcons = ['heart', 'coin', 'chain', 'chip'] as const;
   }
 
   <!-- 06 Contact -->
-  <section class="section wrap" aria-label="联系">
+  <section class="home-pass section wrap" aria-label="联系">
     <div class="handheld" data-copy-scope data-reveal>
       <div class="hh-screen">
         <p class="label" data-decode>STAGE 06 · CONTACT</p>
         <h2 class="stage-title mt-3 justify-center text-5xl" data-typewriter>聊聊？</h2>
-        <p class="label mt-3 opacity-70">WITH GREAT POWER COMES GREAT RESPONSIBILITY</p>
+        <p class="label mt-3 opacity-70">THE HARBOR IS ALWAYS OPEN</p>
         <p class="copy-flip font-pixel mt-4 text-2xl normal-case">
           <span class="copy-a">{site.email}</span>
           <span class="copy-b" aria-hidden="true">已复制</span>

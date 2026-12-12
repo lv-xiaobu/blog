@@ -2,6 +2,7 @@
 import { url } from '../data/url';
 import { site } from '../data/site';
 import PixelIcon from './PixelIcon.astro';
+import Xiaogang from './Xiaogang.astro';
 
 const links = [
   { href: url('/'), label: '首页' },
@@ -36,7 +37,7 @@ const dpad = [
     <div class="flex items-center gap-2 md:flex-col md:gap-2">
       <a href={url('/')} class="font-pixel flex items-center gap-2 text-xs whitespace-nowrap" aria-label={`${site.name}，回到首页`}>
         {site.name}
-        <img src={url('/spidey/head-icon.png')} alt="" class="head-icon" width="19" height="20" />
+        <Xiaogang variant="avatar" />
       </a>
       <nav aria-label="主导航" class="flex gap-2">
         {

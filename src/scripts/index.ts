@@ -12,8 +12,8 @@ import { initMarquee } from './marquee';
 import { initReading } from './reading';
 import { initFilter } from './filter';
 import { initAsk } from './ask';
-import { initSpidey } from './spidey';
-import { initCity } from './city';
+import { initHarbor } from './harbor';
+import { initXiaogang } from './xiaogang';
 import { initDissolve } from './dissolve';
 
 document.addEventListener('astro:page-load', () => {
@@ -23,8 +23,8 @@ document.addEventListener('astro:page-load', () => {
   initPixelburst();
   initCopy();
   initHeader();
-  initSpidey();
-  initCity();
+  initHarbor();
+  initXiaogang();
   initDissolve();
   // 依赖页面元素的效果，每次换页重新扫描
   initReveal();
