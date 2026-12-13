@@ -1,0 +1,23 @@
+---
+import { COIN, COIN_COLORS, gridPaths } from '../data/pixels';
+
+interface Props {
+  id?: string;
+  // button：可点的金币（24px 图，点击区 44×44）；dock：码头上空那枚，只能被小港跳起来碰到
+  variant?: 'button' | 'dock';
+}
+const { id = '', variant = 'button' } = Astro.props;
+const paths = gridPaths(COIN.front, COIN_COLORS);
+---
+
+{
+  variant === 'dock' ? (
+    <span class="dock-coin" data-dock-coin aria-hidden="true">
+      <svg viewBox="0 0 24 24" shape-rendering="crispEdges" set:html={paths} />
+    </span>
+  ) : (
+    <button type="button" class="coin-btn" data-coin-pick={id} aria-label="金币：点击收集">
+      <svg width="24" height="24" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true" set:html={paths} />
+    </button>
+  )
+}

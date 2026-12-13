@@ -8,6 +8,7 @@ import ProjectCard from '../components/ProjectCard.astro';
 import PostList from '../components/PostList.astro';
 import PixelIcon from '../components/PixelIcon.astro';
 import Xiaogang from '../components/Xiaogang.astro';
+import Coin from '../components/Coin.astro';
 import { askSuggestions } from '../data/ask';
 import { site, stats, strengths, skills, marquee, experience } from '../data/site';
 
@@ -23,6 +24,7 @@ const hudIcons = ['heart', 'coin', 'chain', 'chip'] as const;
 
 <BaseLayout title={site.title} description={site.description}>
   <Xiaogang variant="player" />
+  <Coin variant="dock" />
   <!-- Hero：桌面内容收在左侧约 57%，右边留给场景和小港；手机顶部留 180px 场景带 -->
   <section class="home-pass relative flex min-h-[100svh] items-start pt-[288px] pb-8 md:pt-40" aria-labelledby="hero-title">
     <div class="wrap home-pass relative">

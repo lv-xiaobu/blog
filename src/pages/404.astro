@@ -3,11 +3,16 @@ import { url } from '../data/url';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
 import Xiaogang from '../components/Xiaogang.astro';
+import { BOX, BOX_COLORS, COIN_ICON, COIN_COLORS, HEART, HEART_COLORS, pixelSvg } from '../data/pixels';
+
+const boxIcon = pixelSvg(BOX, BOX_COLORS.red, 1);
+const heartIcon = pixelSvg(HEART.full, HEART_COLORS.full, 1);
+const coinIcon = pixelSvg(COIN_ICON, COIN_COLORS, 1);
 ---
 
 <BaseLayout title="404" description="这个区块不存在">
-  <section class="wrap flex min-h-[100svh] items-center justify-center" aria-labelledby="nf-title">
-    <div class="px-win flex flex-col items-center text-center">
+  <div class="wrap flex min-h-[100svh] flex-col items-center justify-center pt-32 pb-24 md:pt-40">
+    <section class="px-win flex flex-col items-center text-center" aria-labelledby="nf-title">
       <h1 id="nf-title" class="flex flex-col gap-2 text-5xl md:text-7xl">
         <span class="px-shadow">GAME OVER</span>
         <span class="text-accent">404</span>
@@ -19,6 +24,50 @@ import Xiaogang from '../components/Xiaogang.astro';
       <div class="mt-6">
         <Button href={url('/')} variant="primary"><span class="blink" aria-hidden="true">▶</span>CONTINUE</Button>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <section class="px-win game-win" aria-labelledby="g-title" data-game404>
+      <p class="px-win-bar"><span id="g-title">MINI GAME · 接集装箱</span><span data-g-state>READY</span></p>
+      <div class="game-hud">
+        <span class="game-score" data-g-scorebox>SCORE<b data-g-score>00</b></span>
+        <span class="game-lives" data-g-lives role="img" aria-label="剩余 3 条命"></span>
+        <span class="game-best">BEST<b data-g-best>00</b></span>
+      </div>
+      <div class="game-screen" data-g-screen tabindex="-1">
+        <canvas class="game-cv" width="140" height="96" data-g-cv role="img" aria-label="接集装箱游戏画面"></canvas>
+        <div class="game-over" data-g-start>
+          <div class="game-panel">
+            <h2>接集装箱</h2>
+            <ul>
+              <li><span class="kc">←</span><span class="kc">→</span>或下面的 ◀ ▶ 移动小港</li>
+              <li><Fragment set:html={boxIcon} />接住一个 +1 分</li>
+              <li><Fragment set:html={heartIcon} />漏掉一个扣 1 条命，共 3 条</li>
+              <li><Fragment set:html={coinIcon} />一局拿到 10 分，掉出一枚金币</li>
+            </ul>
+            <button type="button" class="btn btn-primary" data-g-go><span aria-hidden="true">▶</span>START</button>
+          </div>
+        </div>
+        <div class="game-over dim" data-g-pause hidden>
+          <div class="game-panel">
+            <h2>PAUSED</h2>
+            <button type="button" class="btn btn-primary" data-g-resume><span aria-hidden="true">▶</span>RESUME</button>
+          </div>
+        </div>
+        <div class="game-over dim" data-g-over hidden>
+          <div class="game-panel" role="status">
+            <h2 data-g-over-t>GAME OVER · 得分 0</h2>
+            <p class="rec" data-g-over-r></p>
+            <button type="button" class="btn btn-primary" data-g-retry><span aria-hidden="true">▶</span>RETRY</button>
+          </div>
+        </div>
+      </div>
+      <div class="game-ctrl" role="group" aria-label="移动小港">
+        <button type="button" class="pad-key" data-g-left aria-label="向左移动（按住连续移动）">◀<small>左</small></button>
+        <button type="button" class="pad-key" data-g-right aria-label="向右移动（按住连续移动）"><small>右</small>▶</button>
+      </div>
+      <p class="px-win-foot">
+        <span class="px-chip px-chip-b" style="width: auto; padding: 0 4px">← →</span>移动<span class="px-chip px-chip-b" style="width: auto; padding: 0 4px; margin-left: 8px">ESC</span>暂停<span class="md-only" style="margin-left: auto">切走标签页自动暂停</span>
+      </p>
+    </section>
+  </div>
 </BaseLayout>

@@ -284,7 +284,7 @@ export const CRAB_COLORS: Record<string, string> = {
   R: '--accent',
   r: '--hb-accent-shade',
   P: '--hb-red-hi',
-  G: '--gold',
+  G: '--coin-face', // 箱子亮面：夜晚 --gold，白天 --sun（第二期，修白天箱子没有明暗）
   g: '--hb-box-g',
   B: '--warm',
   b: '--hb-box-b',

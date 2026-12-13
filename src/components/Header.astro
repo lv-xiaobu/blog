@@ -3,6 +3,9 @@ import { url } from '../data/url';
 import { site } from '../data/site';
 import PixelIcon from './PixelIcon.astro';
 import Xiaogang from './Xiaogang.astro';
+import CollectionBook from './CollectionBook.astro';
+import Credits from './Credits.astro';
+import { COIN_ICON, COIN_COLORS, pixelSvg } from '../data/pixels';
 
 const links = [
   { href: url('/'), label: '首页' },
@@ -16,6 +19,7 @@ const dpad = [
   { dir: 'left', label: '上一页', icon: 'dpad-left' },
   { dir: 'right', label: '下一页', icon: 'dpad-right' },
 ] as const;
+const coinIcon = pixelSvg(COIN_ICON, COIN_COLORS, 1);
 ---
 
 <header
@@ -34,11 +38,17 @@ const dpad = [
         ))
       }
     </div>
-    <div class="flex items-center gap-2 md:flex-col md:gap-2">
-      <a href={url('/')} class="font-pixel flex items-center gap-2 text-xs whitespace-nowrap" aria-label={`${site.name}，回到首页`}>
-        {site.name}
-        <Xiaogang variant="avatar" />
-      </a>
+    <div class="flex items-center gap-2 max-md:gap-1 md:flex-col md:gap-2">
+      <div class="coin-brand">
+        <a href={url('/')} class="font-pixel flex items-center gap-2 text-xs whitespace-nowrap max-md:gap-0" aria-label={`${site.name}，回到首页`}>
+          <span class="max-md:sr-only">{site.name}</span>
+          <Xiaogang variant="avatar" />
+        </a>
+        <button type="button" class="coin-count" data-coin-count aria-haspopup="dialog" aria-label="金币 0/8，打开收集册">
+          <Fragment set:html={coinIcon} /><span class="n">0/8</span>
+        </button>
+        <span class="sr-only" role="status" data-coin-status></span>
+      </div>
       <nav aria-label="主导航" class="flex gap-2">
         {
           links.map((l) => (
@@ -62,4 +72,6 @@ const dpad = [
       </div>
     </div>
   </div>
+  <CollectionBook />
+  <Credits />
 </header>

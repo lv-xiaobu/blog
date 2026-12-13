@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第二期 · 01 金币</title>
+<link rel="stylesheet" href="phase2.css">
+<style>
+  .row { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+  .spin8 { display: grid; grid-template-columns: repeat(4, 144px); gap: 24px; }
+  .cell { background-size: 6px 6px; outline: 2px solid var(--muted); }
+  figure { margin: 0; }
+  figcaption { margin-top: 8px; }
+  .live { display: grid; grid-template-columns: repeat(3, auto); gap: 16px 24px; align-items: end; }
+  .live .stage { display: grid; place-items: center; width: 120px; height: 120px; }
+  .on-bg { background: var(--bg); outline: 2px solid var(--muted); }
+  .on-s1 { background: var(--surface-2); outline: 2px solid var(--muted); }
+  /* 4 帧横排成一条，steps(4) 逐格移 */
+  .strip { overflow: hidden; }
+  .strip > svg { animation: spin var(--dur, 0.4s) steps(4) infinite; animation-delay: var(--d, 0s); }
+  @keyframes spin { to { transform: translateX(-100%); } }
+
+  /* 收集动画分解：3 倍 */
+  .collect { --s: 3; display: grid; grid-template-columns: repeat(8, 1fr); gap: 12px; }
+  .cf { position: relative; overflow: visible !important; height: calc(var(--s) * 84px); background-size: calc(var(--s) * 1px * 4) calc(var(--s) * 1px * 4); outline: 2px solid var(--muted); }
+  .cf .base { position: absolute; left: 0; right: 0; bottom: calc(var(--s) * 6px); height: 4px; background: repeating-linear-gradient(to right, var(--muted) 0 8px, transparent 8px 16px); }
+  .cf .c { position: absolute; left: 50%; translate: -50% 0; bottom: calc(var(--s) * 6px); }
+  .cf .t { position: absolute; left: 50%; translate: -50% 0; font-size: calc(var(--s) * 12px); line-height: calc(var(--s) * 16px);
+    --o: calc(var(--s) * 1px); --n: calc(var(--s) * -1px);
+    text-shadow: var(--o) 0 0 var(--hb-outline), var(--n) 0 0 var(--hb-outline), 0 var(--o) 0 var(--hb-outline), 0 var(--n) 0 var(--hb-outline), var(--o) var(--o) 0 var(--hb-outline), var(--n) var(--n) 0 var(--hb-outline), var(--o) var(--n) 0 var(--hb-outline), var(--n) var(--o) 0 var(--hb-outline); }
+  .cf-cap { display: flex; justify-content: space-between; margin-top: 8px; }
+
+  /* 真实尺寸的收集演示 */
+  .demo { position: relative; display: grid; place-items: end center; width: 180px; height: 120px; padding-bottom: 20px; }
+  .demo .anim { position: relative; width: 24px; height: 24px; }
+  .demo .anim > span { position: absolute; left: 0; top: 0; visibility: hidden; }
+  .demo .pop { position: absolute; left: 50%; translate: -50% 0; bottom: 0; }
+
+  /* 码头取景 */
+  .dock { position: relative; overflow: hidden; outline: 4px solid var(--line); }
+  .dock canvas { position: absolute; left: 0; }
+  .dock .who, .dock .coin { position: absolute; }
+  .bob > svg { animation: bob 0.8s steps(1) infinite; }
+  @keyframes bob { 50% { transform: translateY(var(--b, 2px)); } }
+  .dock-tag { position: absolute; left: 12px; top: 12px; }
+  .marker { position: absolute; border: 2px dashed var(--gold); pointer-events: none; }
+  .dim-tag { position: absolute; font-family: var(--font-pixel); font-size: 12px; line-height: 16px; color: var(--ink); background: var(--surface); padding: 2px 6px; box-shadow: var(--frame); -webkit-font-smoothing: none; white-space: nowrap; }
+</style>
+</head>
+<body class="sheet">
+<script src="../主角/sprites.js"></script>
+<script src="../主角/harbor-v3.js"></script>
+<script src="pixels.js"></script>
+<script src="scene.js"></script>
+<script>const Q = applyTheme();</script>
+<p class="theme-tag" data-note></p>
+<main class="sheet-wrap">
+  <p class="label" style="color:var(--muted)">PHASE 2 · ASSET 01 · 24×24 · pixels.js → COIN / COIN_ICON / SPARKLE / COLLECT / FLOAT</p>
+  <div class="sheet-title"><h1 class="px-shadow">金币 COIN</h1></div>
+  <p class="sheet-sub">全站 8 枚。正面压一个锚（扣海港，也避开现成游戏金币的竖槽样子），背面只有内环，转起来分得出正反。页面里的可点金币按 1 倍 24px 显示、点击区 44×44；码头上空那枚跟 2 倍小港同密度，按 2 倍 48px 显示。</p>
+
+  <div class="sec-h"><h2>转一圈 · 4 帧</h2><span class="label">6× 放大 · 每帧 100ms · steps(4)</span></div>
+  <div class="row" style="margin-top:20px">
+    <div class="spin8" data-spin8></div>
+    <div class="px-win" style="flex:1;min-width:300px">
+      <p class="px-win-bar"><span>LIVE · 实际转动</span><span>0.4s</span></p>
+      <div class="live" data-live></div>
+      <p class="cap" style="margin-top:16px">左：--bg 上　右：--surface-2 上（收集册格子底色）</p>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:32px">
+    <div class="px-win" style="width:560px">
+      <p class="px-win-bar"><span>PALETTE · 用色</span><span>夜晚 / 白天</span></p>
+      <ul class="sw" data-sw></ul>
+      <p class="note" style="margin-top:16px">白天 <b>--gold</b> 和 <b>--hb-box-g</b> 都是 #C98A00，直接用会让亮面暗面糊成一片，所以亮面走颜色角色 <b>--coin-face</b>：夜晚取 --gold，白天取 --sun。没有新增色值。</p>
+    </div>
+    <div class="px-win" style="flex:1;min-width:300px">
+      <p class="px-win-bar"><span>1× · 实际尺寸</span><span>24PX</span></p>
+      <div style="display:flex;gap:16px;flex-wrap:wrap" data-real></div>
+      <p class="note" style="margin-top:12px">导航计数里另有一个 12×12 的小金币（<b>COIN_ICON</b>），只画正面不转，和 12px 像素字同高。</p>
+    </div>
+  </div>
+
+  <div class="sec-h"><h2>收集动画 · 8 帧</h2><span class="label">3× 放大 · 共 0.6s · 每帧 75ms · steps(8)</span></div>
+  <p class="note" style="margin-top:8px">弹起、转一圈、碎成闪光消失；第 4 帧起头顶飘出「+1 COIN」，一路上升到第 8 帧后消失。虚线是触发点（按钮或掉落处）的底边。飘字是 12px 像素字、--coin-face 填色、--hb-outline 八向 1px 描边，压在天空、水面、窗口上都看得清。</p>
+  <div class="collect" style="margin-top:20px" data-collect></div>
+  <div class="row" style="margin-top:24px">
+    <div class="px-win" style="flex:1">
+      <p class="px-win-bar"><span>LIVE · 1× 循环播放</span><span>0.6s + 停 1.4s</span></p>
+      <div style="display:flex;gap:24px;flex-wrap:wrap">
+        <div class="demo on-bg" data-demo></div>
+        <div class="demo on-s1" data-demo></div>
+        <div class="demo on-bg" style="width:auto;padding-inline:24px">
+          <div style="display:grid;justify-items:center;gap:8px">
+            <span class="coin-pop">+1 COIN</span>
+            <span data-rm-coin></span>
+          </div>
+          <span class="cap" style="position:absolute;left:8px;top:6px">REDUCED MOTION</span>
+        </div>
+      </div>
+      <p class="note" style="margin-top:12px">reduced-motion：没有弹跳、转圈和飘字，触发处静态显示「+1 COIN」1.5 秒；可点的那几枚直接消失。计数和读屏「收集到金币 3/8」照常更新。</p>
+    </div>
+  </div>
+
+  <div class="sec-h"><h2>码头上空漂浮 · 2 帧</h2><span class="label">桌面 2× · 每帧 400ms · 上下差 1 格（2px）</span></div>
+  <p class="note" style="margin-top:8px">金币悬在小港正上方，底边离待机小港头顶 34px，小港一跳（上抛 32px，跳跃帧再抬 3 格）眼睛刚好擦到金币，判定用跳跃最高点那一帧。手机上小港 1 倍站在防波堤左端，金币 1 倍悬在他头顶。</p>
+  <div class="row" style="margin-top:20px" data-dock></div>
+</main>
+
+<script>
+  const note = document.querySelector('[data-note]');
+  note.textContent = document.documentElement.dataset.theme === 'light' ? '白天 · data-theme="light"' : '夜晚 · 默认';
+  const NAMES = { front: 'F1 正面', tilt: 'F2 斜 · 见厚度', edge: 'F3 侧面一条线', tilt2: 'F4 斜 · 背面' };
+  const coin = (k, s = 1) => svgOf(COIN[k], COIN_COLORS, s);
+  const coinStripSVG = (s) => {
+    const n = COIN_SPIN.length;
+    let r = ''; COIN_SPIN.forEach((k, i) => (r += rectsOf(COIN[k], COIN_COLORS, i * 24)));
+    return `<svg width="${24 * s * n}" height="${24 * s}" viewBox="0 0 ${24 * n} 24" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+  };
+  const strip = (s, dur = 0.4) => `<span class="strip" style="display:block;width:${24 * s}px;height:${24 * s}px;--dur:${dur}s">${coinStripSVG(s)}</span>`;
+
+  document.querySelector('[data-spin8]').innerHTML = COIN_SPIN.map((k) => `<figure><div class="cell grid-bg" style="width:144px;height:144px">${coin(k, 6)}</div><figcaption class="cap">${NAMES[k]}</figcaption></figure>`).join('');
+  document.querySelector('[data-live]').innerHTML = [4, 2, 1].map((s, i) => `<div><div class="stage on-bg" style="--d:${-i * 0.1}s">${strip(s)}</div><p class="cap" style="margin-top:6px">${s}×</p></div>`).join('') +
+    [4, 2, 1].map((s, i) => `<div><div class="stage on-s1" style="--d:${-i * 0.1 - 0.1}s">${strip(s)}</div><p class="cap" style="margin-top:6px">${s}×</p></div>`).join('');
+
+  // 用色
+  const night = getComputedStyle(document.documentElement);
+  const tmp = document.createElement('div'); tmp.dataset.theme = 'light'; document.body.appendChild(tmp);
+  const day = getComputedStyle(tmp);
+  const roles = [['K', '--hb-outline', '描边'], ['G', '--coin-face', '亮面（夜 --gold / 昼 --sun）'], ['g', '--coin-shade', '暗部、厚度、锚（--hb-box-g）'], ['W', '--coin-hi', '高光（--star）']];
+  const isDay = document.documentElement.dataset.theme === 'light';
+  document.querySelector('[data-sw]').innerHTML = roles.map(([ch, v, t]) => {
+    const a = (isDay ? day : night).getPropertyValue(v).trim().toUpperCase();
+    const n = night.getPropertyValue(v).trim(), d = day.getPropertyValue(v).trim();
+    return `<li><i style="background:var(${v})"></i><b>${ch} · ${v}</b>${t}</li>`;
+  }).join('');
+  tmp.remove();
+  document.querySelector('[data-real]').innerHTML = ['--bg', '--surface', '--surface-2', '--sky-low'].map((b) => `<div><div style="display:grid;place-items:center;width:72px;height:56px;background:var(${b});outline:2px solid var(--muted)">${coin('front', 1)}</div><p class="cap" style="margin-top:6px">${b}</p></div>`).join('') +
+    `<div><div style="display:grid;place-items:center;width:72px;height:56px;background:var(--surface-2);outline:2px solid var(--muted)">${svgOf(COIN_ICON, COIN_COLORS, 1)}</div><p class="cap" style="margin-top:6px">12×12</p></div>`;
+
+  // 收集分解
+  const S = 3;
+  document.querySelector('[data-collect]').innerHTML = COLLECT.map((f, i) => {
+    const bottom = `calc(var(--s) * ${6 + f.dy}px)`;
+    const sprite = f.coin ? coin(f.coin, S) : `<span style="display:block;padding:${(24 - 7) / 2 * S}px">${svgOf(SPARKLE[f.spark], SPARKLE_COLORS, S)}</span>`;
+    const txt = f.text === null ? '' : `<span class="coin-pop t" style="bottom:calc(var(--s) * ${6 + 24 + 18 + f.text}px)">+1 COIN</span>`;
+    return `<figure><div class="cf grid-bg"><span class="base"></span><span class="c" style="bottom:${bottom}">${sprite}</span>${txt}</div><figcaption class="cf-cap cap"><span>F${i + 1}</span><span>${i * 75}ms</span></figcaption></figure>`;
+  }).join('');
+
+  // 1× 循环演示：每帧一个 span，用 visibility 逐格切换
+  const N = COLLECT.length, FR = 75, TOTAL = 2000;
+  const css = document.createElement('style');
+  let k = '';
+  COLLECT.forEach((f, i) => {
+    const a = (i * FR / TOTAL * 100).toFixed(2), b = ((i + 1) * FR / TOTAL * 100).toFixed(2);
+    const end = (N * FR / TOTAL * 100 + 15).toFixed(2); // 播完空 0.2s 再把 F1 摆回去，方便看
+    k += i === 0
+      ? `@keyframes cf0{0%,${(b - 0.01).toFixed(2)}%{visibility:visible}${b}%,${(end - 0.01).toFixed(2)}%{visibility:hidden}${end}%,100%{visibility:visible}}`
+      : `@keyframes cf${i}{0%,${(a - 0.01).toFixed(2)}%{visibility:hidden}${a}%,${(b - 0.01).toFixed(2)}%{visibility:visible}${b}%,100%{visibility:hidden}}`;
+  });
+  css.textContent = k + `.demo .anim > span{animation:var(--a) ${TOTAL}ms steps(1,end) infinite}`;
+  document.head.appendChild(css);
+  document.querySelectorAll('[data-demo]').forEach((d) => {
+    d.innerHTML = `<div class="anim">${COLLECT.map((f, i) => {
+      const spr = f.coin ? coin(f.coin, 1) : `<span style="display:block;padding:8px">${svgOf(SPARKLE[f.spark], SPARKLE_COLORS, 1)}</span>`;
+      const txt = f.text === null ? '' : `<span class="coin-pop" style="position:absolute;left:12px;translate:-50% 0;top:${-(18 + 16 + f.text) + f.dy}px">+1 COIN</span>`;
+      return `<span style="--a:cf${i};top:${-f.dy}px">${spr}${txt}</span>`;
+    }).join('')}</div>`;
+  });
+  document.querySelector('[data-rm-coin]').innerHTML = '<span class="cap">计数 3/8 → 4/8</span>';
+
+  // 码头
+  const dockHost = document.querySelector('[data-dock]');
+  function deskPanel(title, opts) {
+    const fig = document.createElement('figure');
+    const box = document.createElement('div');
+    box.className = 'dock';
+    const VW = 1440, VH = 900, CX = 940, CY = 560, PW = 380, PH = 340;
+    box.style.width = PW + 'px'; box.style.height = PH + 'px';
+    const sc = harborScene(VW, VH);
+    sc.cv.style.left = -CX + 'px'; sc.cv.style.top = -CY + 'px';
+    box.appendChild(sc.cv);
+    const feetY = (sc.w.quayTop + 2) * sc.S - CY; // 小港脚底在取景框里的 y
+    const crabX = 1100 - CX;                       // 小港 2× 的左边
+    const crabTop = feetY - 64;
+    const lift = opts.jump ? 32 : 0;
+    box.insertAdjacentHTML('beforeend', `<span class="who" style="left:${crabX}px;top:${crabTop - lift}px">${crabSVG(opts.jump ? 'jump' : 'idle1', 2)}</span>`);
+    // 金币底边：待机头顶（第 8 行 → +16px）往上 34px
+    const coinBottom = crabTop + 16 - 34;
+    const dy = opts.dy || 0;
+    const coinEl = opts.collect ? `${coin('tilt', 2)}<span class="coin-pop" style="position:absolute;left:24px;translate:-50% 0;top:-36px">+1 COIN</span>` : coin('front', 2);
+    box.insertAdjacentHTML('beforeend', `<span class="coin" style="left:${crabX + 32 - 24}px;top:${coinBottom - 48 + dy * 2 - (opts.collect ? 12 : 0)}px">${coinEl}</span>`);
+    if (opts.measure) {
+      box.insertAdjacentHTML('beforeend', `<span class="dim-tag" style="left:${crabX - 150}px;top:${coinBottom + 2}px">↕ 34px 留空</span><span class="marker" style="left:${crabX + 8}px;top:${coinBottom}px;width:48px;height:34px"></span>`);
+    }
+    box.insertAdjacentHTML('beforeend', `<span class="dim-tag dock-tag">${title}</span>`);
+    fig.appendChild(box);
+    fig.insertAdjacentHTML('beforeend', `<figcaption class="cap">${opts.cap}</figcaption>`);
+    dockHost.appendChild(fig);
+  }
+  deskPanel('漂浮 F1', { dy: 0, measure: true, cap: '桌面 · F1（0–400ms）' });
+  deskPanel('漂浮 F2', { dy: 1, cap: '桌面 · F2（400–800ms），下沉 1 格' });
+  deskPanel('跳起碰到', { jump: true, collect: true, cap: '跳跃最高点碰到 → 进入收集动画 F2' });
+
+  // 手机：375 宽场景带
+  (function () {
+    const fig = document.createElement('figure');
+    const box = document.createElement('div');
+    box.className = 'dock';
+    const VW = 375, VH = 812, CY = 100, PH = 200;
+    box.style.width = VW + 'px'; box.style.height = PH + 'px';
+    const sc = harborScene(VW, VH);
+    sc.cv.style.top = -CY + 'px';
+    box.appendChild(sc.cv);
+    const feet = sc.w.bwTop * sc.S - CY, crabX = 16;
+    box.insertAdjacentHTML('beforeend', `<span class="who" style="left:${crabX}px;top:${feet - 32}px">${crabSVG('idle1', 1)}</span>`);
+    const coinBottom = feet - 32 + 8 - 17;
+    box.insertAdjacentHTML('beforeend', `<span class="coin bob" style="left:${crabX + 4}px;top:${coinBottom - 24}px;--b:1px">${coin('front', 1)}</span>`);
+    box.insertAdjacentHTML('beforeend', `<span class="dim-tag dock-tag">手机 · 1×</span>`);
+    fig.appendChild(box);
+    fig.insertAdjacentHTML('beforeend', `<figcaption class="cap">手机场景带 · 金币 1× 悬在小港头顶 17px，点小港跳就碰到</figcaption>`);
+    dockHost.appendChild(fig);
+  })();
+</script>
+</body>
+</html>

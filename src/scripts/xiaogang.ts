@@ -1,4 +1,5 @@
 import { reducedMotion } from './env';
+import { watchDockCoin } from './dock-coin';
 
 // 小港（07 第三节）：待机 / 走 / 跳，加一个键盘和手柄可以接管的操控模式。
 // 帧切换全靠 CSS 的 data-state，这里只管位置、朝向和状态。
@@ -58,9 +59,14 @@ function render() {
 }
 
 function jump() {
-  if (hiding || jumping || reducedMotion()) return;
+  if (hiding || jumping) return;
+  if (reducedMotion()) {
+    if (el) watchDockCoin(el, 0, true);
+    return;
+  }
   jumping = true;
   render();
+  if (el) watchDockCoin(el, JUMP_MS);
   window.setTimeout(() => {
     jumping = false;
     render();

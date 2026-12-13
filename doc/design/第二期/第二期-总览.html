@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第二期 · 素材总览</title>
+<link rel="stylesheet" href="phase2.css">
+<style>
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; margin-top: 16px; }
+  figure { margin: 0; }
+  .th { display: block; width: 100%; overflow: hidden; outline: 2px solid var(--muted); background: var(--surface-2); }
+  .th img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  figcaption { margin-top: 6px; }
+  .c3 { grid-column: span 3; } .c4 { grid-column: span 4; } .c6 { grid-column: span 6; } .c2 { grid-column: span 2; }
+  .h16-10 { aspect-ratio: 16 / 10; } .h-tall { aspect-ratio: 375 / 812; } .h-sheet { aspect-ratio: 16 / 13; }
+</style>
+</head>
+<body class="sheet">
+<script src="pixels.js"></script>
+<script>applyTheme();</script>
+<main class="sheet-wrap" style="max-width:1440px">
+  <p class="label" style="color:var(--muted)">PHASE 2 · 收集金币 · doc/08 第八节的 6 样素材</p>
+  <div class="sheet-title"><h1 class="px-shadow">第二期素材总览</h1></div>
+  <p class="sheet-sub">每样都有夜晚、白天两套 PNG，手机相关的另有 375 宽。这里放夜晚为主、各挑一张白天。像素数据在 pixels.js，颜色角色在 phase2.css 末尾。</p>
+  <div data-host></div>
+</main>
+<script>
+  const G = [
+    ['01 金币 · 24×24 · 转圈 4 帧 / 收集 8 帧 / 漂浮 2 帧', [['01-金币-夜晚', 'c6 h-sheet', '夜晚'], ['01-金币-白天', 'c6 h-sheet', '白天']]],
+    ['05 船长帽 · 13×8 叠加层 · 8 帧合成', [['05-船长帽-夜晚', 'c6 h-sheet', '夜晚'], ['05-船长帽-白天', 'c6 h-sheet', '白天']]],
+    ['02 导航计数按钮 · 24px 高 · Header 仍 92px', [['02-导航计数-桌面-夜晚', 'c4 h-sheet', '桌面 · 夜晚'], ['02-导航计数-桌面-白天', 'c4 h-sheet', '桌面 · 白天'], ['02-导航计数-手机-夜晚', 'c2 h-tall', '手机 · 夜晚'], ['02-导航计数-手机-白天', 'c2 h-tall', '手机 · 白天']]],
+    ['03 收集册 · COLLECTION', [['03-收集册-收集3枚-桌面-夜晚', 'c3 h16-10', '收集 3 枚'], ['03-收集册-全部集齐-桌面-夜晚', 'c3 h16-10', '全部集齐'], ['03-收集册-确认清空-桌面-夜晚', 'c3 h16-10', '确认清空'], ['03-收集册-收集3枚-桌面-白天', 'c3 h16-10', '收集 3 枚 · 白天'], ['03-收集册-收集3枚-手机-夜晚', 'c2 h-tall', '手机 · 3 枚'], ['03-收集册-全部集齐-手机-白天', 'c2 h-tall', '手机 · 集齐 · 白天'], ['03-收集册-确认清空-手机-夜晚', 'c2 h-tall', '手机 · 确认清空']]],
+    ['04 通关画面和片尾字幕', [['04-通关片尾-STAGE-CLEAR-桌面-夜晚', 'c3 h16-10', 'STAGE CLEAR'], ['04-通关片尾-字幕滚动中-桌面-夜晚', 'c3 h16-10', '字幕滚动中'], ['04-通关片尾-结尾船长帽-桌面-夜晚', 'c3 h16-10', '结尾'], ['04-通关片尾-分页-减少动效-桌面-白天', 'c3 h16-10', 'reduced-motion 分页 · 白天'], ['04-通关片尾-STAGE-CLEAR-手机-夜晚', 'c2 h-tall', '手机 · STAGE CLEAR'], ['04-通关片尾-字幕滚动中-手机-夜晚', 'c2 h-tall', '手机 · 字幕'], ['04-通关片尾-结尾船长帽-手机-白天', 'c2 h-tall', '手机 · 结尾 · 白天']]],
+    ['06 404 小游戏 · 接集装箱', [['06-404小游戏-开始前-桌面-夜晚', 'c3 h-tall', '开始前'], ['06-404小游戏-进行中-桌面-夜晚', 'c3 h-tall', '进行中'], ['06-404小游戏-拿到10分掉金币-桌面-白天', 'c3 h-tall', '10 分掉金币 · 白天'], ['06-404小游戏-GAME-OVER-桌面-夜晚', 'c3 h-tall', 'GAME OVER'], ['06-404小游戏-开始前-手机-夜晚', 'c2 h-tall', '手机 · 开始前'], ['06-404小游戏-进行中-手机-白天', 'c2 h-tall', '手机 · 进行中 · 白天']]],
+  ];
+  // 404 桌面图是整页长图：只取游戏窗口那一段
+  document.querySelector('[data-host]').innerHTML = G.map(([t, items]) => `<div class="sec-h"><h2>${t}</h2></div><div class="grid">${items.map(([f, cls, cap]) => {
+    const pos = f.startsWith('06') && f.includes('桌面') ? 'object-position:center 62%' : '';
+    return `<figure class="${cls.split(' ')[0]}"><a class="th ${cls.split(' ')[1]}" href="${f}.png"><img src="${f}.png" alt="${cap}" style="${pos}"></a><figcaption class="cap">${cap}</figcaption></figure>`;
+  }).join('')}</div>`).join('');
+</script>
+</body>
+</html>

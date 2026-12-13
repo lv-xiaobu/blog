@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第二期 · 06 404 小游戏 · 接集装箱</title>
+<link rel="stylesheet" href="phase2.css">
+<style>
+  .bgc { position: fixed; left: 0; top: 0; z-index: 0; }
+  .site-header { position: absolute; inset-inline: 0; top: 20px; z-index: 5; display: flex; justify-content: center; padding-inline: 12px; }
+  main { position: relative; z-index: 2; display: grid; justify-items: center; gap: 56px; padding: 152px 20px 96px; }
+  .nf { width: 612px; display: flex; flex-direction: column; align-items: center; text-align: center; padding-block: 32px; }
+  .nf h1 { display: flex; flex-direction: column; gap: 8px; font-size: 72px; line-height: 1.2; }
+  .nf .accent { color: var(--accent); }
+  .nf p { margin-top: 20px; font-family: var(--font-pixel); font-size: 24px; line-height: 1.4; -webkit-font-smoothing: none; }
+
+  .game { width: 612px; }
+  .pop.big, .big { font-size: 24px; line-height: 32px; text-shadow: 2px 0 0 var(--hb-outline), -2px 0 0 var(--hb-outline), 0 2px 0 var(--hb-outline), 0 -2px 0 var(--hb-outline), 2px 2px 0 var(--hb-outline), -2px -2px 0 var(--hb-outline), 2px -2px 0 var(--hb-outline), -2px 2px 0 var(--hb-outline) !important; }
+  @media (max-width: 767px) { .pop.big, .big { font-size: 12px; line-height: 16px; text-shadow: 1px 0 0 var(--hb-outline), -1px 0 0 var(--hb-outline), 0 1px 0 var(--hb-outline), 0 -1px 0 var(--hb-outline), 1px 1px 0 var(--hb-outline), -1px -1px 0 var(--hb-outline) !important; } .game .px-win-bar > :last-child { display: none; } }
+  .hud { display: flex; align-items: center; gap: 16px; padding: 8px 12px; background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--muted); font-family: var(--font-pixel); font-size: 12px; line-height: 16px; -webkit-font-smoothing: none; }
+  .hud .score b { font-weight: 400; font-size: 24px; line-height: 24px; margin-left: 8px; }
+  .hud .score.hot b { color: var(--gold); }
+  [data-theme="light"] .hud .score.hot b { color: var(--accent); }
+  .hud .lives { display: flex; gap: 6px; margin-inline: auto; }
+  .hud .best { color: var(--muted); }
+  .hud .best b { font-weight: 400; color: var(--ink); margin-left: 6px; }
+  .screen { position: relative; width: max-content; margin: 12px auto 0; line-height: 0; box-shadow: 0 0 0 4px var(--line); }
+  .screen canvas { display: block; image-rendering: pixelated; }
+  .over { position: absolute; inset: 0; display: grid; place-items: center; line-height: 1.5; }
+  .over.dim { background: color-mix(in srgb, var(--bg) 62%, transparent); }
+  .panel { display: grid; justify-items: center; gap: 14px; padding: 20px 28px 24px; background: var(--surface); box-shadow: var(--frame), 8px 8px 0 0 var(--shade); text-align: center; }
+  .panel h2 { font-size: 24px; line-height: 1.4; }
+  .panel ul { list-style: none; padding: 0; display: grid; gap: 6px; text-align: left; }
+  .panel li { display: flex; gap: 8px; align-items: center; font-family: var(--font-pixel); font-size: 12px; line-height: 16px; -webkit-font-smoothing: none; }
+  .panel li .kc { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border: 2px solid var(--line); background: var(--surface-2); }
+  .panel .rec { font-family: var(--font-pixel); font-size: 12px; line-height: 16px; color: var(--muted); -webkit-font-smoothing: none; }
+  .panel .rec em { font-style: normal; color: var(--ink); }
+  .focus-ring { outline: 4px solid var(--gold); outline-offset: 2px; }
+  .pop { position: absolute; line-height: 16px; }
+  .ctrl { display: flex; gap: 16px; justify-content: center; margin-top: 20px; }
+  .ctrl .pad-key { min-width: 120px; min-height: 56px; font-size: 24px; gap: 12px; }
+  .ctrl .pad-key small { font-size: 12px; color: var(--muted); }
+  .ctrl .pad-key.is-down { translate: 0 4px; box-shadow: none; background: var(--surface); }
+  .anno { position: absolute; z-index: 3; font-family: var(--font-pixel); font-size: 12px; line-height: 16px; color: var(--ink); background: var(--surface); padding: 2px 6px; box-shadow: var(--frame); -webkit-font-smoothing: none; white-space: nowrap; }
+
+  @media (max-width: 767px) {
+    main { gap: 40px; padding: 100px 12px 64px; }
+    .nf, .game { width: 100%; }
+    .nf h1 { font-size: 48px; }
+    .nf p { font-size: 24px; }
+    .game.px-win { padding: 20px 16px; }
+    .game .px-win-bar { margin: -20px -16px 16px; padding-inline: 16px; }
+    .game .px-win-foot { margin: 20px -16px -20px; padding-inline: 16px; }
+    .screen { width: max-content; margin-inline: auto; }
+    .hud { gap: 8px; padding: 6px 8px; }
+    .hud .score b { font-size: 12px; margin-left: 4px; }
+    .ctrl .pad-key { flex: 1; min-width: 0; }
+    .panel { padding: 12px 14px 16px; gap: 8px; }
+    .panel h2 { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<script src="../主角/sprites.js"></script>
+<script src="../主角/harbor-v3.js"></script>
+<script src="pixels.js"></script>
+<script src="scene.js"></script>
+<script src="chrome.js"></script>
+<script>const Q = applyTheme();</script>
+<p class="theme-tag" data-note style="z-index:80"></p>
+<div class="site-header" data-hdr></div>
+<main>
+  <section class="px-win nf" aria-labelledby="nf-title">
+    <h1 id="nf-title"><span class="px-shadow">GAME OVER</span><span class="accent">404</span></h1>
+    <p>这个区块不存在</p>
+    <div style="margin-top:20px" data-deco></div>
+    <div style="margin-top:20px"><a href="#" class="btn btn-primary"><span class="blink" aria-hidden="true">▶</span>CONTINUE</a></div>
+  </section>
+
+  <section class="px-win game" aria-labelledby="g-title">
+    <p class="px-win-bar"><span id="g-title">MINI GAME · 接集装箱</span><span data-bar-r></span></p>
+    <div class="hud" aria-live="polite">
+      <span class="score" data-score>SCORE<b>00</b></span>
+      <span class="lives" data-lives aria-label="剩余 3 条命"></span>
+      <span class="best">BEST<b data-best>23</b></span>
+    </div>
+    <div class="screen" data-screen>
+      <canvas data-cv width="140" height="96" aria-label="接集装箱游戏画面" role="img"></canvas>
+    </div>
+    <div class="ctrl" role="group" aria-label="移动小港">
+      <button type="button" class="pad-key" aria-label="向左移动（按住连续移动）" data-l>◀<small>左</small></button>
+      <button type="button" class="pad-key" aria-label="向右移动（按住连续移动）" data-r><small>右</small>▶</button>
+    </div>
+    <p class="px-win-foot"><span class="px-chip px-chip-b" style="width:auto;padding:0 4px">← →</span>移动<span class="px-chip px-chip-b" style="width:auto;padding:0 4px;margin-left:8px">ESC</span>暂停<span style="margin-left:auto" data-foot-r>切走标签页自动暂停</span></p>
+  </section>
+</main>
+
+<script>
+  themeTag();
+  const state = Q.get('state') || 'start';
+  const mob = innerWidth < 768;
+  const SC = mob ? 2 : 4;
+  // 背景海港：整页固定，压暗按「滚过一屏」的 dim-rest
+  const sc = harborScene(innerWidth, innerHeight, { dim: 'rest' });
+  sc.cv.classList.add('bgc');
+  document.body.prepend(sc.cv);
+  document.querySelector('[data-hdr]').innerHTML = headerHTML(state === 'coin' ? 4 : 3, { page: '' });
+  document.querySelector('[data-deco]').innerHTML = crabSVG('idle1', 2);
+  const cv = document.querySelector('[data-cv]');
+  cv.style.width = 140 * SC + 'px'; cv.style.height = 96 * SC + 'px';
+  const ctx = cv.getContext('2d');
+  const P = HARBOR3.palette();
+  const cs = getComputedStyle(document.documentElement);
+  const v = (n) => cs.getPropertyValue(n).trim();
+  const px = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+
+  // ───── 场景：码头简化版（140×96 逻辑像素） ─────
+  function drawScene() {
+    const W = 140, H = 96;
+    px(0, 0, W, 16, P.skyTop); px(0, 16, W, 14, P.skyMid); px(0, 30, W, 16, P.skyLow);
+    for (let x = 0; x < W; x += 2) { px(x + ((x / 2) % 2), 15, 1, 1, P.skyMid); px(x + ((x / 2) % 2), 29, 1, 1, P.skyLow); }
+    if (!P.day) {
+      [[8, 20], [22, 9], [37, 24], [51, 14], [66, 6], [80, 21], [96, 12], [109, 26], [131, 18], [44, 33], [88, 31]].forEach(([x, y]) => px(x, y, 1, 1, P.star));
+    } else {
+      [[14, 18, 14], [84, 24, 18]].forEach(([x, y, w]) => { px(x + 2, y - 2, w - 6, 2, P.star); px(x, y, w, 3, P.star); });
+    }
+    // 月亮 / 太阳
+    for (let dy = -4; dy <= 4; dy++) { const h = Math.floor(Math.sqrt(16 - dy * dy) + 0.5); px(118 - h, 10 + dy, h * 2 + 1, 1, P.sun); }
+    if (!P.day) { px(116, 8, 2, 2, P.port); px(120, 12, 1, 1, P.port); }
+    // 对岸山脊和城
+    for (let x = 0; x < W; x++) { const h = Math.round(5 + 2 * Math.sin(x * 0.09) + Math.sin(x * 0.23 + 1)); px(x, 46 - h, 1, h, P.far); }
+    [[6, 4, 6], [12, 3, 9], [17, 5, 5], [24, 3, 8], [30, 4, 4], [58, 3, 7], [63, 5, 10], [70, 3, 6]].forEach(([x, w, h]) => { px(x, 46 - h, w, h, P.far); if (!P.day) px(x + 1, 46 - h + 2, 1, 1, P.farLamp); });
+    // 港区：龙门吊和一排小集装箱
+    px(96, 28, 2, 18, P.portHi); px(108, 28, 2, 18, P.portHi); px(92, 27, 24, 2, P.portHi); px(100, 29, 1, 5, P.portHi);
+    px(80, 46, 36, 1, P.portHi);
+    [[84, P.boxR], [90, P.boxB], [96, P.boxG], [102, P.boxR], [108, P.boxB]].forEach(([x, c], i) => { px(x, 43, 5, 3, c); if (i % 2) px(x + 1, 40, 5, 3, i === 1 ? P.boxG : P.boxR); });
+    // 小灯塔
+    px(128, 30, 5, 16, P.lhWhite); px(128, 33, 5, 3, P.lhRed); px(128, 39, 5, 3, P.lhRed); px(127, 27, 7, 3, P.lhFrame); px(129, 28, 3, 1, P.lhGlass); px(128, 25, 5, 2, P.lhRed); px(130, 24, 1, 1, P.lhRed);
+    // 水面
+    px(0, 46, W, 8, P.seaFar); px(0, 54, W, 9, P.seaMid); px(0, 63, W, 11, P.seaNear);
+    for (let y = 48, k = 0; y < 74; y += 3, k++) for (let x = (k * 7) % 11; x < W; x += 13 + (k % 3) * 4) px(x, y, 3 + (k % 2), 1, y < 54 ? P.waveFar : P.waveNear);
+    // 码头：顶面、黄黑警示边、立面砖缝
+    px(0, 74, W, 1, P.outline); px(0, 75, W, 1, P.qTopHi); px(0, 76, W, 2, P.qTop);
+    for (let x = 0; x < W; x += 8) { px(x, 78, 4, 2, P.stripe); px(x + 4, 78, 4, 2, P.outline); }
+    px(0, 80, W, H - 80, P.qFace);
+    for (let y = 84, r = 0; y < H; y += 5, r++) { px(0, y, W, 1, P.qJoint); for (let x = (r % 2) * 6; x < W; x += 12) px(x, y - 4, 1, 4, P.qJoint); }
+    // 两个系缆桩
+    [[4], [134]].forEach(([x]) => { px(x - 1, 70, 4, 1, P.outline); px(x - 1, 71, 4, 4, P.accent); px(x - 1, 71, 1, 4, P.accentHi); });
+  }
+  const crabCols = resolve(CRAB_COLORS), hatCols = resolve(HAT_COLORS), coinCols = resolve(COIN_COLORS), sparkCols = resolve(SPARKLE_COLORS);
+  const boxCols = { red: resolve(BOX_COLORS.red), gold: resolve(BOX_COLORS.gold), blue: resolve(BOX_COLORS.blue) };
+  const FEET = 75; // 小港脚底所在行（码头顶面）
+  function drawCrab(key, x, flip = false) {
+    const g = crabGrid(key);
+    if (!flip) return drawGrid(ctx, g, crabCols, x, FEET - 31);
+    drawGrid(ctx, g.map((r) => [...r].reverse()), crabCols, x, FEET - 31);
+  }
+  const box = (c, x, y) => drawGrid(ctx, BOX, boxCols[c], x, y);
+  // 下落速度线：箱子上方两三条断续短线
+  const trail = (x, y) => { for (const [dx, l] of [[4, 3], [10, 5], [15, 2]]) px(x + dx, y - l - 2, 1, l, P.foam); };
+
+  // ───── HUD ─────
+  const heart = (full) => svgOf(full ? HEART.full : HEART.empty, full ? HEART_COLORS.full : HEART_COLORS.empty, 2);
+  function hud(score, lives, hot = false) {
+    const s = document.querySelector('[data-score]');
+    s.querySelector('b').textContent = String(score).padStart(2, '0');
+    s.classList.toggle('hot', hot);
+    document.querySelector('[data-lives]').innerHTML = [0, 1, 2].map((i) => heart(i < lives)).join('');
+    document.querySelector('[data-lives]').setAttribute('aria-label', `剩余 ${lives} 条命`);
+  }
+  const screen = document.querySelector('[data-screen]');
+  const overlay = (html, dim = false) => screen.insertAdjacentHTML('beforeend', `<div class="over${dim ? ' dim' : ''}">${html}</div>`);
+  const at = (x, y) => `left:${x * SC}px;top:${y * SC}px`;
+
+  drawScene();
+  const bar = document.querySelector('[data-bar-r]');
+  if (state === 'start') {
+    hud(0, 3);
+    drawCrab('idle1', 54);
+    bar.textContent = 'READY';
+    overlay(`<div class="panel">
+      <h2>接集装箱</h2>
+      <ul>
+        <li><span class="kc">←</span><span class="kc">→</span>或下面的 ◀ ▶ 移动小港</li>
+        <li>${svgOf(BOX, boxCols.red ? BOX_COLORS.red : {}, 1)}接住一个 +1 分</li>
+        <li>${heart(true)}漏掉一个扣 1 条命，共 3 条</li>
+        <li>${svgOf(COIN_ICON, COIN_COLORS, 1)}一局拿到 10 分，掉出一枚金币</li>
+      </ul>
+      <button type="button" class="btn btn-primary focus-ring"><span aria-hidden="true">▶</span>START</button>
+    </div>`);
+  }
+  if (state === 'play') {
+    hud(7, 2);
+    bar.textContent = 'STAGE 1 · SPEED ×1.4';
+    box('red', 18, 8); trail(18, 8);
+    box('gold', 96, 26); trail(96, 26);
+    box('blue', 60, -4);
+    drawCrab('walk2', 40);
+    // 刚接住的一个：+1 飘字
+    screen.insertAdjacentHTML('beforeend', `<span class="coin-pop pop big" style="${at(50, 28)}">+1</span>`);
+    // 漏掉的一个：砸在码头上碎成方块 + MISS
+    [[118, 72], [121, 70], [125, 71], [128, 73], [123, 74]].forEach(([x, y], i) => px(x, y, 2, 2, i % 2 ? P.boxB : P.outline));
+    screen.insertAdjacentHTML('beforeend', `<span class="pop font-pixel big" style="${at(110, 56)};color:var(--hb-red-hi)">MISS</span>`);
+    document.querySelector('[data-r]').classList.add('is-down');
+  }
+  if (state === 'coin') {
+    hud(10, 2, true);
+    bar.textContent = '10 分 · 掉金币';
+    box('blue', 100, 14); trail(100, 14);
+    drawCrab('jump', 50);
+    // 第 10 个箱子刚接住：箱顶炸开一枚金币（收集动画第 4 帧），旁边闪光
+    drawGrid(ctx, COIN_ICON, coinCols, 60, 22); // 游戏里用 12×12 的小金币，和 32 格的小港比例对得上
+    drawGrid(ctx, SPARKLE.big, sparkCols, 50, 20); drawGrid(ctx, SPARKLE.small, sparkCols, 74, 14); drawGrid(ctx, SPARKLE.big, sparkCols, 74, 28);
+    screen.insertAdjacentHTML('beforeend', `<span class="coin-pop pop big" style="${at(mob ? 46 : 42, 8)}">+1 COIN</span>`);
+    document.querySelector('[data-foot-r]').innerHTML = '导航计数同时跳成 <b style="font-weight:400">4/8</b>';
+  }
+  if (state === 'over') {
+    hud(12, 0);
+    bar.textContent = 'GAME OVER';
+    drawCrab('act', 54);
+    [[20, 72], [23, 70], [27, 71], [86, 72], [90, 70], [93, 73]].forEach(([x, y], i) => px(x, y, 2, 2, i % 2 ? P.boxR : P.outline));
+    overlay(`<div class="panel">
+      <h2>GAME OVER · 得分 12</h2>
+      <p class="rec">最高分 <em>23</em> · 这局已拿到金币</p>
+      <button type="button" class="btn btn-primary focus-ring"><span aria-hidden="true">▶</span>RETRY</button>
+    </div>`, true);
+  }
+</script>
+</body>
+</html>

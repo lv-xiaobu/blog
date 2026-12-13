@@ -1,0 +1,513 @@
+/* 第二期设计稿共用样式。token 和像素套件从 src/styles/global.css 原样搬来（去掉 @layer、@theme），只改了字体路径。
+   本期新加的只有文件末尾「第二期」一节：几个按昼夜取不同 token 的颜色角色（不是新颜色），和设计稿排版用的辅助类。 */
+@font-face {
+  font-family: "Fusion Pixel";
+  src: url("../../../public/fonts/fusion-pixel-12px-zh_hans.woff2") format("woff2");
+  font-display: swap;
+}
+/* ───────── Tokens（夜晚默认，白天 data-theme="light"） ───────── */
+:root {
+  color-scheme: dark;
+  --px: 4px;
+  --frame: 0 -4px 0 0 var(--line), 0 4px 0 0 var(--line), -4px 0 0 0 var(--line), 4px 0 0 0 var(--line);
+  --bg: #0b1030;
+  --surface: #0e1336;
+  --surface-2: #1a2158;
+  --line: #f4f4f8;
+  --ink: #f4f4f8;
+  --muted: #a6b0dc;
+  --accent: #e8283c;
+  --accent-ink: #ffffff;
+  --warm: #3d7bff;
+  --gold: #ffd84a;
+  --sun: #ffd84a;
+  --sky-top: #070a24;
+  --sky-mid: #121a52;
+  --sky-low: #2a2f86;
+  --bld-far: #1c2370;
+  --bld-mid: #121848;
+  --bld-near: #080b24;
+  --win: #ffd84a;
+  --win-alt: #ff6b6b;
+  --star: #ffffff;
+  --shade: rgb(0 0 0 / 0.55);
+  --screen: #05071a;
+  --screen-ink: #a8ffb8;
+  --city-dim-top: 0.25;
+  --city-dim-rest: 0.62;
+  --hb-sea-far: #1f2675;
+  --hb-sea-mid: #161c5c;
+  --hb-sea-near: #0e1342;
+  --hb-lamp-far: #a89048;
+  --hb-accent-shade: #a8162b;
+  --hb-red-hi: #ff6b6b;
+  --hb-wood: #3a2e52;
+  --hb-wood-hi: #54456e;
+  --hb-outline: #05071a;
+  --hb-port-hi: #343e99;
+  --hb-box-r: #b8293a;
+  --hb-box-g: #c98a00;
+  --hb-box-b: #2a55c8;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #7cc8ff;
+  --surface: #fff8e7;
+  --surface-2: #f1e4c3;
+  --line: #1a1a2e;
+  --ink: #1a1a2e;
+  --muted: #4a5070;
+  --accent: #d61f35;
+  --accent-ink: #ffffff;
+  --warm: #1f4fd6;
+  --gold: #c98a00;
+  --sun: #ffc61a;
+  --sky-top: #4fb0ff;
+  --sky-mid: #86cfff;
+  --sky-low: #c9ecff;
+  --bld-far: #8fb0e8;
+  --bld-mid: #5f82cc;
+  --bld-near: #3a569e;
+  --win: #eaf4ff;
+  --win-alt: #b8d4ff;
+  --star: #ffffff;
+  --shade: rgb(26 26 46 / 0.45);
+  --screen: #1a1a2e;
+  --screen-ink: #a8ffb8;
+  --city-dim-top: 0.1;
+  --city-dim-rest: 0.45;
+  --hb-sea-far: #9cd3f5;
+  --hb-sea-mid: #5fa4e2;
+  --hb-sea-near: #3474c6;
+  --hb-lamp-far: #8fb0e8;
+  --hb-accent-shade: #a3162a;
+  --hb-red-hi: #f2606e;
+  --hb-wood: #8a5a3c;
+  --hb-wood-hi: #b07a50;
+  --hb-outline: #1a1a2e;
+  --hb-port-hi: #a9c2ee;
+  --hb-box-r: #d61f35;
+  --hb-box-g: #c98a00;
+  --hb-box-b: #1f4fd6;
+}
+:root {
+  --font-pixel: "Fusion Pixel", "PingFang SC", "Microsoft YaHei", monospace;
+  --font-sans: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--bg); }
+body { color: var(--ink); font-family: var(--font-sans); font-size: 16px; line-height: 1.8; }
+button { font: inherit; color: inherit; }
+a { color: inherit; text-decoration: none; }
+svg { display: block; }
+
+*,
+*::before,
+*::after {
+  border-radius: 0;
+}
+
+/* 像素字体：只用 12 的整数倍字号，关闭字体平滑 */
+h1,
+h2,
+h3,
+.font-pixel,
+.label,
+.btn,
+.px-win-bar,
+.px-win-foot,
+.px-chip,
+.pad-key,
+.pad-cap {
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  font-synthesis: none;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.4;
+}
+
+:focus-visible {
+  outline: 4px solid var(--gold);
+  outline-offset: 0;
+}
+
+.label {
+  font-size: 12px;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.px-shadow {
+  text-shadow: 4px 4px 0 var(--accent);
+}
+/* 窗口：缺角的 4px 外框（--frame）+ 内圈 2px 线（::before）+ 四颗铆钉（::after）+ 8px 硬投影 */
+.px-win {
+  position: relative;
+  padding: 24px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow:
+    var(--frame),
+    12px 12px 0 0 var(--shade);
+}
+.px-win::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 2px solid var(--muted);
+  pointer-events: none;
+}
+.px-win::after {
+  --r: linear-gradient(var(--muted), var(--muted));
+  content: "";
+  position: absolute;
+  inset: 8px;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    var(--r) 0 0 / 4px 4px,
+    var(--r) 100% 0 / 4px 4px,
+    var(--r) 0 100% / 4px 4px,
+    var(--r) 100% 100% / 4px 4px;
+  background-repeat: no-repeat;
+}
+/* 标题条：左边三颗指示灯（红灯每 2 秒闪一下），第一个子元素是标题，其余靠右 */
+.px-win-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: -24px -24px 24px;
+  padding: 4px 20px;
+  background: var(--line);
+  color: var(--bg);
+  font-size: 12px;
+  line-height: 20px;
+  text-transform: uppercase;
+}
+.px-win-bar::before,
+.px-win-bar::after {
+  content: "";
+  flex: none;
+  width: 26px;
+  height: 6px;
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 0 / 6px 6px,
+    linear-gradient(var(--gold), var(--gold)) 10px 0 / 6px 6px,
+    linear-gradient(var(--warm), var(--warm)) 20px 0 / 6px 6px;
+  background-repeat: no-repeat;
+}
+.px-win-bar::after {
+  position: absolute;
+  top: 50%;
+  left: 20px;
+  width: 6px;
+  margin-top: -3px;
+  background: var(--line);
+  opacity: 0;
+  animation: led 2s steps(1) infinite;
+}
+.px-win-bar > :first-child {
+  margin-right: auto;
+}
+@keyframes led {
+  0% {
+    opacity: 0;
+  }
+  90% {
+    opacity: 1;
+  }
+}
+/* 底部提示条 */
+.px-win-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 24px -24px -24px;
+  padding: 4px 20px;
+  border-top: 2px solid var(--muted);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 20px;
+}
+.px-chip {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12px;
+  line-height: 1;
+}
+.px-chip-b {
+  background: var(--warm);
+}
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 24px;
+  border: 4px solid var(--line);
+  font-size: 12px;
+  line-height: 1.5;
+  cursor: pointer;
+  box-shadow: 0 4px 0 0 var(--shade);
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.btn-ghost {
+  background: var(--surface);
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .btn:hover {
+    translate: 0 -2px;
+    box-shadow: 0 6px 0 0 var(--shade);
+  }
+}
+.btn:active {
+  translate: 0 4px;
+  box-shadow: none;
+}
+
+/* 虚线分割：4px 高，8px 实 8px 空 */
+.px-divider,
+.px-menu > li + li::before {
+  content: "";
+  display: block;
+  height: 4px;
+  background: repeating-linear-gradient(to right, var(--line) 0 8px, transparent 8px 16px);
+}
+/* ───────── 闪烁（P5）和打字机光标（P2） ───────── */
+.blink {
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.tw-cursor {
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  vertical-align: -0.12em;
+  background: currentColor;
+  animation: blink 0.6s steps(1) infinite;
+}
+
+/* ───────── 手柄键（Header 和掌机共用） ───────── */
+.pad {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.pad-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 2px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 4px 0 0 var(--shade);
+}
+.pad-key:active,
+.pad-key[aria-current="page"] {
+  translate: 0 4px;
+  box-shadow: none;
+}
+.pad-key[aria-current="page"] {
+  background: var(--surface);
+}
+.pad-key[aria-current="page"]::before {
+  content: "▶";
+  color: var(--accent);
+}
+.pad-key-a {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.pad-key-b {
+  background: var(--warm);
+  color: var(--accent-ink);
+}
+.pad-key-lg {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 24px;
+}
+.pad-cap {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+.pad-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 32px);
+  grid-template-areas:
+    ". up ."
+    "left down right";
+  gap: 4px;
+}
+.pad-dpad .pad-key {
+  min-width: 0;
+  padding: 0;
+}
+@media (min-width: 768px) {
+  .pad {
+    gap: 24px;
+  }
+}
+/* 手机上放不下十字键。写在这里而不是用 max-md:hidden，因为上面的 display: grid 不在层里，会盖过工具类 */
+@media (max-width: 767px) {
+  .pad-dpad {
+    display: none;
+  }
+}
+
+
+.scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.06) 0 2px, transparent 2px 4px);
+}
+
+/* ═════════ 第二期 ═════════ */
+/* 颜色角色：只是给现有 token 起个用途名，昼夜取不同的现有 token，不新增色值。
+   起因：白天 --gold 和 --hb-box-g 都是 #C98A00，金币和金集装箱的亮面暗面会糊成一片；
+   白天 --hb-box-b 和 --warm 也是同一个值。搬进 src 时这几行照抄进 global.css。 */
+:root {
+  --coin-face: var(--gold);       /* 金币亮面：夜晚 #FFD84A */
+  --coin-shade: var(--hb-box-g);  /* 金币暗部、边缘：#C98A00 */
+  --coin-hi: var(--star);         /* 金币高光 */
+  --hat-top: var(--star);         /* 船长帽帽顶 */
+  --hat-shade: var(--muted);      /* 帽顶下沿的阴影：夜晚 #A6B0DC */
+  --box-g-face: var(--gold);      /* 金集装箱亮面 */
+  --box-b-rib: var(--bld-far);    /* 蓝集装箱瓦楞暗槽：夜晚 #1C2370 */
+  --box-b-hi: var(--warm);        /* 蓝集装箱顶边亮线：夜晚 #3D7BFF */
+}
+[data-theme="light"] {
+  --coin-face: var(--sun);        /* 白天 #FFC61A */
+  --hat-shade: var(--win-alt);    /* 白天 #B8D4FF */
+  --box-g-face: var(--sun);
+  --box-b-rib: var(--bld-near);   /* 白天 #3A569E */
+  --box-b-hi: var(--hb-sea-mid);  /* 白天 #5FA4E2 */
+}
+
+/* 设计稿排版辅助（不进 src） */
+.sheet { padding: 48px 0 96px; }
+.sheet-wrap { max-width: 1280px; margin-inline: auto; padding-inline: 40px; }
+.sheet-title { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.sheet-title h1 { font-size: 48px; }
+.sheet-sub { margin-top: 8px; color: var(--muted); max-width: 900px; }
+.sec-h { margin-top: 56px; display: flex; align-items: center; gap: 12px; }
+.sec-h::before { content: ""; width: 8px; height: 8px; background: var(--accent); flex: none; }
+.sec-h h2 { font-size: 24px; }
+.sec-h .label { color: var(--muted); }
+.cap { font-family: var(--font-pixel); font-size: 12px; line-height: 16px; color: var(--muted); -webkit-font-smoothing: none; }
+.note { font-size: 14px; line-height: 1.7; color: var(--muted); }
+.note b { color: var(--ink); font-weight: 400; font-family: var(--font-pixel); font-size: 12px; -webkit-font-smoothing: none; }
+.grid-bg {
+  background-color: var(--surface-2);
+  background-image:
+    linear-gradient(to right, var(--surface) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--surface) 1px, transparent 1px);
+}
+.theme-tag { position: fixed; z-index: 70; right: 16px; top: 16px; font-family: var(--font-pixel); font-size: 12px; line-height: 16px; color: var(--ink); background: var(--surface); padding: 4px 8px; box-shadow: var(--frame); -webkit-font-smoothing: none; }
+.sw { list-style: none; padding: 0; display: grid; gap: 6px; }
+.sw li { display: grid; grid-template-columns: 20px 132px 1fr; gap: 10px; align-items: center; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.sw i { width: 20px; height: 20px; outline: 2px solid var(--line); }
+.sw b { font-weight: 400; font-family: var(--font-pixel); font-size: 12px; color: var(--ink); -webkit-font-smoothing: none; }
+.pix { image-rendering: pixelated; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* 「+1 COIN」飘字：12px 像素字，八向 1px 描边（和字形笔画一样粗）保证在天空、水面、窗口上都看得清 */
+.coin-pop {
+  font-family: var(--font-pixel); font-size: 12px; line-height: 16px; white-space: nowrap; -webkit-font-smoothing: none;
+  color: var(--coin-face);
+  text-shadow: 1px 0 0 var(--hb-outline), -1px 0 0 var(--hb-outline), 0 1px 0 var(--hb-outline), 0 -1px 0 var(--hb-outline), 1px 1px 0 var(--hb-outline), -1px -1px 0 var(--hb-outline), 1px -1px 0 var(--hb-outline), -1px 1px 0 var(--hb-outline);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .blink, .px-win-bar::after { animation: none !important; }
+}
+
+/* ───── 导航计数按钮（提议加进 global.css） ───── */
+  .coin-count {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 6px 0 4px;
+    border: 2px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-family: var(--font-pixel);
+    font-size: 12px;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 2px 0 0 var(--shade);
+    -webkit-font-smoothing: none;
+  }
+  /* 视觉 24px 高，点击区往上下各扩 8px、左右各扩 4px（到 40×58 左右），不撑高导航 */
+  .coin-count::after { content: ""; position: absolute; inset: -8px -4px; }
+  .coin-count svg { flex: none; }
+  .coin-count .n { min-width: 3ch; text-align: left; }
+  @media (hover: hover) { .coin-count:hover, .coin-count.is-hover { translate: 0 -2px; box-shadow: 0 4px 0 0 var(--shade); } }
+  .coin-count:active, .coin-count.is-active { translate: 0 2px; box-shadow: none; }
+  .coin-count.is-focus { outline: 4px solid var(--gold); outline-offset: 0; }
+  /* 集齐：金底 */
+  .coin-count[data-full] { background: var(--gold); color: var(--hb-outline); border-color: var(--line); }
+  /* 数字变化：跳一下，3 格 0.3s */
+  .coin-count.bump { animation: bump 0.3s steps(1, end); }
+  @keyframes bump {
+    0% { translate: 0 -4px; background: var(--gold); color: var(--hb-outline); }
+    33.33% { translate: 0 -2px; background: var(--surface-2); color: var(--ink); }
+    66.66%, 100% { translate: 0 0; }
+  }
+
+/* ───── 设计稿里复刻的 Header 结构（照 Header.astro） ───── */
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .brand a { display: flex; align-items: center; gap: 8px; font-family: var(--font-pixel); font-size: 12px; line-height: 20px; color: var(--ink); text-decoration: none; white-space: nowrap; -webkit-font-smoothing: none; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .keys { display: flex; gap: 12px; align-items: flex-start; }
+  .keys > div { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+@media (max-width: 767px) {
+  .pad-dpad, .md-only { display: none !important; }
+  .col { flex-direction: row; gap: 4px; }
+  .brand { gap: 4px; }
+  .brand .name-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .coin-count { padding: 0 4px 0 2px; }
+}
+@media (max-width: 767px) { .theme-tag { display: none; } }

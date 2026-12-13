@@ -1,5 +1,6 @@
 import { url } from '../data/url';
 import { reducedMotion } from './env';
+import { collect, originOf } from './coins';
 
 type Msg = { role: 'user' | 'assistant'; content: string };
 type Ev =
@@ -63,6 +64,8 @@ export function initAsk() {
     const q = question.trim().slice(0, 500);
     if (!q) return;
     input.value = '';
+    // 发出即得，不管接口是否返回
+    collect('ask', originOf(send));
 
     const userMsg = addMsg('user');
     userMsg.text.textContent = q;

@@ -1,0 +1,39 @@
+---
+// 收集册（08 第四节）：像素窗口，点 Header 的金币计数打开。内容由 scripts/collection.ts 填。
+---
+
+<dialog class="px-win coll-dlg" data-collection aria-labelledby="coll-title">
+  <p class="px-win-bar">
+    <span id="coll-title">COLLECTION</span>
+    <span data-coll-n></span>
+    <button type="button" class="coll-x" data-coll-close aria-label="关闭收集册">✕</button>
+  </p>
+  <div class="coll-body" data-coll-main>
+    <div class="coll-prog">
+      <div class="coll-slots" data-coll-slots aria-hidden="true"></div>
+      <p class="coll-t" data-coll-text></p>
+    </div>
+    <ul class="coll-grid" data-coll-grid></ul>
+  </div>
+  <div class="coll-acts" data-coll-main>
+    <button type="button" class="btn btn-primary" data-coll-replay hidden><span aria-hidden="true">▶</span>重看片尾</button>
+    <span class="coll-hat" data-coll-hat aria-hidden="true"></span>
+    <span class="coll-t" data-coll-note style="color: var(--muted)">集齐 8 枚有彩蛋</span>
+    <span class="sp"></span>
+    <button type="button" class="btn btn-ghost" data-coll-clear>清空进度</button>
+  </div>
+  <p class="px-win-foot" data-coll-main>
+    <span class="px-chip px-chip-b" style="width: auto; padding: 0 4px">ESC</span>关闭<span style="margin-left: auto">进度只存在这台设备的浏览器里</span>
+  </p>
+  <div class="coll-confirm" data-coll-confirm hidden>
+    <div class="px-win" role="alertdialog" aria-labelledby="coll-cf-t" aria-describedby="coll-cf-d">
+      <p class="px-win-bar"><span>CONFIRM</span></p>
+      <h3 id="coll-cf-t">清空进度？</h3>
+      <p id="coll-cf-d">8 枚金币会全部放回原处，小港的船长帽也会摘掉。这一步撤不回。</p>
+      <div class="coll-acts">
+        <button type="button" class="btn btn-ghost" data-coll-cancel>取消</button>
+        <button type="button" class="btn btn-primary" data-coll-confirm-ok>确认清空</button>
+      </div>
+    </div>
+  </div>
+</dialog>

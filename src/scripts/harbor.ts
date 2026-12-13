@@ -239,7 +239,7 @@ function gull(px: any, P: any, x: any, y: any, f: any) {
   else { px(x + 1, y - 1, 1, 1, P.gull); px(x, y, 1, 1, P.gull); px(x + 2, y + 1, 1, 1, P.gull); px(x + 4, y, 1, 1, P.gull); px(x + 3, y - 1, 1, 1, P.gull); }
 }
 
-/* ───────── 灯塔（两档大小）+ 6 帧光束 ───────── */
+/* ───────── 灯塔（两档大小）+ 连续角度光束 ───────── */
 const LH: Record<string, any> = {
   xs: { tw: 9, th: 20, seg: 7, band: 5, lw: 5, lh: 4, gal: 11, rock: [2, 4, 5, 6, 6, 7, 7, 7, 7, 7, 6, 6, 5, 4, 3] },
   s: { tw: 11, th: 27, seg: 9, band: 6, lw: 7, lh: 5, gal: 13, rock: [3, 5, 6, 7, 8, 8, 9, 9, 9, 10, 10, 10, 10, 10, 9, 9, 9, 8, 8, 7, 6, 5, 4] },
@@ -254,7 +254,7 @@ function rock(px: any, P: any, cx: any, bot: any, Z: any) {
   px(h0, bot - 1, n, 1, P.bwDark);
   return bot - Math.max(...Z.rock) + 2;
 }
-function lighthouse(c: any, P: any, cx: any, bottom: any, frame: any, beamLen: any, size = 'l', rightLen = 0) {
+function lighthouse(c: any, P: any, cx: any, bottom: any, a: number, beamLen: any, size = 'l', rightLen = 0, topLim = 1, frozen = false) {
   const px = pen(c), Z = LH[size];
   for (let k = 0; k < Z.th; k++) {
     const wdt = Z.tw - 2 * Math.floor(k / Z.seg), y = bottom - k, red = Math.floor(k / Z.band) % 2 === 0, x0 = cx - (wdt >> 1);
@@ -270,7 +270,7 @@ function lighthouse(c: any, P: any, cx: any, bottom: any, frame: any, beamLen: a
   px(cx - hw, ly, 1, Z.lh, P.lhFrame); px(cx + hw, ly, 1, Z.lh, P.lhFrame); px(cx, ly, 1, Z.lh, P.lhFrame);
   if (size === 'l') { px(cx - hw + 2, ly, 1, Z.lh, P.lhFrame); px(cx + hw - 2, ly, 1, Z.lh, P.lhFrame); }
   px(cx - 1, ly + 1, 3, Z.lh - 2, P.lhLamp);
-  if (!P.day) px(cx - 1, ly + ((Z.lh - 1) >> 1), 3, 1, frame === 3 ? P.beam : P.beamCore);
+  if (!P.day) px(cx - 1, ly + ((Z.lh - 1) >> 1), 3, 1, Math.abs(a) < BACK ? P.beam : P.beamCore);
   const g = Z.gal >> 1;
   px(cx - g, top, Z.gal, 1, P.lhFrame);
   px(cx - g + 1, top + 1, 1, 1, P.lhFrame); px(cx + g - 1, top + 1, 1, 1, P.lhFrame);
@@ -282,54 +282,54 @@ function lighthouse(c: any, P: any, cx: any, bottom: any, frame: any, beamLen: a
   px(cx, y, 1, 1, P.lhFrame);
   px(cx, y - 3, 1, 3, P.lhFrame);
   const lamp = { x: cx, y: ly + ((Z.lh - 1) >> 1) };
-  if (!P.day) beam(c, P, lamp, frame, beamLen, rightLen, Z.lw >> 1);
+  if (!P.day) beam(c, P, lamp, a, beamLen, rightLen, Z.lw >> 1, topLim, frozen);
   return lamp;
 }
-// 7 个姿态背对观众往返扫：0 左端长束 → 1 左中束 → 2 左短束 → 3 正后方（塔身挡住，只剩两侧微光）→ 4、5、6 右侧镜像，再原路回来
-const BEAM_MS = [700, 180, 160, 200, 160, 180, 700];
-const BEAM_SEQ = [0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1];
-function beamFrame(t: any) {
-  const total = BEAM_SEQ.reduce((a, p) => a + BEAM_MS[p], 0);
-  let m = t % total;
-  for (const p of BEAM_SEQ) { if (m < BEAM_MS[p]) return p; m -= BEAM_MS[p]; }
-  return 0;
+// 光束相位：a = -cos(2πt/周期)，-1 左上方远处、+1 右上方远处，经过 0（正后方）；正弦让两端自然放慢再折返
+const BEAM_PERIOD = 7000;
+const BACK = 0.15; // |a| 小于它视为正后方，灯室里的亮点从核心色退到暖黄
+const beamA = (t: number) => -Math.cos((2 * Math.PI * t) / BEAM_PERIOD);
+const smooth = (a: number, b: number, x: number) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+// 投影长度系数：侧向 1，接近正后方降到 0（塔身挡住）
+const beamS = (a: number) => smooth(0.1, 0.6, Math.abs(a));
+// 在像素上叠一层半透明暖黄
+function glow(c: CanvasRenderingContext2D, x: number, y: number, col: string, alpha: number) {
+  c.globalAlpha = alpha; c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), 1, 1);
 }
-function beam(c: any, P: any, lamp: any, frame: any, L: any, R: number, hw: number) {
-  const px = pen(c);
-  // 光束：dir 横向方向，slope 每格横向升高的行数，w0/w1 起止半宽（行），透视收窄 + 抖动渐稀
-  const cone = (dir: number, len: number, w0: number, w1: number, strength: number, slope: number) => {
-    len = Math.min(len, Math.floor((lamp.y - 2) / Math.max(slope, 0.01)));
-    for (let d = 3; d < len; d++) {
-      const k = d / len, half = w0 + (w1 - w0) * k, fade = strength * (1 - k) * (1 - k * 0.3);
-      const cy = lamp.y - d * slope, x = lamp.x + dir * d;
-      for (let dy = -Math.ceil(half); dy <= Math.ceil(half); dy++) {
-        const edge = 1 - Math.abs(dy) / (half + 1), y = Math.round(cy) + dy;
-        if (dither(x, y, fade * (0.35 + 0.65 * edge))) px(x, y, 1, 1, Math.abs(dy) < half * 0.35 && fade > 0.45 ? P.beamCore : P.beam);
-      }
+function beam(c: any, P: any, lamp: any, a: number, L: number, R: number, hw: number, topLim: number, frozen: boolean) {
+  const s = beamS(a), dir = a < 0 ? -1 : 1, full = dir < 0 ? L : R;
+  const len = Math.round(full * s);
+  c.save();
+  // source-over 叠半透明暖黄：lighter 在深蓝天上只会出灰褐
+  // 楔形：灯室为顶点往外张开，远端半宽约为近端 5 倍；alpha 近端 0.7 往外降到 0，量化成几档亮度带
+  for (let d = hw + 1; d < len; d++) {
+    const k = d / len, half = 2 + 8 * k, hi = Math.floor(half);
+    const cy = lamp.y - Math.floor(d / 10), x = lamp.x + dir * d;
+    const base = 0.7 * Math.pow(1 - k, 0.5);
+    for (let dy = -hi; dy <= hi; dy++) {
+      const y = cy + dy;
+      if (y < topLim) continue;
+      const e = Math.abs(dy) / half;
+      if (Math.abs(dy) === hi && !dither(x, y, 0.5)) continue; // 只在上下边缘 1 格抖动
+      const band = e < 0.4 ? 1 : e < 0.75 ? 0.65 : 0.3;
+      const al = Math.round((base * band) / 0.05) * 0.05;
+      if (k > 0.85 && !dither(x, y, (1 - k) / 0.15)) continue; // 尾部 15% 用抖动淡出
+      if (al > 0.02) glow(c, x, y, P.beam, al);
     }
-  };
-  const halo = (rad: number, s: number) => {
-    for (let dy = -rad; dy <= rad; dy++)
-      for (let dx = -rad; dx <= rad; dx++) {
-        const d = Math.hypot(dx, dy) / rad;
-        if (d <= 1 && dither(lamp.x + dx, lamp.y + dy, s * (1 - d))) px(lamp.x + dx, lamp.y + dy, 1, 1, P.beam);
-      }
-  };
-  // 姿态 3：光束被塔身挡住，灯室两侧各透出 1~2 格稀疏微光
-  const leak = () => {
-    for (const dir of [-1, 1])
-      for (let dy = -1; dy <= 1; dy++)
-        for (let k = 1; k <= 2; k++) if (dither(lamp.x + dir * (hw + k), lamp.y + dy, k === 1 ? 0.7 : 0.4)) px(lamp.x + dir * (hw + k), lamp.y + dy, 1, 1, P.beam);
-  };
-  // 左：姿态 0 长束、1 比 0 短 35% 且更陡、2 长度 25% 更细更淡；右侧为镜像，长度按画布右侧剩余空间，略高于水平线
-  const arm = (dir: number, len: number, pose: number) => {
-    if (pose === 0) { halo(3, 0.9); cone(dir, len, 2.5, 0.5, 0.9, 0.1); }
-    if (pose === 1) { halo(3, 0.8); cone(dir, Math.round(len * 0.65), 2.2, 0.5, 0.85, 0.14); }
-    if (pose === 2) { halo(2, 0.6); cone(dir, Math.round(len * 0.25), 1.2, 0.4, 0.6, 0.17); }
-  };
-  if (frame <= 2) arm(-1, L, frame);
-  else if (frame === 3) leak();
-  else arm(1, R, 6 - frame);
+  }
+  // 塔身挡住时，灯室左右透一点
+  const leak = 0.25 * (1 - s);
+  if (leak > 0.02)
+    for (const sd of [-1, 1]) for (let k = 1; k <= 2; k++) for (let dy = -1; dy <= 1; dy++)
+      glow(c, lamp.x + sd * (hw + k), lamp.y + dy, P.beam, leak / k);
+  // 常亮光晕：半径 8，暖黄，亮度随朝向轻微起伏（侧向略亮），定格时不起伏
+  const hb = frozen ? 0.65 : 0.62 + 0.1 * Math.abs(a);
+  for (let dy = -8; dy <= 8; dy++)
+    for (let dx = -8; dx <= 8; dx++) {
+      const d = Math.hypot(dx, dy) / 8.2;
+      if (d < 1 && !(Math.abs(dx) <= hw && Math.abs(dy) <= hw)) glow(c, lamp.x + dx, lamp.y + dy, P.beam, Math.round((hb * (1 - d)) / 0.04) * 0.04);
+    }
+  c.restore();
 }
 
 /* ───────── 各层 ───────── */
@@ -400,7 +400,7 @@ function drawWater(c: any, w: any, P: any, t: any, refl: any, frozen: any) {
     }
 }
 // 灯塔倒影：塔身上下翻转压暗，每 2~3 行左右错开 1 格并留空行，越往下越稀；夜晚加灯室亮斑和朝右的断续光带
-function lhReflection(c: any, w: any, P: any, t: any, ox: any, frame: any, cut: any, frozen: any) {
+function lhReflection(c: any, w: any, P: any, t: any, ox: any, a: number, cut: any, frozen: any) {
   const px = pen(c), Z = LH[w.lh], cx = w.lx + ox, y0 = w.bwBot + 1, lim = cut ?? 999;
   const tick = frozen ? 0 : Math.floor(t / 400);
   const hh = (a: number, b: number) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
@@ -412,7 +412,7 @@ function lhReflection(c: any, w: any, P: any, t: any, ox: any, frame: any, cut: 
     if (j % 3 === 0) shift = hh(j, tick) < 0.5 ? -1 : 1;
     if (j % 3 === 2) continue;
     if (j >= len - lampRows) {
-      if (P.day || hh(j, tick + 7) < (frame === 3 ? 0.5 : 0.2)) continue;
+      if (P.day || hh(j, tick + 7) < (Math.abs(a) < BACK ? 0.5 : 0.2)) continue;
       const wd = 2 + (hh(j, tick + 3) < 0.5 ? 0 : 1);
       px(cx - (wd >> 1) + Math.round((hh(j, tick + 1) - 0.5) * 2), y, wd, 1, P.beam);
       continue;
@@ -421,18 +421,19 @@ function lhReflection(c: any, w: any, P: any, t: any, ox: any, frame: any, cut: 
     const wdt = Z.tw - 2 * Math.floor(j / Z.seg), red = Math.floor(j / Z.band) % 2 === 0;
     px(cx - (wdt >> 1) + shift, y, wdt, 1, red ? P.reflRed : P.reflWhite);
   }
-  if (!P.day && (frame <= 1 || frame >= 5)) {
-    // 碎片光带：姿态 0、1 在灯塔左侧，6、5 在右侧；1~4 格短段，行间错开，越远越稀越短，随 tick 抖动 1 格
-    const dir = frame <= 1 ? -1 : 1, full = frame === 0 || frame === 6;
+  const sv = beamS(a);
+  if (!P.day && sv > 0.03) {
+    // 碎片光带：在光束一侧，1~4 格短段，行间错开，越远越稀越短，随 tick 抖动 1 格；长度和疏密跟光束投影长度走
+    const dir = a < 0 ? -1 : 1;
     const span = dir < 0 ? cx : w.W - cx;
-    const L = Math.min(Math.round(w.worldW * 0.26), span) * (full ? 1 : 0.65), rows = full ? 5 : 3;
+    const L = Math.min(Math.round(w.worldW * 0.26), span) * sv, rows = 5;
     for (let r = 0; r < rows; r++) {
       const y = y0 + 1 + r * 2;
       if (y >= lim) break;
       let d = 4 + Math.floor(hh(r, 5) * 3);
       for (let n = 0; d < L && n < 40; n++) {
         const k = d / L, seg = Math.max(1, Math.round((1 + hh(r, n + 11) * 3) * (1 - k * 0.7)));
-        if (hh(r * 7 + n, 3) < 0.55 * (1 - k * 0.8)) {
+        if (hh(r * 7 + n, 3) < 0.55 * (1 - k * 0.8) * sv) {
           const j = frozen ? 0 : Math.round(hh(r + n, tick) * 2) - 1;
           px(dir < 0 ? cx - d - seg + 1 + j : cx + d + j, y, seg, 1, P.beam);
         }
@@ -457,7 +458,7 @@ function drawPort(c: any, w: any, P: any, ox: any, f: any) {
   for (const cr of w.cranes) crane(px, P, cr.x + ox, base, cr.h);
   return cargoShip(px, P, w.cargo.x + ox, base + 3, f, w.cargo);
 }
-function drawBreakwater(c: any, w: any, P: any, ox: any, t: any, frame: any, frozen: any) {
+function drawBreakwater(c: any, w: any, P: any, ox: any, t: any, a: number, frozen: any) {
   const px = pen(c), { bwTop: top, bwBot: bot, lx } = w;
   const x0 = -PAD + ox, len = lx + PAD - 8;
   px(x0, top, len, bot - top, P.bw); px(x0, top, len, 1, P.bwTop);
@@ -469,7 +470,7 @@ function drawBreakwater(c: any, w: any, P: any, ox: any, t: any, frame: any, fro
   const rockTop = rock(px, P, cx, bot, Z);
   const fr = frozen ? 0 : Math.floor(t / 300);
   for (let x = x0; x < cx + (Z.rock.length >> 1); x += 3) if ((x + fr) % 5 < 2) px(x, bot, 2, 1, P.foam);
-  return lighthouse(c, P, cx, rockTop, frame, Math.round(w.worldW * 0.29), w.lh, Math.max(0, w.W - cx + 4));
+  return lighthouse(c, P, cx, rockTop, a, Math.min(cx, Math.round(w.worldW * 0.55)), w.lh, Math.max(0, w.W - cx + 4), w.mobile ? w.bandTop : 1, frozen);
 }
 const BOLLARD = ['.OOOOO.', 'OHAAASO', 'OOAAAOO', '.OHASO.', '.OAASO.', 'OHAAASO', 'OOOOOOO'];
 function drawNear(c: any, w: any, P: any, ox: any) {
@@ -498,13 +499,13 @@ function drawNear(c: any, w: any, P: any, ox: any) {
 }
 
 /* ───────── 整幅 ───────── */
-// frozen = reduced-motion：船停在 t=0 的位置，烟、尾迹、波纹、浪花不动，光束停在帧 0
+// frozen = reduced-motion：船停在 t=0 的位置，烟、尾迹、波纹、浪花不动，光束定格在左侧最长的角度
 /* ───────── 整幅 ───────── */
-// frozen = reduced-motion：船停在 t=0 的位置，烟、尾迹、波纹、浪花不动，光束停在帧 0
+// frozen = reduced-motion：船停在 t=0 的位置，烟、尾迹、波纹、浪花不动，光束定格在左侧最长的角度
 function render(c: CanvasRenderingContext2D, w: any, P: Pal, t: number, shiftBase: number, frozen: boolean) {
   const tt = frozen ? 0 : t;
   const sh = (k: number) => Math.round(w.baseOX - shiftBase * k);
-  const frame = frozen ? 0 : beamFrame(t);
+  const ba = frozen ? -1 : beamA(t); // 光束方位，定格在左侧最长
   const f3 = frozen ? 0 : Math.floor(t / 350) % 3,
     f2 = frozen ? 0 : Math.floor(t / 600) % 2;
   // 先算移动船的位置和灯，给水面画倒影
@@ -534,11 +535,11 @@ function render(c: CanvasRenderingContext2D, w: any, P: Pal, t: number, shiftBas
     for (const [x] of sbL) glint(x, w.boatWL + 1);
   }
   drawWater(c, w, P, t, refl, frozen);
-  lhReflection(c, w, P, t, sh(PX.bw), frame, cut, frozen);
+  lhReflection(c, w, P, t, sh(PX.bw), ba, cut, frozen);
   const px = pen(c);
   drawPort(c, w, P, sh(PX.port), f3);
   if (FS.on) ferry(px, P, fx, w.ferryWL, FS.dir);
-  drawBreakwater(c, w, P, sh(PX.bw), t, frame, frozen);
+  drawBreakwater(c, w, P, sh(PX.bw), t, ba, frozen);
   // 手机上拖轮、帆船、浮标、码头的位置在场景带下面，会压在文字后面，不画
   if (!w.mobile && TS.on) tug(px, P, tx, w.tugWL, TS.dir, f3);
   if (!w.mobile) {

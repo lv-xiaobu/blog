@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第二期 · 03 收集册</title>
+<link rel="stylesheet" href="phase2.css">
+<style>
+  html, body { height: 100%; overflow: hidden; }
+  .bgc { position: fixed; left: 0; top: 0; z-index: 0; }
+  .site-header { position: fixed; inset-inline: 0; top: 20px; z-index: 5; display: flex; justify-content: center; padding-inline: 12px; }
+  /* <dialog> 的 ::backdrop：--bg 盖 72%，背后的页面退到后面 */
+  .backdrop { position: fixed; inset: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 72%, transparent); }
+  .dlg { position: fixed; z-index: 11; left: 50%; top: 50%; translate: -50% -50%; width: 776px; max-width: calc(100vw - 32px); max-height: calc(100svh - 32px); display: flex; flex-direction: column; padding: 24px; margin: 0; border: 0; }
+  .dlg .px-win-bar { flex: none; }
+  .x-btn { display: grid; place-items: center; width: 28px; height: 28px; margin: -4px -8px -4px 0; border: 2px solid var(--bg); background: transparent; color: var(--bg); font-family: var(--font-pixel); font-size: 12px; cursor: pointer; }
+  .x-btn:hover { background: var(--bg); color: var(--line); }
+
+  .prog { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .prog .slots { display: flex; gap: 4px; }
+  .prog .slot { display: grid; place-items: center; width: 16px; height: 16px; }
+  .prog .slot.off { background: var(--surface-2); outline: 2px solid var(--muted); outline-offset: -2px; width: 12px; height: 12px; margin: 2px; }
+  .prog-t { font-family: var(--font-pixel); font-size: 12px; line-height: 16px; -webkit-font-smoothing: none; }
+  .prog-t em { font-style: normal; color: var(--gold); }
+  [data-theme="light"] .prog-t em { color: var(--ink); }
+
+  .body { min-height: 0; overflow: auto; margin: 0 -8px; padding: 0 8px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 20px; }
+  .cell { position: relative; display: grid; justify-items: center; align-content: start; gap: 8px; min-height: 152px; padding: 28px 12px 14px; text-align: center; }
+  .cell .no { position: absolute; left: 8px; top: 6px; font-family: var(--font-pixel); font-size: 12px; line-height: 16px; -webkit-font-smoothing: none; }
+  .cell .nm { font-family: var(--font-pixel); font-size: 12px; line-height: 16px; -webkit-font-smoothing: none; }
+  .cell.got { background: var(--surface-2); box-shadow: var(--frame); }
+  .cell.got .no { color: var(--muted); }
+  .cell.got .nm { color: var(--ink); }
+  .cell.got .ok { font-family: var(--font-pixel); font-size: 12px; line-height: 16px; color: var(--muted); -webkit-font-smoothing: none; }
+  .cell.miss { background: var(--surface); outline: 2px dashed var(--muted); outline-offset: -2px; }
+  .cell.miss .no { color: var(--muted); }
+  .q { display: grid; place-items: center; width: 48px; height: 48px; background: var(--bg); color: var(--muted); font-family: var(--font-pixel); font-size: 36px; line-height: 1; -webkit-font-smoothing: none; box-shadow: inset 0 0 0 2px var(--muted); }
+  .cell.miss .nm { color: var(--muted); }
+  .cell.miss .hint { font-family: var(--font-pixel); font-size: 12px; line-height: 16px; color: var(--ink); -webkit-font-smoothing: none; }
+
+  .acts { display: flex; align-items: center; gap: 16px; margin-top: 24px; flex: none; }
+  .acts .sp { flex: 1; }
+  .btn-ghost.danger-ink { color: var(--ink); }
+
+  /* 二次确认：窗口里再叠一层，网格压暗 */
+  .confirm-veil { position: absolute; inset: 0; z-index: 3; background: color-mix(in srgb, var(--surface) 80%, transparent); }
+  .confirm { position: absolute; z-index: 4; left: 50%; top: 52%; translate: -50% -50%; width: 440px; max-width: calc(100% - 32px); }
+  .confirm h3 { font-size: 24px; }
+  .confirm p:not(.px-win-bar) { margin-top: 12px; font-size: 15px; line-height: 1.7; }
+  .confirm .acts { justify-content: flex-end; }
+  .focus-ring { outline: 4px solid var(--gold); outline-offset: 2px; }
+  .hat-mini { display: inline-flex; align-items: flex-end; gap: 8px; }
+
+  @media (max-width: 767px) {
+    .dlg { width: calc(100vw - 24px); top: 88px; translate: -50% 0; max-height: calc(100svh - 100px); padding: 20px 16px; }
+    .dlg > .px-win-bar { margin: -20px -16px 16px; padding-inline: 16px; }
+    .px-win-foot { margin: 16px -16px -20px; padding-inline: 16px; }
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
+    .cell { min-height: 136px; padding: 26px 8px 12px; }
+    .acts { flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+    .acts .btn { flex: 1 1 auto; }
+    .acts .sp { display: none; }
+    .prog { gap: 8px; }
+    .confirm { width: calc(100% - 24px); top: 50%; }
+    .confirm .acts .btn { flex: 1; }
+  }
+</style>
+</head>
+<body>
+<script src="../主角/sprites.js"></script>
+<script src="../主角/harbor-v3.js"></script>
+<script src="pixels.js"></script>
+<script src="scene.js"></script>
+<script src="chrome.js"></script>
+<script>const Q = applyTheme();</script>
+<p class="theme-tag" data-note style="z-index:80"></p>
+<div class="site-header" data-hdr></div>
+<div class="backdrop"></div>
+<div class="px-win dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-t" data-dlg>
+  <p class="px-win-bar"><span id="dlg-t">COLLECTION</span><span data-count-t></span><button type="button" class="x-btn" aria-label="关闭收集册">✕</button></p>
+  <div class="body">
+    <div class="prog"><div class="slots" data-slots></div><p class="prog-t" data-prog-t></p></div>
+    <div class="grid" data-grid></div>
+  </div>
+  <div class="acts" data-acts></div>
+  <p class="px-win-foot"><span class="px-chip px-chip-b" style="width:auto;padding:0 4px">ESC</span>关闭<span style="margin-left:auto" data-foot-r></span></p>
+</div>
+
+<script>
+  themeTag();
+  const state = Q.get('state') || '3';
+  const mob = innerWidth < 768;
+  const sc = harborScene(innerWidth, innerHeight);
+  sc.cv.classList.add('bgc');
+  document.body.prepend(sc.cv);
+
+  const SPOTS = [
+    ['dock', '首页码头', '让小港跳一下试试'],
+    ['mail', '首页联系区', '想联系我的话……'],
+    ['ask', '问答页', '问 AI 一个问题'],
+    ['read', '文章页', '读完一篇文章'],
+    ['filter', '项目列表', '项目列表里挑个方向'],
+    ['project', '项目详情', '项目详情里藏着一枚'],
+    ['loop', 'AI 工作流', '把 AI 工作流看到最后一步'],
+    ['game', '404 小游戏', '404 页也能玩'],
+  ];
+  const got = new Set(state === 'full' || state === 'confirm' ? SPOTS.map((s) => s[0]) : ['dock', 'mail', 'read']);
+  const n = got.size;
+  document.querySelector('[data-hdr]').innerHTML = headerHTML(n);
+  document.querySelector('[data-count-t]').textContent = n === 8 ? '8 / 8 · CLEAR' : `${n} / 8`;
+  document.querySelector('[data-slots]').innerHTML = SPOTS.map(([id]) => got.has(id) ? `<span class="slot">${svgOf(COIN_ICON, COIN_COLORS, 1)}</span>` : '<span class="slot off"></span>').join('');
+  document.querySelector('[data-prog-t]').innerHTML = n === 8
+    ? `<em>全部集齐</em> · 小港戴上了船长帽`
+    : `收集到 <em>${n}</em> 枚 · 还差 ${8 - n} 枚${mob ? '' : ' · 集齐有彩蛋'}`;
+  document.querySelector('[data-grid]').innerHTML = SPOTS.map(([id, name, hint], i) => {
+    const no = `#0${i + 1}`;
+    return got.has(id)
+      ? `<div class="cell got"><span class="no">${no}</span>${svgOf(COIN.front, COIN_COLORS, 2)}<span class="nm">${name}</span><span class="ok">已收集</span></div>`
+      : `<div class="cell miss"><span class="no">${no}</span><span class="q" aria-hidden="true">?</span><span class="vh">未收集，提示：</span><span class="hint">${hint}</span></div>`;
+  }).join('');
+
+  const acts = document.querySelector('[data-acts]');
+  const replay = `<button type="button" class="btn btn-primary"><span aria-hidden="true">▶</span>重看片尾</button>`;
+  const clear = `<button type="button" class="btn btn-ghost">清空进度</button>`;
+  if (n === 8) {
+    acts.innerHTML = `${replay}<span class="hat-mini" aria-hidden="true">${crabSVG('idle1', 1, { hat: true })}</span><span class="sp"></span>${clear}`;
+  } else {
+    acts.innerHTML = `<span class="cap">集齐 8 枚后这里出现「重看片尾」</span><span class="sp"></span>${clear}`;
+  }
+  document.querySelector('[data-foot-r]').textContent = '进度只存在这台设备的浏览器里';
+
+  if (state === 'confirm') {
+    const dlg = document.querySelector('[data-dlg]');
+    dlg.insertAdjacentHTML('beforeend', `<div class="confirm-veil"></div>
+      <div class="px-win confirm" role="alertdialog" aria-labelledby="cf-t" aria-describedby="cf-d">
+        <p class="px-win-bar"><span>CONFIRM</span></p>
+        <h3 id="cf-t">清空进度？</h3>
+        <p id="cf-d">8 枚金币会全部放回原处，小港的船长帽也会摘掉。这一步撤不回。</p>
+        <div class="acts"><button type="button" class="btn btn-ghost focus-ring">取消</button><button type="button" class="btn btn-primary">确认清空</button></div>
+      </div>`);
+    // 确认框底下的收集册按「全部集齐」状态画，清空的代价最大
+  }
+</script>
+</body>
+</html>

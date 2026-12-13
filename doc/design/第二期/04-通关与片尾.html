@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第二期 · 04 通关画面和片尾字幕</title>
+<link rel="stylesheet" href="phase2.css">
+<style>
+  html, body { height: 100%; overflow: hidden; background: var(--bg); }
+  .stage { position: fixed; inset: 0; background: var(--bg); color: var(--ink); }
+  .skip { position: absolute; right: 24px; top: 24px; z-index: 5; }
+  .skip .px-chip { width: auto; padding: 0 4px; background: var(--surface-2); color: var(--muted); }
+  .pix-t { font-family: var(--font-pixel); -webkit-font-smoothing: none; font-weight: 400; }
+
+  /* STAGE CLEAR */
+  .clear { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 28px; text-align: center; }
+  .clear h1 { font-size: 72px; line-height: 1.2; color: var(--ink); text-shadow: 4px 4px 0 var(--accent); }
+  .clear .coins { display: flex; gap: 12px; }
+  .clear .sub { font-size: 24px; line-height: 1.4; color: var(--gold); }
+  [data-theme="light"] .clear .sub { color: var(--ink); }
+  .flash-note { position: absolute; left: 24px; bottom: 24px; }
+  .flash { animation: flash3 1.5s steps(1, end) 1; }
+  @keyframes flash3 { 0%, 33.33%, 66.66% { visibility: visible; } 16.66%, 50%, 83.33% { visibility: hidden; } 100% { visibility: visible; } }
+
+  /* 片尾字幕 */
+  .roll-vp { position: absolute; left: 0; right: 0; top: 96px; bottom: 136px; overflow: hidden; }
+  .roll { position: absolute; left: 50%; translate: -50% 0; width: 640px; }
+  .credits section + section { margin-top: 72px; }
+  .credits h2 { display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 36px; line-height: 1.4; color: var(--gold); }
+  [data-theme="light"] .credits h2 { color: var(--ink); }
+  .credits h2::before, .credits h2::after { content: ""; width: 12px; height: 12px; background: var(--accent); flex: none; }
+  .credits dl { margin-top: 28px; display: grid; gap: 16px; }
+  .credits .ln { display: flex; align-items: baseline; gap: 12px; font-size: 24px; line-height: 32px; }
+  .credits .ln dt { white-space: nowrap; }
+  .credits .ln dd { margin: 0; white-space: nowrap; color: var(--muted); }
+  /* 点线：4px 方点，每 12px 一颗 */
+  .credits .ln .dots { flex: 1; min-width: 24px; height: 4px; align-self: center; background: repeating-linear-gradient(to right, var(--muted) 0 4px, transparent 4px 12px); }
+  .credits .stamp { margin-top: 16px; text-align: right; font-size: 12px; line-height: 16px; color: var(--muted); }
+  .credits .end { text-align: center; font-size: 36px; line-height: 1.4; color: var(--ink); text-shadow: 4px 4px 0 var(--accent); }
+  .credits .side { display: flex; justify-content: center; margin-top: 24px; }
+  .credits .coins { display: flex; gap: 8px; }
+  /* 底部一条码头，小港戴不戴帽都在上面走（滚动时） */
+  .ground { position: absolute; left: 0; right: 0; bottom: 64px; height: 4px; background: repeating-linear-gradient(to right, var(--gold) 0 16px, transparent 16px 32px); }
+  .walker { position: absolute; bottom: 68px; }
+  .walker .loop { display: block; overflow: hidden; }
+  .walker .loop > svg { animation: lp 0.5s steps(4) infinite; }
+  @keyframes lp { to { transform: translateX(-100%); } }
+  .progress { position: absolute; left: 24px; bottom: 24px; }
+
+  /* 结尾 */
+  .fin { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 24px; text-align: center; }
+  .fin .pedestal { display: grid; justify-items: center; }
+  .fin .pedestal::after { content: ""; width: 288px; height: 4px; margin-top: 0; background: repeating-linear-gradient(to right, var(--gold) 0 16px, transparent 16px 32px); }
+  .fin .get { font-size: 36px; line-height: 1.4; }
+  .fin .get em { font-style: normal; color: var(--gold); }
+  [data-theme="light"] .fin .get em { color: var(--accent); }
+  .fin .hint { font-size: 12px; line-height: 16px; color: var(--muted); }
+
+  /* reduced-motion 分页 */
+  .paged { position: absolute; inset: 96px 0 0; display: grid; grid-template-rows: 1fr auto; justify-items: center; }
+  .paged .credits { width: 640px; align-self: center; }
+  .pager { display: flex; align-items: center; gap: 24px; padding-bottom: 48px; }
+  .dotsel { display: flex; gap: 8px; }
+  .dotsel i { width: 12px; height: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--muted); }
+  .dotsel i.on { background: var(--gold); box-shadow: inset 0 0 0 2px var(--line); }
+  .rm-tag { position: absolute; left: 24px; top: 32px; }
+
+  @media (max-width: 767px) {
+    .skip { right: 12px; top: 12px; }
+    .clear { gap: 20px; padding-inline: 16px; }
+    .clear h1 { font-size: 48px; }
+    .clear .coins { gap: 4px; flex-wrap: wrap; justify-content: center; max-width: 220px; }
+    .clear .sub { font-size: 12px; line-height: 16px; }
+    .roll-vp { top: 72px; bottom: 112px; }
+    .roll { width: calc(100vw - 40px); }
+    .credits section + section { margin-top: 48px; }
+    .credits h2 { font-size: 24px; gap: 12px; }
+    .credits h2::before, .credits h2::after { width: 8px; height: 8px; }
+    .credits dl { margin-top: 16px; gap: 12px; }
+    .credits .ln { font-size: 12px; line-height: 16px; gap: 8px; }
+    .credits .ln .dots { min-width: 12px; }
+    .credits .end { font-size: 24px; }
+    .ground { bottom: 48px; }
+    .walker { bottom: 52px; }
+    .fin .get { font-size: 24px; }
+    .fin .pedestal::after { width: 200px; }
+    .paged { inset: 72px 0 0; }
+    .paged .credits { width: calc(100vw - 40px); }
+    .pager { gap: 16px; padding-bottom: 32px; }
+    .rm-tag { top: 24px; left: 12px; }
+    .progress { left: 12px; bottom: 12px; }
+  }
+</style>
+</head>
+<body>
+<script src="../主角/sprites.js"></script>
+<script src="pixels.js"></script>
+<script src="chrome.js"></script>
+<script>const Q = applyTheme();</script>
+<p class="theme-tag" data-note style="top:auto;bottom:16px"></p>
+<div class="stage" role="dialog" aria-modal="true" aria-label="通关画面" data-stage></div>
+
+<script>
+  themeTag();
+  const state = Q.get('state') || 'clear';
+  const mob = innerWidth < 768;
+  const stage = document.querySelector('[data-stage]');
+  // 内容照 doc/08 第五节；N、M 发布时取实测值，这里先写 21、53 占位
+  const CREDITS = [
+    { h: 'CAST', rows: [['小港', '寄居蟹'], ['吕海港', '策划 · 验收']] },
+    { h: 'CREW', rows: [['implementer', '写代码的 Agent'], ['verifier', '验收的 Agent'], ['designer', '画图的 Agent']] },
+    { h: 'MAKING OF', rows: [['主题', '蜘蛛侠 → 海港'], ['小港', '画了 4 版'], ['提交', '21 次'], ['验收用例', '53 条']], stamp: '统计于 2026-12-13' },
+  ];
+  const skip = `<button type="button" class="btn btn-ghost skip" data-skip>跳过<span class="px-chip">ESC</span></button>`;
+  const sec = (c) => `<section><h2>${c.h}</h2><dl>${c.rows.map(([a, b], i) => `<div class="ln pix-t"><dt style="display:flex;align-items:flex-end;gap:8px">${a}${c.h === 'CAST' && i === 0 ? crabSVG('idle1', mob ? 1 : 1) : ''}</dt><span class="dots" aria-hidden="true"></span><dd>${b}</dd></div>`).join('')}</dl>${c.stamp ? `<p class="stamp pix-t">${c.stamp}</p>` : ''}</section>`;
+  const coinsRow = (s) => `<div class="coins">${Array.from({ length: 8 }, () => svgOf(COIN.front, COIN_COLORS, s)).join('')}</div>`;
+  const walkStrip = (s, hat) => {
+    let r = '';
+    ['walk1', 'walk2', 'walk3', 'walk4'].forEach((k, i) => {
+      r += rectsOf(crabGrid(k), CRAB_COLORS, i * 32);
+      if (hat) r += rectsOf(HAT, HAT_COLORS, HAT_AT[k][0] + i * 32, HAT_AT[k][1]);
+    });
+    return `<span class="loop" style="width:${32 * s}px;height:${32 * s}px"><svg width="${128 * s}" height="${32 * s}" viewBox="0 0 128 32" shape-rendering="crispEdges">${r}</svg></span>`;
+  };
+
+  if (state === 'clear') {
+    stage.innerHTML = `${skip}<div class="clear">
+      <h1 class="pix-t flash">STAGE CLEAR</h1>
+      ${coinsRow(mob ? 1 : 2)}
+      <p class="sub pix-t">8 / 8 COINS</p>
+    </div>
+    <p class="cap flash-note">STAGE CLEAR 停 1.5s，期间闪三下（steps(1)，每 0.25s 亮灭一次），然后字幕从下往上进场</p>`;
+  }
+
+  if (state === 'scroll') {
+    stage.innerHTML = `${skip}<div class="roll-vp"><div class="roll credits" data-roll>
+        <section><div class="side">${crabSVG('idle1', mob ? 2 : 3)}</div></section>
+        ${CREDITS.map(sec).join('')}
+        <section><p class="end pix-t">THANKS FOR PLAYING</p><div class="side">${coinsRow(1)}</div></section>
+      </div></div>
+      <span class="ground" aria-hidden="true"></span>
+      <span class="walker" aria-hidden="true" style="left:${mob ? 120 : 560}px">${walkStrip(2, false)}</span>
+      <p class="cap progress">字幕约 20s 从下往上匀速滚，每 83ms 走 4px（steps）· 小港在下面的码头上从左走到右</p>`;
+    // 定格：让 CREW 落在视窗中间偏上
+    requestAnimationFrame(() => {
+      const vp = document.querySelector('.roll-vp').getBoundingClientRect();
+      const crew = document.querySelectorAll('[data-roll] section')[2].getBoundingClientRect();
+      const roll = document.querySelector('[data-roll]');
+      roll.style.top = Math.round((vp.height * (mob ? 0.12 : 0.18) - (crew.top - vp.top)) / 4) * 4 + 'px';
+    });
+  }
+
+  if (state === 'end') {
+    stage.innerHTML = `<div class="fin">
+      <div class="pedestal">${crabSVG('idle1', mob ? 4 : 6, { hat: true })}</div>
+      <p class="get pix-t">小港获得了<em>船长帽</em></p>
+      <button type="button" class="btn btn-primary" style="outline:4px solid var(--gold);outline-offset:2px"><span class="blink" aria-hidden="true">▶</span>CONTINUE</button>
+      <p class="hint pix-t">首页、页脚、404 和导航头像的小港都戴上了 · 收集册里可以重看片尾</p>
+    </div>
+    <p class="cap" style="position:absolute;left:24px;top:32px">字幕滚完后，焦点移到 CONTINUE；跳过按钮在这一屏收起</p>`;
+  }
+
+  if (state === 'paged') {
+    const page = 1; // 第 2 页（CREW）
+    stage.innerHTML = `${skip}<p class="cap rm-tag">REDUCED MOTION · 不滚动、不闪烁</p>
+      <div class="paged">
+        <div class="credits">${sec(CREDITS[page])}</div>
+        <div class="pager">
+          <span class="pix-t" style="font-size:12px;color:var(--muted)">2 / 4</span>
+          <span class="dotsel" aria-hidden="true"><i></i><i class="on"></i><i></i><i></i></span>
+          <button type="button" class="btn btn-primary">下一页<span aria-hidden="true">▶</span></button>
+        </div>
+      </div>`;
+  }
+</script>
+</body>
+</html>

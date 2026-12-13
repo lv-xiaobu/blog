@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第二期 · 02 导航计数按钮</title>
+<link rel="stylesheet" href="phase2.css">
+<style>
+  .bump-f1 { translate: 0 -4px; background: var(--gold) !important; color: var(--hb-outline) !important; }
+  .bump-f2 { translate: 0 -2px; }
+  .tip { position: absolute; left: 50%; top: calc(100% + 10px); translate: -50% 0; padding: 4px 8px; background: var(--surface); color: var(--ink); box-shadow: var(--frame); font-family: var(--font-pixel); font-size: 12px; line-height: 16px; white-space: nowrap; -webkit-font-smoothing: none; z-index: 3; }
+
+  /* ───── Header 复刻（结构和 Header.astro 一致） ───── */
+  .scene { position: relative; height: 240px; overflow: hidden; outline: 4px solid var(--line); }
+  .scene canvas { position: absolute; left: 0; top: 0; }
+  .scene header { position: absolute; inset-inline: 0; top: 20px; display: flex; justify-content: center; padding-inline: 12px; z-index: 2; }
+  .measure { position: absolute; z-index: 3; font-family: var(--font-pixel); font-size: 12px; line-height: 16px; color: var(--gold); -webkit-font-smoothing: none; }
+  .measure.v { border-left: 2px solid var(--gold); padding-left: 6px; }
+  .m-mob { display: none; }
+
+  .zoom { zoom: 4; }
+  .states { display: flex; flex-wrap: wrap; gap: 24px; }
+  .st { display: grid; justify-items: center; align-content: start; gap: 8px; min-width: 200px; padding: 28px 20px 12px; background: var(--surface); outline: 2px solid var(--muted); position: relative; }
+  .st .zoom { padding: 4px 4px 8px; }
+  figure { margin: 0; }
+  .row { display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start; }
+
+  /* 手机（<768）：和 Header.astro 一样隐藏十字键、B 键、键帽小字；站名文字收起只留头像 */
+  @media (max-width: 767px) {
+    .sheet-wrap { padding-inline: 16px; }
+    .sheet-title h1 { font-size: 36px; }
+    .pad-dpad, .md-only { display: none !important; }
+    .col { flex-direction: row; gap: 4px; }
+    /* 宽度只够这么多：头像和计数间距 4px、计数左右内边距收到 2/4px，整只手柄和现在一样宽（实测见下） */
+    .brand { gap: 4px; }
+    .coin-count { padding: 0 4px 0 2px; }
+    .brand .name-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .scene { height: 300px; margin-inline: -16px; outline: none; }
+    .zoom { zoom: 2; }
+    .st { min-width: 0; flex: 1 1 140px; padding-top: 24px; }
+    .m-desk { display: none; }
+    .m-mob { display: block; }
+  }
+</style>
+</head>
+<body class="sheet">
+<script src="../主角/sprites.js"></script>
+<script src="../主角/harbor-v3.js"></script>
+<script src="pixels.js"></script>
+<script src="scene.js"></script>
+<script>applyTheme();</script>
+<p class="theme-tag" data-note></p>
+<main class="sheet-wrap">
+  <p class="label" style="color:var(--muted)">PHASE 2 · ASSET 02 · COIN COUNTER · 24PX 高 · 12PX 像素字</p>
+  <div class="sheet-title"><h1 class="px-shadow">导航计数按钮</h1></div>
+  <p class="sheet-sub m-desk">放在手柄中间那一列、站名和头像右边。视觉高 24px（中间一列从 60px 变 64px，十字键那列还是 68px），整只手柄仍是 92px。点开收集册；从 0/8 就显示，提示这里有东西可以收集。</p>
+  <p class="sheet-sub m-mob">手机：手柄一行放不下站名，站名文字收起（读屏仍读得到），只留头像加计数。头像和计数之间、计数和导航键之间的间距从 8px 收到 4px，计数内边距收到 2/4px，手柄高 56px、宽度和现在一样（现状实测 346px）。</p>
+
+  <div class="sec-h"><h2>放进手柄</h2><span class="label" data-ctx-label>桌面 1440 · 夜晚码头顶部</span></div>
+  <div class="scene" style="margin-top:20px" data-scene>
+    <header>
+      <div class="px-win pad" data-pad>
+        <div class="pad-dpad" role="group" aria-label="方向键" data-dpad></div>
+        <div class="col">
+          <div class="brand">
+            <a href="#" aria-label="吕海港，回到首页"><span class="name-text">吕海港</span><span data-avatar></span></a>
+            <button type="button" class="coin-count" aria-label="金币 3/8，打开收集册" title="金币 3/8 · 打开收集册" data-count><span data-ci></span><span class="n">3/8</span></button>
+          </div>
+          <nav class="flex" style="display:flex;gap:8px" aria-label="主导航">
+            <a href="#" class="pad-key" aria-current="page">首页</a><a href="#" class="pad-key">AI</a><a href="#" class="pad-key">项目</a><a href="#" class="pad-key">文章</a>
+          </nav>
+        </div>
+        <div class="keys">
+          <div><button type="button" class="pad-key pad-key-a" aria-label="A 键：切换昼夜主题">A</button><span class="pad-cap md-only" data-sunmoon>昼夜</span></div>
+          <div class="md-only"><button type="button" class="pad-key pad-key-b" aria-label="B 键：回到页面顶部">B</button><span class="pad-cap">顶部</span></div>
+        </div>
+      </div>
+    </header>
+    <p class="measure" data-m></p>
+  </div>
+
+  <div class="sec-h"><h2>状态</h2><span class="label m-desk">4× 放大</span><span class="label m-mob">2× 放大</span></div>
+  <div class="states" style="margin-top:20px" data-states></div>
+
+  <div class="sec-h"><h2>数字变化 · 跳一下</h2><span class="label">3 格 · 0.3s · steps(1) · 3/8 → 4/8</span></div>
+  <div class="states" style="margin-top:20px" data-bump></div>
+  <p class="note" style="margin-top:12px">第 1 格整只上跳 4px、金底闪一下并换成新数字，第 2 格回落到 2px、恢复原底色，第 3 格落地。reduced-motion 下不跳不闪，只换数字。同时 <b>role="status"</b> 的隐藏区域读出「收集到金币 4/8」。</p>
+</main>
+
+<script>
+  const isLight = document.documentElement.dataset.theme === 'light';
+  const mob = innerWidth < 768;
+  document.querySelector('[data-note]').textContent = isLight ? '白天 · data-theme="light"' : '夜晚 · 默认';
+  const ICON8 = {
+    'dpad-up': ['00011000', '00111100', '01111110', '11111111', '00111100', '00111100', '00111100', '00000000'],
+    'dpad-down': ['00000000', '00111100', '00111100', '00111100', '11111111', '01111110', '00111100', '00011000'],
+    'dpad-left': ['00010000', '00110000', '01110000', '11111111', '11111111', '01110000', '00110000', '00010000'],
+    'dpad-right': ['00001000', '00001100', '00001110', '11111111', '11111111', '00001110', '00001100', '00001000'],
+    sun: ['00011000', '01011010', '00111100', '11111111', '11111111', '00111100', '01011010', '00011000'],
+    moon: ['00111000', '01110000', '11100000', '11100000', '11100000', '11100000', '01110011', '00111110'],
+  };
+  const icon = (n, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 8 8" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">${ICON8[n].flatMap((row, y) => [...row.matchAll(/1+/g)].map((m) => `<rect x="${m.index}" y="${y}" width="${m[0].length}" height="1"/>`)).join('')}</svg>`;
+  document.querySelector('[data-dpad]').innerHTML = [['up', '向上滚动'], ['down', '向下滚动'], ['left', '上一页'], ['right', '下一页']].map(([d, l]) => `<button type="button" class="pad-key" aria-label="${l}" style="grid-area:${d}">${icon('dpad-' + d)}</button>`).join('');
+  document.querySelector('[data-sunmoon]').innerHTML = `<span style="display:flex;align-items:center;gap:4px">${icon(isLight ? 'sun' : 'moon')}昼夜</span>`;
+  document.querySelector('[data-avatar]').innerHTML = crabSVG('idle1', 1, { view: AVATAR_VIEW.plain });
+  const CI = svgOf(COIN_ICON, COIN_COLORS, 1);
+  document.querySelector('[data-ci]').outerHTML = CI;
+
+  // 背景：海港顶部
+  const host = document.querySelector('[data-scene]');
+  const sc = harborScene(mob ? 375 : 1440, mob ? 812 : 900);
+  host.prepend(sc.cv);
+
+  // 实测
+  requestAnimationFrame(() => {
+    const pad = document.querySelector('[data-pad]').getBoundingClientRect();
+    const hr = host.getBoundingClientRect();
+    const m = document.querySelector('[data-m]');
+    m.classList.add('v');
+    m.style.left = pad.right - hr.left + 24 + 'px';
+    m.style.top = pad.top - hr.top + 'px';
+    m.style.height = pad.height + 'px';
+    if (mob) { m.classList.remove('v'); m.style.left = '16px'; m.style.top = pad.bottom - hr.top + 24 + 'px'; m.style.height = 'auto'; }
+    m.textContent = `手柄 ${Math.round(pad.width)}×${Math.round(pad.height)}px` + (mob ? `（可用宽 ${innerWidth - 24}px）` : '');
+    document.querySelector('[data-ctx-label]').textContent = mob ? '手机 375 · 夜晚场景带顶部' : '桌面 1440 · 码头顶部';
+    if (isLight) document.querySelector('[data-ctx-label]').textContent = document.querySelector('[data-ctx-label]').textContent.replace('夜晚', '白天');
+  });
+
+  const btn = (n, cls = '', extra = '') => `<span class="coin-count ${cls}" ${extra}>${CI}<span class="n">${n}</span></span>`;
+  const st = (title, inner, desc) => `<figure class="st"><span class="cap" style="position:absolute;left:8px;top:6px">${title}</span><div class="zoom">${inner}</div><figcaption class="cap" style="text-align:center">${desc}</figcaption></figure>`;
+  document.querySelector('[data-states]').innerHTML = [
+    st('0/8 · 第一次来', btn('0/8'), '从 0 开始就显示'),
+    st('3/8 · 默认', btn('3/8'), '--surface-2 底 · 2px --line 边'),
+    st('HOVER', `<span style="position:relative;display:inline-block">${btn('3/8', 'is-hover')}</span>`, '上移 2px，阴影加深'),
+    st('FOCUS', btn('3/8', 'is-focus'), '4px --gold 描边（全站焦点样式）'),
+    st('PRESSED', btn('3/8', 'is-active'), '下沉 2px，阴影消失'),
+    st('8/8 · 集齐', btn('8/8', '', 'data-full'), '--gold 底、--hb-outline 字'),
+  ].join('');
+  document.querySelector('[data-bump]').innerHTML = [
+    st('F1 · 0–100ms', btn('4/8', 'bump-f1'), '上跳 4px · 金底 · 新数字'),
+    st('F2 · 100–200ms', btn('4/8', 'bump-f2'), '回落到 2px'),
+    st('F3 · 200–300ms', btn('4/8'), '落地'),
+    st('LIVE', `<span data-live>${btn('3/8')}</span>`, '每 1.5s 播一次'),
+  ].join('');
+  let n = 3;
+  setInterval(() => {
+    n = n === 8 ? 0 : n + 1;
+    const el = document.querySelector('[data-live] .coin-count');
+    el.querySelector('.n').textContent = n + '/8';
+    el.toggleAttribute('data-full', n === 8);
+    el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+  }, 1500);
+</script>
+</body>
+</html>

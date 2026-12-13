@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第二期 · 05 船长帽</title>
+<link rel="stylesheet" href="phase2.css">
+<style>
+  figure { margin: 0; }
+  .frames { display: grid; grid-template-columns: repeat(4, 192px); gap: 28px 32px; }
+  .cell { background-size: 6px 6px; outline: 2px solid var(--muted); }
+  .fcap { display: flex; justify-content: space-between; margin-top: 8px; }
+  .row { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+  .ones { display: flex; gap: 20px; align-items: flex-end; padding: 16px; background: var(--bg); outline: 2px solid var(--muted); }
+  .ones.light-s { background: var(--surface); }
+  .loop { display: block; overflow: hidden; }
+  .loop > svg { animation: lp var(--dur) steps(var(--n)) infinite; }
+  @keyframes lp { to { transform: translateX(-100%); } }
+  .lift { animation: jumpy 1.4s steps(1, end) infinite; }
+  @keyframes jumpy { 0%, 100% { translate: 0 0; } 10%, 30% { translate: 0 -24px; } 15%, 25% { translate: 0 -48px; } 18%, 22% { translate: 0 -64px; } 40% { translate: 0 0; } }
+  .hdr-mock { display: inline-flex; align-items: center; gap: 8px; }
+</style>
+</head>
+<body class="sheet">
+<script src="../主角/sprites.js"></script>
+<script src="pixels.js"></script>
+<script>applyTheme();</script>
+<p class="theme-tag" data-note></p>
+<main class="sheet-wrap">
+  <p class="label" style="color:var(--muted)">PHASE 2 · ASSET 05 · HAT 13×8 · pixels.js → HAT / HAT_COLORS / HAT_AT</p>
+  <div class="sheet-title"><h1 class="px-shadow">船长帽 · 叠在 v4 小港上</h1></div>
+  <p class="sheet-sub">集齐 8 枚后戴上。白帽顶三行亮面（顶上收窄、中间外撑）加一行阴影，黑帽墙正前方一枚 2×2 金帽徽，帽墙下沿一道金帽绳（夜晚黑帽墙和背景几乎同色，靠帽绳把帽顶和箱子连起来，不然帽顶像飘着），黑帽檐朝前（右）伸出。帽子最后一行正好压在集装箱顶边那行描边上，和箱子贴死不留缝；帽子在 x 4–15，碰不到 x 16 起的眼柄。只有一个叠加层，8 帧按 <b style="font-family:var(--font-pixel);font-size:12px;font-weight:400">HAT_AT</b> 的偏移跟着箱子走。</p>
+
+  <div class="sec-h"><h2>8 帧合成</h2><span class="label">6× 放大 · 每格 = 1 像素 · 右下角是帽子左上角坐标</span></div>
+  <div class="frames" style="margin-top:20px" data-frames></div>
+
+  <div class="row" style="margin-top:40px">
+    <div class="px-win" style="width:420px">
+      <p class="px-win-bar"><span>HAT LAYER · 单独图层</span><span>12×</span></p>
+      <div class="cell grid-bg" style="display:inline-block;padding:12px;background-size:12px 12px" data-hat></div>
+      <ul class="sw" style="margin-top:16px" data-sw></ul>
+    </div>
+    <div class="px-win" style="flex:1;min-width:420px">
+      <p class="px-win-bar"><span>LIVE · 动起来</span><span>4×</span></p>
+      <div style="display:flex;gap:40px;align-items:flex-end;padding-top:56px" data-live></div>
+      <p class="note" style="margin-top:12px">待机 1.2s 4 格（第 2 格下沉 1 格并眨眼，帽子跟着下沉）；走路 0.5s 4 帧（2、4 帧下沉 1 格）；跳跃整只上抛，帽子不单独飘。</p>
+    </div>
+  </div>
+
+  <div class="sec-h"><h2>原尺寸</h2><span class="label">1× 和 2×（页脚、404 的装饰小港是 2×）</span></div>
+  <div class="row" style="margin-top:20px">
+    <div><div class="ones" data-ones1></div><p class="cap" style="margin-top:6px">1× · --bg 上</p></div>
+    <div><div class="ones light-s" data-ones1b></div><p class="cap" style="margin-top:6px">1× · --surface 上</p></div>
+  </div>
+  <div class="row" style="margin-top:20px">
+    <div><div class="ones" data-ones2></div><p class="cap" style="margin-top:6px">2× · --bg 上</p></div>
+  </div>
+
+  <div class="sec-h"><h2>Header 头像</h2><span class="label">戴帽时裁切框上移 2 格：5 5 19 20 · 1× 仍是 19×20</span></div>
+  <div class="row" style="margin-top:20px;align-items:flex-end">
+    <figure><div class="cell grid-bg" style="padding:0" data-av-big0></div><figcaption class="cap" style="margin-top:6px">现在 · 8×</figcaption></figure>
+    <figure><div class="cell grid-bg" style="padding:0" data-av-big1></div><figcaption class="cap" style="margin-top:6px">戴帽 · 8×</figcaption></figure>
+    <div class="px-win" style="width:420px">
+      <p class="px-win-bar"><span>1× · 站名旁</span><span>高度 20PX 不变</span></p>
+      <div style="display:flex;gap:32px">
+        <div><span class="hdr-mock font-pixel" style="font-size:12px">吕海港 <span data-av0></span></span><p class="cap" style="margin-top:8px">现在</p></div>
+        <div><span class="hdr-mock font-pixel" style="font-size:12px">吕海港 <span data-av1></span></span><p class="cap" style="margin-top:8px">集齐后</p></div>
+      </div>
+      <p class="note" style="margin-top:12px">帽子顶到 y 5，原裁切框从 y 7 起会切掉帽顶，所以戴帽时裁切框整体上移 2 格（显示尺寸不变，导航不变高），底边从腿根退到箱子底描边。帽子最左一列（x 4）和箱子左半一样被裁掉，看起来是往画面外延伸。</p>
+    </div>
+  </div>
+</main>
+
+<script>
+  document.querySelector('[data-note]').textContent = document.documentElement.dataset.theme === 'light' ? '白天 · data-theme="light"' : '夜晚 · 默认';
+  const KEYS = ['idle1', 'idle2', 'walk1', 'walk2', 'walk3', 'walk4', 'jump', 'act'];
+  const LBL = { idle1: 'F01 待机 1', idle2: 'F02 待机 2 · 眨眼', walk1: 'F03 走路 1', walk2: 'F04 走路 2', walk3: 'F05 走路 3', walk4: 'F06 走路 4', jump: 'F07 跳跃', act: 'F08 缩进壳里' };
+  document.querySelector('[data-frames]').innerHTML = KEYS.map((k) => `<figure><div class="cell grid-bg">${crabSVG(k, 6, { hat: true })}</div><figcaption class="fcap cap"><span>${LBL[k]}</span><span>${HAT_AT[k].join(', ')}</span></figcaption></figure>`).join('');
+  document.querySelector('[data-hat]').innerHTML = svgOf(HAT, HAT_COLORS, 12);
+  const roles = [['K', '--hb-outline', '帽墙、帽檐、描边'], ['W', '--hat-top', '帽顶（--star）'], ['S', '--hat-shade', '帽顶阴影（夜 --muted / 昼 --win-alt）'], ['Y', '--coin-face', '帽徽、帽绳亮面'], ['y', '--coin-shade', '帽徽暗部']];
+  document.querySelector('[data-sw]').innerHTML = roles.map(([c, v, t]) => `<li><i style="background:var(${v})"></i><b>${c} · ${v}</b>${t}</li>`).join('');
+
+  const strip = (keys, s, hat) => {
+    let r = '';
+    keys.forEach((k, i) => {
+      r += rectsOf(crabGrid(k), CRAB_COLORS, i * 32);
+      if (hat) r += rectsOf(HAT, HAT_COLORS, HAT_AT[k][0] + i * 32, HAT_AT[k][1]);
+    });
+    return `<svg width="${32 * s * keys.length}" height="${32 * s}" viewBox="0 0 ${32 * keys.length} 32" shape-rendering="crispEdges">${r}</svg>`;
+  };
+  const loop = (keys, s, dur, delay = 0) => `<span class="loop" style="width:${32 * s}px;height:${32 * s}px;--n:${keys.length};--dur:${dur}s;animation-delay:${delay}s">${strip(keys, s, true)}</span>`;
+  document.querySelector('[data-live]').innerHTML =
+    `<div>${loop(['idle1', 'idle1', 'idle2', 'idle2'], 4, 1.2)}<p class="cap" style="margin-top:6px">待机</p></div>` +
+    `<div>${loop(['walk1', 'walk2', 'walk3', 'walk4'], 4, 0.5)}<p class="cap" style="margin-top:6px">走路</p></div>` +
+    `<div><div class="lift" style="animation-delay:-0.25s">${crabSVG('jump', 4, { hat: true })}</div><p class="cap" style="margin-top:6px">跳跃</p></div>` +
+    `<div>${crabSVG('act', 4, { hat: true })}<p class="cap" style="margin-top:6px">缩壳</p></div>`;
+  for (const [sel, s] of [['[data-ones1]', 1], ['[data-ones1b]', 1], ['[data-ones2]', 2]])
+    document.querySelector(sel).innerHTML = KEYS.map((k) => crabSVG(k, s, { hat: true })).join('');
+  document.querySelector('[data-av-big0]').innerHTML = crabSVG('idle1', 8, { view: '5 7 19 20' });
+  document.querySelector('[data-av-big1]').innerHTML = crabSVG('idle1', 8, { hat: true, view: AVATAR_VIEW.hat });
+  document.querySelector('[data-av-big0]').style.backgroundSize = document.querySelector('[data-av-big1]').style.backgroundSize = '8px 8px';
+  document.querySelector('[data-av0]').innerHTML = crabSVG('idle1', 1, { view: '5 7 19 20' });
+  document.querySelector('[data-av1]').innerHTML = crabSVG('idle1', 1, { hat: true, view: AVATAR_VIEW.hat });
+</script>
+</body>
+</html>

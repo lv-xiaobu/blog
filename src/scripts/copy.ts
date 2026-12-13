@@ -1,3 +1,5 @@
+import { collect, originOf } from './coins';
+
 let bound = false;
 
 export function initCopy() {
@@ -11,6 +13,7 @@ export function initCopy() {
     } catch {
       return;
     }
+    collect('mail', originOf(el));
     // 提示显示在最近的 [data-copy-scope] 里（掌机屏幕），没有就用按钮自己
     const scope = el.closest<HTMLElement>('[data-copy-scope]') ?? el;
     scope.classList.add('is-copied');

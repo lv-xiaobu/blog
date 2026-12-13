@@ -3,7 +3,6 @@ import { initDecode } from './decode';
 import { initTypewriter } from './typewriter';
 import { initCountup } from './countup';
 import { initPixelburst } from './pixelburst';
-import { initCursor } from './cursor';
 import { initHeader } from './header';
 import { initTheme } from './theme';
 import { initTimeline } from './timeline';
@@ -15,11 +14,21 @@ import { initAsk } from './ask';
 import { initHarbor } from './harbor';
 import { initXiaogang } from './xiaogang';
 import { initDissolve } from './dissolve';
+import { initCoins } from './coins';
+import { initCoinFx } from './coin-fx';
+import { initDockCoin } from './dock-coin';
+import { initCoinPick } from './coin-pick';
+import { initCollection } from './collection';
+import { initCredits } from './credits';
+import { initGame404 } from './game404';
 
 document.addEventListener('astro:page-load', () => {
   // 挂在 document / window 上的监听，模块内部各自只绑一次
   initTheme();
-  initCursor();
+  initCoins();
+  initCoinFx();
+  initCollection();
+  initCredits();
   initPixelburst();
   initCopy();
   initHeader();
@@ -36,4 +45,7 @@ document.addEventListener('astro:page-load', () => {
   initReading();
   initFilter();
   initAsk();
+  initDockCoin();
+  initCoinPick();
+  initGame404();
 });

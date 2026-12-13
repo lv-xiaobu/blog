@@ -2,6 +2,7 @@
 import { url } from '../data/url';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { askSuggestions } from '../data/ask';
+import Coin from '../components/Coin.astro';
 
 const title = '问问 AI';
 const description = '不想翻页面的话，直接问。它会去查这个博客上的项目和文章再回答。';
@@ -57,6 +58,9 @@ const enabled = Boolean(import.meta.env.PUBLIC_ASK_ENDPOINT);
           <p>
             问答还没接通，先看看 <a class="text-accent underline" href={url('/ai')}>AI 工作流</a> 或者
             <a class="text-accent underline" href={url('/projects')}>全部项目</a>。
+          </p>
+          <p class="mt-2" data-coin-wrap>
+            <Coin id="ask" />
           </p>
         </div>
       )

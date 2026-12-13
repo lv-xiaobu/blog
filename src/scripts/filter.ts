@@ -1,4 +1,5 @@
 import { reducedMotion } from './env';
+import { collect, originOf } from './coins';
 
 export function initFilter() {
   const bar = document.querySelector<HTMLElement>('[data-filter-bar]');
@@ -18,6 +19,7 @@ export function initFilter() {
       if (btn.getAttribute('aria-pressed') === 'true') return;
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       const key = btn.dataset.filter!;
+      if (key !== 'all') collect('filter', originOf(btn));
       const match = (el: HTMLElement) => key === 'all' || (el.dataset.tags ?? '').split('|').includes(key);
       const reduced = reducedMotion();
       // 筛选后不再走入场动画，避免残留的 opacity:0

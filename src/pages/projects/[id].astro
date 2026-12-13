@@ -3,6 +3,7 @@ import { url } from '../../data/url';
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Tag from '../../components/Tag.astro';
+import Coin from '../../components/Coin.astro';
 
 export async function getStaticPaths() {
   const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
@@ -37,6 +38,7 @@ const neighbors = [
       </p>
       <ul class="mt-6 flex flex-wrap gap-2">
         {[...data.tags, ...data.stack].map((t) => <li><Tag label={t} /></li>)}
+        <li class="-my-2" data-coin-wrap><Coin id="project" /></li>
       </ul>
       {
         data.links.length > 0 && (
