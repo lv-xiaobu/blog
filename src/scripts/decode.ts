@@ -6,10 +6,10 @@ const CJK = '▓▒░';
 const isCJK = (c: string) => /[一-鿿]/.test(c);
 const rand = (s: string) => s[Math.floor(Math.random() * s.length)];
 
-function run(el: HTMLElement) {
+export function run(el: HTMLElement) {
   const text = el.dataset.decodeText ?? el.textContent ?? '';
   const chars = Array.from(text);
-  const total = 1100;
+  const total = Number(el.dataset.decodeMs ?? 1100);
   const start = performance.now();
   const tick = (now: number) => {
     const p = Math.min((now - start) / total, 1);

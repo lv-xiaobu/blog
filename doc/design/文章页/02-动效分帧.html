@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文章页 · 02 动效分帧</title>
+<script>
+  if (new URLSearchParams(location.search).get('theme') === 'light') document.documentElement.dataset.theme = 'light';
+</script>
+<link rel="stylesheet" href="article.css">
+<style>
+  body { padding: 56px 0 96px; }
+  .top { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .top h1 { font-size: 36px; text-shadow: 4px 4px 0 var(--accent); }
+  .sub { margin-top: 12px; max-width: 72ch; color: var(--muted); font-size: 14px; line-height: 1.7; }
+  .row { margin-top: 48px; }
+  .row .px-win-bar b { font-weight: 400; }
+  .frames { display: grid; gap: 24px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .frames > figure { display: grid; gap: 12px; align-content: start; min-width: 0; }
+  .stage-box { position: relative; min-height: 120px; padding: 16px; background: var(--surface-2); outline: 2px solid var(--muted); overflow: hidden; }
+  .stage-box.tall { min-height: 220px; }
+  .frames figcaption { display: flex; justify-content: space-between; gap: 8px; font-family: var(--font-pixel); font-size: 12px; line-height: 16px; color: var(--muted); -webkit-font-smoothing: none; }
+  .frames figcaption b { font-weight: 400; color: var(--ink); }
+  .live .stage-box { outline-style: dashed; outline-color: var(--gold); }
+  [data-theme="light"] .live .stage-box { outline-color: var(--line); }
+  .replay { min-height: 40px; padding: 4px 16px; }
+  .prose-post h2 { margin-top: 0; }
+  .frames .term pre { font-size: 12px; overflow: hidden; }
+  .frames .term-copy { min-width: 0; padding: 0 10px; }
+  .frames .term .px-win-bar { gap: 8px; padding-left: 16px; }
+  .note { margin-top: 16px; font-size: 14px; line-height: 1.7; color: var(--muted); }
+  .note code { font-family: var(--font-mono); font-size: 12px; color: var(--ink); }
+
+  /* 静态帧：用变量钉住动画中间状态 */
+  .fr .stage::before { transform: scaleY(var(--b, 1)); }
+  .fr .stage::after { transform: scaleX(var(--f, 1)); }
+  .fr .term pre { clip-path: inset(0 0 var(--clip, 0%) 0); }
+  .fr .term-scan { transform: translateY(var(--y, 100%)); }
+  .fr .npc { clip-path: inset(-4px var(--x, -4px)); }
+  .fr .npc-more { opacity: var(--o, 1); }
+
+  /* 刻度放大 3 倍 */
+  .tick-zoom { position: relative; width: 60px; height: 32px; transform: scale(3); transform-origin: 0 0; }
+  .tick-zoom .bar { position: absolute; inset: 0 0 auto 0; height: 12px; padding: 2px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: var(--surface); border-bottom: 4px solid var(--line); }
+  .tick-zoom .bar i { background: var(--accent); opacity: 0.2; }
+  .tick-zoom .bar i.on { opacity: 1; }
+  .tick-zoom .fl { opacity: var(--fo, 0); }
+  .tick-zoom s { opacity: var(--so, 0); translate: calc(var(--dx) * var(--sd, 8px)) calc(var(--dy) * var(--sd, 8px)); }
+  .tick-wrap { height: 96px; padding: 0 0 0 40px; }
+  .blinks { display: flex; gap: 4px; margin-top: 8px; }
+  .blinks span { display: grid; place-items: center; width: 36px; height: 28px; background: var(--surface-2); outline: 2px solid var(--muted); font-family: var(--font-pixel); font-size: 12px; color: var(--accent); -webkit-font-smoothing: none; }
+  .blinks span.off { color: transparent; }
+  .blinks em { font-style: normal; font-family: var(--font-pixel); font-size: 12px; color: var(--muted); align-self: center; margin-left: 8px; -webkit-font-smoothing: none; }
+  table.spec { width: 100%; margin-top: 20px; border-collapse: collapse; background: var(--surface); font-size: 14px; line-height: 1.6; }
+  table.spec th, table.spec td { border: 2px solid var(--muted); padding: 6px 10px; text-align: left; vertical-align: top; }
+  table.spec th { font-family: var(--font-pixel); font-weight: 400; font-size: 12px; background: var(--surface-2); -webkit-font-smoothing: none; }
+  table.spec code { font-family: var(--font-mono); font-size: 12px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="label text-muted">ARTICLE · PHASE 1 · MOTION FRAMES</p>
+  <div class="top"><h1>动效分帧</h1><span class="label text-muted" data-theme-label></span></div>
+  <p class="sub">每条三帧：起始、中间、最终，最后一格是实时版，点「▶ 重播」看真实动画。全部只在元素第一次进入视口时播一次，播完停在最终态；正文文字不动，只动边框、标签和装饰。④ 列表是静态的，不在这里。</p>
+
+  <!-- ① h2 -->
+  <section class="row px-win">
+    <p class="px-win-bar"><span>① h2 关卡牌</span><span>合计 480ms</span></p>
+    <div class="frames">
+      <figure class="fr"><div class="stage-box prose-post"><h2 class="stage" style="--b:0;--f:0"><span class="stage-tag">#9xC0 E</span><span class="stage-t">fallback transport</span></h2></div><figcaption><b>0ms</b><span>小牌乱码，括号未画</span></figcaption></figure>
+      <figure class="fr"><div class="stage-box prose-post"><h2 class="stage" style="--b:0.5;--f:0"><span class="stage-tag">ST#x0 7</span><span class="stage-t">fallback transport</span></h2></div><figcaption><b>120ms</b><span>竖线画到一半，解码锁 2 字</span></figcaption></figure>
+      <figure class="fr"><div class="stage-box prose-post"><h2 class="stage"><span class="stage-tag">STAGE 2</span><span class="stage-t">fallback transport</span></h2></div><figcaption><b>480ms</b><span>最终</span></figcaption></figure>
+      <figure class="live"><div class="stage-box prose-post"><h2 class="stage" data-live="stage"><span class="stage-tag" data-text="STAGE 2">STAGE 2</span><span class="stage-t">fallback transport</span></h2></div><figcaption><b>实时</b><button type="button" class="btn btn-ghost replay" data-replay="stage">▶ 重播</button></figcaption></figure>
+    </div>
+    <p class="note">竖线 <code>scaleY</code> 200ms <code>steps(4)</code>；底脚 <code>scaleX</code> 80ms <code>steps(2)</code>，延迟 200ms；小牌复用 <code>data-decode</code>，时长 480ms（现有默认 1100ms，超出 600ms 上限，需让 decode.ts 读 <code>data-decode-ms</code>）。标题文字从头到尾不动。</p>
+  </section>
+
+  <!-- ② 刻度 -->
+  <section class="row px-win">
+    <p class="px-win-bar"><span>② 血条关卡刻度 · 3 倍放大</span><span>合计 300ms</span></p>
+    <div class="frames">
+      <figure class="fr"><div class="stage-box tick-wrap"><div class="tick-zoom" style="--fo:1;--so:1;--sd:8px"><div class="bar"><i class="on"></i><i class="on"></i><i></i><i></i></div><b class="rb-tick is-lit" style="--at:0.5"><span class="m"><span class="fl"></span></span><s></s><s></s><s></s><s></s></b></div></div><figcaption><b>0ms</b><span>越过 h2：白闪，火花出现</span></figcaption></figure>
+      <figure class="fr"><div class="stage-box tick-wrap"><div class="tick-zoom" style="--fo:0;--so:1;--sd:12px"><div class="bar"><i class="on"></i><i class="on"></i><i></i><i></i></div><b class="rb-tick is-lit" style="--at:0.5"><span class="m"><span class="fl"></span></span><s></s><s></s><s></s><s></s></b></div></div><figcaption><b>100ms</b><span>变金，火花外扩</span></figcaption></figure>
+      <figure class="fr"><div class="stage-box tick-wrap"><div class="tick-zoom"><div class="bar"><i class="on"></i><i class="on"></i><i></i><i></i></div><b class="rb-tick is-lit" style="--at:0.5"><span class="m"><span class="fl"></span></span><s></s><s></s><s></s><s></s></b></div></div><figcaption><b>300ms</b><span>最终：金色常亮</span></figcaption></figure>
+      <figure class="live"><div class="stage-box tick-wrap"><div class="tick-zoom"><div class="bar"><i class="on"></i><i class="on"></i><i></i><i></i></div><b class="rb-tick is-lit" data-live="tick" style="--at:0.5"><span class="m"><span class="fl"></span></span><s></s><s></s><s></s><s></s></b></div></div><figcaption><b>实时</b><button type="button" class="btn btn-ghost replay" data-replay="tick">▶ 重播</button></figcaption></figure>
+    </div>
+    <p class="note">白闪是关卡点上盖一层 <code>--star</code>，只改 <code>opacity</code>；火花 4 个 4px 方块走 <code>translate</code>，<code>steps(1)</code> 三格：8px、12px、消失。往回滚不熄灭、不重播。</p>
+  </section>
+
+  <!-- ③ 终端 -->
+  <section class="row px-win">
+    <p class="px-win-bar"><span>③ 代码块终端窗口</span><span>合计 400ms</span></p>
+    <div class="frames">
+      <figure class="fr"><div class="stage-box prose-post" style="padding:16px 20px 24px 16px"><figure class="px-win term" style="--clip:100%;--y:0%"><div class="px-win-bar"><span>TERMINAL</span><span class="term-lang">TS</span><span class="term-copy">COPY</span></div><div class="term-body"><pre><code><span class="k">import</span> { fallback, http } <span class="k">from</span> <span class="s">'viem'</span>;
+<span class="k">import</span> { bsc } <span class="k">from</span> <span class="s">'viem/chains'</span>;
+
+<span class="k">const</span> <span class="c">transports</span> <span class="k">=</span> {
+  [bsc.<span class="c">id</span>]: <span class="f">fallback</span>([
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed1.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed2.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed3.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed4.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc.publicnode.com'</span>),
+  ]),
+};</code></pre><span class="term-scan"></span></div></figure></div><figcaption><b>0ms</b><span>窗口框在，屏幕全黑</span></figcaption></figure>
+      <figure class="fr"><div class="stage-box prose-post" style="padding:16px 20px 24px 16px"><figure class="px-win term" style="--clip:50%;--y:50%"><div class="px-win-bar"><span>TERMINAL</span><span class="term-lang">TS</span><span class="term-copy">COPY</span></div><div class="term-body"><pre><code><span class="k">import</span> { fallback, http } <span class="k">from</span> <span class="s">'viem'</span>;
+<span class="k">import</span> { bsc } <span class="k">from</span> <span class="s">'viem/chains'</span>;
+
+<span class="k">const</span> <span class="c">transports</span> <span class="k">=</span> {
+  [bsc.<span class="c">id</span>]: <span class="f">fallback</span>([
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed1.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed2.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed3.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed4.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc.publicnode.com'</span>),
+  ]),
+};</code></pre><span class="term-scan"></span></div></figure></div><figcaption><b>200ms</b><span>扫到一半，扫描线在边缘</span></figcaption></figure>
+      <figure class="fr"><div class="stage-box prose-post" style="padding:16px 20px 24px 16px"><figure class="px-win term"><div class="px-win-bar"><span>TERMINAL</span><span class="term-lang">TS</span><span class="term-copy">COPY</span></div><div class="term-body"><pre><code><span class="k">import</span> { fallback, http } <span class="k">from</span> <span class="s">'viem'</span>;
+<span class="k">import</span> { bsc } <span class="k">from</span> <span class="s">'viem/chains'</span>;
+
+<span class="k">const</span> <span class="c">transports</span> <span class="k">=</span> {
+  [bsc.<span class="c">id</span>]: <span class="f">fallback</span>([
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed1.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed2.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed3.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed4.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc.publicnode.com'</span>),
+  ]),
+};</code></pre><span class="term-scan"></span></div></figure></div><figcaption><b>400ms</b><span>最终</span></figcaption></figure>
+      <figure class="live"><div class="stage-box prose-post" style="padding:16px 20px 24px 16px"><figure class="px-win term" data-live="term"><div class="px-win-bar"><span>TERMINAL</span><span class="term-lang">TS</span><span class="term-copy">COPY</span></div><div class="term-body"><pre><code><span class="k">import</span> { fallback, http } <span class="k">from</span> <span class="s">'viem'</span>;
+<span class="k">import</span> { bsc } <span class="k">from</span> <span class="s">'viem/chains'</span>;
+
+<span class="k">const</span> <span class="c">transports</span> <span class="k">=</span> {
+  [bsc.<span class="c">id</span>]: <span class="f">fallback</span>([
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed1.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed2.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed3.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed4.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc.publicnode.com'</span>),
+  ]),
+};</code></pre><span class="term-scan"></span></div></figure></div><figcaption><b>实时</b><button type="button" class="btn btn-ghost replay" data-replay="term">▶ 重播</button></figcaption></figure>
+    </div>
+    <p class="note">只裁屏幕：<code>pre</code> 的 <code>clip-path: inset(0 0 100% 0 → 0)</code>，400ms <code>steps(8)</code>，每格 50ms；扫描线（4px <code>--screen-ink</code>，0.6 透明度）同步 <code>translateY</code>，播完移出屏幕。标题条和外框不参与，复制按钮从第 0 帧起就能点。</p>
+  </section>
+
+  <!-- ⑤ NPC -->
+  <section class="row px-win">
+    <p class="px-win-bar"><span>⑤ 引用块 NPC 对话框</span><span>合计 600ms</span></p>
+    <div class="frames">
+      <figure class="fr"><div class="stage-box prose-post"><blockquote class="npc" style="--x:41.6%;--o:0"><span class="npc-face" aria-hidden="true"><svg viewBox="5 7 19 20" shape-rendering="crispEdges"><path d="M17 8h3v1h-3zM21 8h3v1h-3zM16 9h1v1h-1zM20 9h1v1h-1zM24 9h1v1h-1zM16 10h1v1h-1zM19 10h2v1h-2zM23 10h1v1h-1zM16 11h1v1h-1zM19 11h2v1h-2zM23 11h1v1h-1zM0 12h18v1h-18zM19 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM25 12h4v1h-4zM0 13h1v1h-1zM16 13h2v1h-2zM19 13h1v1h-1zM21 13h1v1h-1zM23 13h2v1h-2zM29 13h1v1h-1zM0 14h1v1h-1zM16 14h8v1h-8zM30 14h1v1h-1zM0 15h1v1h-1zM16 15h1v1h-1zM22 15h2v1h-2zM31 15h1v1h-1zM0 16h1v1h-1zM23 16h1v1h-1zM28 16h3v1h-3zM0 17h1v1h-1zM23 17h1v1h-1zM27 17h2v1h-2zM0 18h1v1h-1zM23 18h1v1h-1zM29 18h1v1h-1zM0 19h1v1h-1zM21 19h1v1h-1zM23 19h2v1h-2zM30 19h1v1h-1zM0 20h1v1h-1zM23 20h1v1h-1zM25 20h5v1h-5zM0 21h1v1h-1zM23 21h1v1h-1zM0 22h1v1h-1zM16 22h1v1h-1zM23 22h1v1h-1zM25 22h3v1h-3zM0 23h1v1h-1zM16 23h1v1h-1zM22 23h1v1h-1zM24 23h1v1h-1zM28 23h1v1h-1zM0 24h17v1h-17zM21 24h1v1h-1zM23 24h1v1h-1zM26 24h2v1h-2zM3 25h1v1h-1zM6 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM14 25h1v1h-1zM16 25h3v1h-3zM21 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM2 26h1v1h-1zM4 26h2v1h-2zM7 26h1v1h-1zM9 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM19 26h2v1h-2zM22 26h1v1h-1zM25 26h3v1h-3zM1 27h1v1h-1zM3 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM16 27h1v1h-1zM18 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM5 28h1v1h-1zM7 28h1v1h-1zM16 28h1v1h-1zM18 28h1v1h-1zM21 28h1v1h-1zM23 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM5 29h1v1h-1zM7 29h1v1h-1zM16 29h1v1h-1zM18 29h1v1h-1zM21 29h1v1h-1zM23 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM5 30h1v1h-1zM7 30h1v1h-1zM16 30h1v1h-1zM18 30h1v1h-1zM21 30h1v1h-1zM23 30h1v1h-1zM1 31h1v1h-1zM6 31h1v1h-1zM17 31h1v1h-1zM22 31h1v1h-1z" style="fill:var(--hb-outline)"/><path d="M17 9h3v1h-3zM21 9h3v1h-3zM17 10h2v1h-2zM21 10h2v1h-2zM17 11h2v1h-2zM21 11h2v1h-2zM3 15h4v1h-4z" style="fill:var(--star)"/><path d="M18 12h1v1h-1zM22 12h1v1h-1zM18 13h1v1h-1zM22 13h1v1h-1zM25 13h4v1h-4zM24 14h2v1h-2zM28 14h2v1h-2zM17 15h5v1h-5zM24 15h7v1h-7zM17 16h3v1h-3zM22 16h1v1h-1zM24 16h4v1h-4zM17 17h4v1h-4zM22 17h1v1h-1zM24 17h3v1h-3zM17 18h6v1h-6zM24 18h5v1h-5zM16 19h3v1h-3zM20 19h1v1h-1zM22 19h1v1h-1zM16 20h7v1h-7zM16 21h7v1h-7zM17 22h5v1h-5zM17 23h4v1h-4zM25 23h3v1h-3zM24 24h2v1h-2zM4 25h2v1h-2zM9 25h1v1h-1zM15 25h1v1h-1zM19 25h2v1h-2zM25 25h3v1h-3zM3 26h1v1h-1zM8 26h1v1h-1zM16 26h1v1h-1zM21 26h1v1h-1zM2 27h1v1h-1zM7 27h1v1h-1zM17 27h1v1h-1zM22 27h1v1h-1zM1 28h1v1h-1zM6 28h1v1h-1zM17 28h1v1h-1zM22 28h1v1h-1zM1 29h1v1h-1zM6 29h1v1h-1zM17 29h1v1h-1zM22 29h1v1h-1zM1 30h1v1h-1zM6 30h1v1h-1zM17 30h1v1h-1zM22 30h1v1h-1z" style="fill:var(--accent)"/><path d="M1 13h1v1h-1zM15 13h1v1h-1zM1 23h1v1h-1zM15 23h1v1h-1z" style="fill:var(--muted)"/><path d="M2 13h13v1h-13zM1 14h1v1h-1zM3 14h2v1h-2zM6 14h2v1h-2zM9 14h2v1h-2zM12 14h2v1h-2zM15 14h1v1h-1zM1 15h1v1h-1zM9 15h2v1h-2zM12 15h2v1h-2zM15 15h1v1h-1zM1 16h1v1h-1zM9 16h2v1h-2zM12 16h2v1h-2zM1 17h1v1h-1zM9 17h2v1h-2zM12 17h2v1h-2zM1 18h1v1h-1zM9 18h2v1h-2zM12 18h2v1h-2zM1 19h1v1h-1zM3 19h2v1h-2zM6 19h2v1h-2zM9 19h2v1h-2zM12 19h2v1h-2zM1 20h1v1h-1zM3 20h2v1h-2zM6 20h2v1h-2zM9 20h2v1h-2zM12 20h2v1h-2zM1 21h1v1h-1zM3 21h2v1h-2zM6 21h2v1h-2zM9 21h2v1h-2zM12 21h2v1h-2zM1 22h1v1h-1zM3 22h2v1h-2zM6 22h2v1h-2zM9 22h2v1h-2zM12 22h2v1h-2zM15 22h1v1h-1z" style="fill:var(--coin-face)"/><path d="M2 14h1v1h-1zM5 14h1v1h-1zM8 14h1v1h-1zM11 14h1v1h-1zM14 14h1v1h-1zM2 15h1v1h-1zM8 15h1v1h-1zM11 15h1v1h-1zM14 15h1v1h-1zM2 16h1v1h-1zM8 16h1v1h-1zM11 16h1v1h-1zM14 16h1v1h-1zM2 17h1v1h-1zM8 17h1v1h-1zM11 17h1v1h-1zM14 17h1v1h-1zM2 18h1v1h-1zM8 18h1v1h-1zM11 18h1v1h-1zM14 18h1v1h-1zM2 19h1v1h-1zM5 19h1v1h-1zM8 19h1v1h-1zM11 19h1v1h-1zM2 20h1v1h-1zM5 20h1v1h-1zM8 20h1v1h-1zM11 20h1v1h-1zM2 21h1v1h-1zM5 21h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM2 22h1v1h-1zM5 22h1v1h-1zM8 22h1v1h-1zM11 22h1v1h-1zM14 22h1v1h-1zM2 23h13v1h-13z" style="fill:var(--hb-box-g)"/><path d="M26 14h2v1h-2zM20 16h2v1h-2zM21 17h1v1h-1zM19 19h1v1h-1z" style="fill:var(--hb-red-hi)"/><path d="M7 15h1v1h-1zM7 16h1v1h-1zM7 17h1v1h-1zM7 18h1v1h-1z" style="fill:var(--hb-box-b)"/><path d="M3 16h4v1h-4zM3 17h4v1h-4zM3 18h4v1h-4z" style="fill:var(--warm)"/><path d="M15 16h2v1h-2zM15 17h2v1h-2zM15 18h2v1h-2zM14 19h2v1h-2zM14 20h2v1h-2zM14 21h2v1h-2z" style="fill:var(--screen)"/><path d="M25 19h5v1h-5zM22 22h1v1h-1zM21 23h1v1h-1zM17 24h4v1h-4z" style="fill:var(--hb-accent-shade)"/></svg></span><p>只配一个节点，它就是单点。</p><span class="npc-more">▼</span></blockquote></div><figcaption><b>40ms</b><span>从中线裂开（第 1 格）</span></figcaption></figure>
+      <figure class="fr"><div class="stage-box prose-post"><blockquote class="npc" style="--x:25%;--o:0"><span class="npc-face" aria-hidden="true"><svg viewBox="5 7 19 20" shape-rendering="crispEdges"><path d="M17 8h3v1h-3zM21 8h3v1h-3zM16 9h1v1h-1zM20 9h1v1h-1zM24 9h1v1h-1zM16 10h1v1h-1zM19 10h2v1h-2zM23 10h1v1h-1zM16 11h1v1h-1zM19 11h2v1h-2zM23 11h1v1h-1zM0 12h18v1h-18zM19 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM25 12h4v1h-4zM0 13h1v1h-1zM16 13h2v1h-2zM19 13h1v1h-1zM21 13h1v1h-1zM23 13h2v1h-2zM29 13h1v1h-1zM0 14h1v1h-1zM16 14h8v1h-8zM30 14h1v1h-1zM0 15h1v1h-1zM16 15h1v1h-1zM22 15h2v1h-2zM31 15h1v1h-1zM0 16h1v1h-1zM23 16h1v1h-1zM28 16h3v1h-3zM0 17h1v1h-1zM23 17h1v1h-1zM27 17h2v1h-2zM0 18h1v1h-1zM23 18h1v1h-1zM29 18h1v1h-1zM0 19h1v1h-1zM21 19h1v1h-1zM23 19h2v1h-2zM30 19h1v1h-1zM0 20h1v1h-1zM23 20h1v1h-1zM25 20h5v1h-5zM0 21h1v1h-1zM23 21h1v1h-1zM0 22h1v1h-1zM16 22h1v1h-1zM23 22h1v1h-1zM25 22h3v1h-3zM0 23h1v1h-1zM16 23h1v1h-1zM22 23h1v1h-1zM24 23h1v1h-1zM28 23h1v1h-1zM0 24h17v1h-17zM21 24h1v1h-1zM23 24h1v1h-1zM26 24h2v1h-2zM3 25h1v1h-1zM6 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM14 25h1v1h-1zM16 25h3v1h-3zM21 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM2 26h1v1h-1zM4 26h2v1h-2zM7 26h1v1h-1zM9 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM19 26h2v1h-2zM22 26h1v1h-1zM25 26h3v1h-3zM1 27h1v1h-1zM3 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM16 27h1v1h-1zM18 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM5 28h1v1h-1zM7 28h1v1h-1zM16 28h1v1h-1zM18 28h1v1h-1zM21 28h1v1h-1zM23 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM5 29h1v1h-1zM7 29h1v1h-1zM16 29h1v1h-1zM18 29h1v1h-1zM21 29h1v1h-1zM23 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM5 30h1v1h-1zM7 30h1v1h-1zM16 30h1v1h-1zM18 30h1v1h-1zM21 30h1v1h-1zM23 30h1v1h-1zM1 31h1v1h-1zM6 31h1v1h-1zM17 31h1v1h-1zM22 31h1v1h-1z" style="fill:var(--hb-outline)"/><path d="M17 9h3v1h-3zM21 9h3v1h-3zM17 10h2v1h-2zM21 10h2v1h-2zM17 11h2v1h-2zM21 11h2v1h-2zM3 15h4v1h-4z" style="fill:var(--star)"/><path d="M18 12h1v1h-1zM22 12h1v1h-1zM18 13h1v1h-1zM22 13h1v1h-1zM25 13h4v1h-4zM24 14h2v1h-2zM28 14h2v1h-2zM17 15h5v1h-5zM24 15h7v1h-7zM17 16h3v1h-3zM22 16h1v1h-1zM24 16h4v1h-4zM17 17h4v1h-4zM22 17h1v1h-1zM24 17h3v1h-3zM17 18h6v1h-6zM24 18h5v1h-5zM16 19h3v1h-3zM20 19h1v1h-1zM22 19h1v1h-1zM16 20h7v1h-7zM16 21h7v1h-7zM17 22h5v1h-5zM17 23h4v1h-4zM25 23h3v1h-3zM24 24h2v1h-2zM4 25h2v1h-2zM9 25h1v1h-1zM15 25h1v1h-1zM19 25h2v1h-2zM25 25h3v1h-3zM3 26h1v1h-1zM8 26h1v1h-1zM16 26h1v1h-1zM21 26h1v1h-1zM2 27h1v1h-1zM7 27h1v1h-1zM17 27h1v1h-1zM22 27h1v1h-1zM1 28h1v1h-1zM6 28h1v1h-1zM17 28h1v1h-1zM22 28h1v1h-1zM1 29h1v1h-1zM6 29h1v1h-1zM17 29h1v1h-1zM22 29h1v1h-1zM1 30h1v1h-1zM6 30h1v1h-1zM17 30h1v1h-1zM22 30h1v1h-1z" style="fill:var(--accent)"/><path d="M1 13h1v1h-1zM15 13h1v1h-1zM1 23h1v1h-1zM15 23h1v1h-1z" style="fill:var(--muted)"/><path d="M2 13h13v1h-13zM1 14h1v1h-1zM3 14h2v1h-2zM6 14h2v1h-2zM9 14h2v1h-2zM12 14h2v1h-2zM15 14h1v1h-1zM1 15h1v1h-1zM9 15h2v1h-2zM12 15h2v1h-2zM15 15h1v1h-1zM1 16h1v1h-1zM9 16h2v1h-2zM12 16h2v1h-2zM1 17h1v1h-1zM9 17h2v1h-2zM12 17h2v1h-2zM1 18h1v1h-1zM9 18h2v1h-2zM12 18h2v1h-2zM1 19h1v1h-1zM3 19h2v1h-2zM6 19h2v1h-2zM9 19h2v1h-2zM12 19h2v1h-2zM1 20h1v1h-1zM3 20h2v1h-2zM6 20h2v1h-2zM9 20h2v1h-2zM12 20h2v1h-2zM1 21h1v1h-1zM3 21h2v1h-2zM6 21h2v1h-2zM9 21h2v1h-2zM12 21h2v1h-2zM1 22h1v1h-1zM3 22h2v1h-2zM6 22h2v1h-2zM9 22h2v1h-2zM12 22h2v1h-2zM15 22h1v1h-1z" style="fill:var(--coin-face)"/><path d="M2 14h1v1h-1zM5 14h1v1h-1zM8 14h1v1h-1zM11 14h1v1h-1zM14 14h1v1h-1zM2 15h1v1h-1zM8 15h1v1h-1zM11 15h1v1h-1zM14 15h1v1h-1zM2 16h1v1h-1zM8 16h1v1h-1zM11 16h1v1h-1zM14 16h1v1h-1zM2 17h1v1h-1zM8 17h1v1h-1zM11 17h1v1h-1zM14 17h1v1h-1zM2 18h1v1h-1zM8 18h1v1h-1zM11 18h1v1h-1zM14 18h1v1h-1zM2 19h1v1h-1zM5 19h1v1h-1zM8 19h1v1h-1zM11 19h1v1h-1zM2 20h1v1h-1zM5 20h1v1h-1zM8 20h1v1h-1zM11 20h1v1h-1zM2 21h1v1h-1zM5 21h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM2 22h1v1h-1zM5 22h1v1h-1zM8 22h1v1h-1zM11 22h1v1h-1zM14 22h1v1h-1zM2 23h13v1h-13z" style="fill:var(--hb-box-g)"/><path d="M26 14h2v1h-2zM20 16h2v1h-2zM21 17h1v1h-1zM19 19h1v1h-1z" style="fill:var(--hb-red-hi)"/><path d="M7 15h1v1h-1zM7 16h1v1h-1zM7 17h1v1h-1zM7 18h1v1h-1z" style="fill:var(--hb-box-b)"/><path d="M3 16h4v1h-4zM3 17h4v1h-4zM3 18h4v1h-4z" style="fill:var(--warm)"/><path d="M15 16h2v1h-2zM15 17h2v1h-2zM15 18h2v1h-2zM14 19h2v1h-2zM14 20h2v1h-2zM14 21h2v1h-2z" style="fill:var(--screen)"/><path d="M25 19h5v1h-5zM22 22h1v1h-1zM21 23h1v1h-1zM17 24h4v1h-4z" style="fill:var(--hb-accent-shade)"/></svg></span><p>只配一个节点，它就是单点。</p><span class="npc-more">▼</span></blockquote></div><figcaption><b>120ms</b><span>展开一半</span></figcaption></figure>
+      <figure class="fr"><div class="stage-box prose-post"><blockquote class="npc"><span class="npc-face" aria-hidden="true"><svg viewBox="5 7 19 20" shape-rendering="crispEdges"><path d="M17 8h3v1h-3zM21 8h3v1h-3zM16 9h1v1h-1zM20 9h1v1h-1zM24 9h1v1h-1zM16 10h1v1h-1zM19 10h2v1h-2zM23 10h1v1h-1zM16 11h1v1h-1zM19 11h2v1h-2zM23 11h1v1h-1zM0 12h18v1h-18zM19 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM25 12h4v1h-4zM0 13h1v1h-1zM16 13h2v1h-2zM19 13h1v1h-1zM21 13h1v1h-1zM23 13h2v1h-2zM29 13h1v1h-1zM0 14h1v1h-1zM16 14h8v1h-8zM30 14h1v1h-1zM0 15h1v1h-1zM16 15h1v1h-1zM22 15h2v1h-2zM31 15h1v1h-1zM0 16h1v1h-1zM23 16h1v1h-1zM28 16h3v1h-3zM0 17h1v1h-1zM23 17h1v1h-1zM27 17h2v1h-2zM0 18h1v1h-1zM23 18h1v1h-1zM29 18h1v1h-1zM0 19h1v1h-1zM21 19h1v1h-1zM23 19h2v1h-2zM30 19h1v1h-1zM0 20h1v1h-1zM23 20h1v1h-1zM25 20h5v1h-5zM0 21h1v1h-1zM23 21h1v1h-1zM0 22h1v1h-1zM16 22h1v1h-1zM23 22h1v1h-1zM25 22h3v1h-3zM0 23h1v1h-1zM16 23h1v1h-1zM22 23h1v1h-1zM24 23h1v1h-1zM28 23h1v1h-1zM0 24h17v1h-17zM21 24h1v1h-1zM23 24h1v1h-1zM26 24h2v1h-2zM3 25h1v1h-1zM6 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM14 25h1v1h-1zM16 25h3v1h-3zM21 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM2 26h1v1h-1zM4 26h2v1h-2zM7 26h1v1h-1zM9 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM19 26h2v1h-2zM22 26h1v1h-1zM25 26h3v1h-3zM1 27h1v1h-1zM3 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM16 27h1v1h-1zM18 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM5 28h1v1h-1zM7 28h1v1h-1zM16 28h1v1h-1zM18 28h1v1h-1zM21 28h1v1h-1zM23 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM5 29h1v1h-1zM7 29h1v1h-1zM16 29h1v1h-1zM18 29h1v1h-1zM21 29h1v1h-1zM23 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM5 30h1v1h-1zM7 30h1v1h-1zM16 30h1v1h-1zM18 30h1v1h-1zM21 30h1v1h-1zM23 30h1v1h-1zM1 31h1v1h-1zM6 31h1v1h-1zM17 31h1v1h-1zM22 31h1v1h-1z" style="fill:var(--hb-outline)"/><path d="M17 9h3v1h-3zM21 9h3v1h-3zM17 10h2v1h-2zM21 10h2v1h-2zM17 11h2v1h-2zM21 11h2v1h-2zM3 15h4v1h-4z" style="fill:var(--star)"/><path d="M18 12h1v1h-1zM22 12h1v1h-1zM18 13h1v1h-1zM22 13h1v1h-1zM25 13h4v1h-4zM24 14h2v1h-2zM28 14h2v1h-2zM17 15h5v1h-5zM24 15h7v1h-7zM17 16h3v1h-3zM22 16h1v1h-1zM24 16h4v1h-4zM17 17h4v1h-4zM22 17h1v1h-1zM24 17h3v1h-3zM17 18h6v1h-6zM24 18h5v1h-5zM16 19h3v1h-3zM20 19h1v1h-1zM22 19h1v1h-1zM16 20h7v1h-7zM16 21h7v1h-7zM17 22h5v1h-5zM17 23h4v1h-4zM25 23h3v1h-3zM24 24h2v1h-2zM4 25h2v1h-2zM9 25h1v1h-1zM15 25h1v1h-1zM19 25h2v1h-2zM25 25h3v1h-3zM3 26h1v1h-1zM8 26h1v1h-1zM16 26h1v1h-1zM21 26h1v1h-1zM2 27h1v1h-1zM7 27h1v1h-1zM17 27h1v1h-1zM22 27h1v1h-1zM1 28h1v1h-1zM6 28h1v1h-1zM17 28h1v1h-1zM22 28h1v1h-1zM1 29h1v1h-1zM6 29h1v1h-1zM17 29h1v1h-1zM22 29h1v1h-1zM1 30h1v1h-1zM6 30h1v1h-1zM17 30h1v1h-1zM22 30h1v1h-1z" style="fill:var(--accent)"/><path d="M1 13h1v1h-1zM15 13h1v1h-1zM1 23h1v1h-1zM15 23h1v1h-1z" style="fill:var(--muted)"/><path d="M2 13h13v1h-13zM1 14h1v1h-1zM3 14h2v1h-2zM6 14h2v1h-2zM9 14h2v1h-2zM12 14h2v1h-2zM15 14h1v1h-1zM1 15h1v1h-1zM9 15h2v1h-2zM12 15h2v1h-2zM15 15h1v1h-1zM1 16h1v1h-1zM9 16h2v1h-2zM12 16h2v1h-2zM1 17h1v1h-1zM9 17h2v1h-2zM12 17h2v1h-2zM1 18h1v1h-1zM9 18h2v1h-2zM12 18h2v1h-2zM1 19h1v1h-1zM3 19h2v1h-2zM6 19h2v1h-2zM9 19h2v1h-2zM12 19h2v1h-2zM1 20h1v1h-1zM3 20h2v1h-2zM6 20h2v1h-2zM9 20h2v1h-2zM12 20h2v1h-2zM1 21h1v1h-1zM3 21h2v1h-2zM6 21h2v1h-2zM9 21h2v1h-2zM12 21h2v1h-2zM1 22h1v1h-1zM3 22h2v1h-2zM6 22h2v1h-2zM9 22h2v1h-2zM12 22h2v1h-2zM15 22h1v1h-1z" style="fill:var(--coin-face)"/><path d="M2 14h1v1h-1zM5 14h1v1h-1zM8 14h1v1h-1zM11 14h1v1h-1zM14 14h1v1h-1zM2 15h1v1h-1zM8 15h1v1h-1zM11 15h1v1h-1zM14 15h1v1h-1zM2 16h1v1h-1zM8 16h1v1h-1zM11 16h1v1h-1zM14 16h1v1h-1zM2 17h1v1h-1zM8 17h1v1h-1zM11 17h1v1h-1zM14 17h1v1h-1zM2 18h1v1h-1zM8 18h1v1h-1zM11 18h1v1h-1zM14 18h1v1h-1zM2 19h1v1h-1zM5 19h1v1h-1zM8 19h1v1h-1zM11 19h1v1h-1zM2 20h1v1h-1zM5 20h1v1h-1zM8 20h1v1h-1zM11 20h1v1h-1zM2 21h1v1h-1zM5 21h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM2 22h1v1h-1zM5 22h1v1h-1zM8 22h1v1h-1zM11 22h1v1h-1zM14 22h1v1h-1zM2 23h13v1h-13z" style="fill:var(--hb-box-g)"/><path d="M26 14h2v1h-2zM20 16h2v1h-2zM21 17h1v1h-1zM19 19h1v1h-1z" style="fill:var(--hb-red-hi)"/><path d="M7 15h1v1h-1zM7 16h1v1h-1zM7 17h1v1h-1zM7 18h1v1h-1z" style="fill:var(--hb-box-b)"/><path d="M3 16h4v1h-4zM3 17h4v1h-4zM3 18h4v1h-4z" style="fill:var(--warm)"/><path d="M15 16h2v1h-2zM15 17h2v1h-2zM15 18h2v1h-2zM14 19h2v1h-2zM14 20h2v1h-2zM14 21h2v1h-2z" style="fill:var(--screen)"/><path d="M25 19h5v1h-5zM22 22h1v1h-1zM21 23h1v1h-1zM17 24h4v1h-4z" style="fill:var(--hb-accent-shade)"/></svg></span><p>只配一个节点，它就是单点。</p><span class="npc-more">▼</span></blockquote></div><figcaption><b>600ms</b><span>最终：▼ 常亮</span></figcaption></figure>
+      <figure class="live"><div class="stage-box prose-post"><blockquote class="npc" data-live="npc"><span class="npc-face" aria-hidden="true"><svg viewBox="5 7 19 20" shape-rendering="crispEdges"><path d="M17 8h3v1h-3zM21 8h3v1h-3zM16 9h1v1h-1zM20 9h1v1h-1zM24 9h1v1h-1zM16 10h1v1h-1zM19 10h2v1h-2zM23 10h1v1h-1zM16 11h1v1h-1zM19 11h2v1h-2zM23 11h1v1h-1zM0 12h18v1h-18zM19 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM25 12h4v1h-4zM0 13h1v1h-1zM16 13h2v1h-2zM19 13h1v1h-1zM21 13h1v1h-1zM23 13h2v1h-2zM29 13h1v1h-1zM0 14h1v1h-1zM16 14h8v1h-8zM30 14h1v1h-1zM0 15h1v1h-1zM16 15h1v1h-1zM22 15h2v1h-2zM31 15h1v1h-1zM0 16h1v1h-1zM23 16h1v1h-1zM28 16h3v1h-3zM0 17h1v1h-1zM23 17h1v1h-1zM27 17h2v1h-2zM0 18h1v1h-1zM23 18h1v1h-1zM29 18h1v1h-1zM0 19h1v1h-1zM21 19h1v1h-1zM23 19h2v1h-2zM30 19h1v1h-1zM0 20h1v1h-1zM23 20h1v1h-1zM25 20h5v1h-5zM0 21h1v1h-1zM23 21h1v1h-1zM0 22h1v1h-1zM16 22h1v1h-1zM23 22h1v1h-1zM25 22h3v1h-3zM0 23h1v1h-1zM16 23h1v1h-1zM22 23h1v1h-1zM24 23h1v1h-1zM28 23h1v1h-1zM0 24h17v1h-17zM21 24h1v1h-1zM23 24h1v1h-1zM26 24h2v1h-2zM3 25h1v1h-1zM6 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM14 25h1v1h-1zM16 25h3v1h-3zM21 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM2 26h1v1h-1zM4 26h2v1h-2zM7 26h1v1h-1zM9 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM19 26h2v1h-2zM22 26h1v1h-1zM25 26h3v1h-3zM1 27h1v1h-1zM3 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM16 27h1v1h-1zM18 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM5 28h1v1h-1zM7 28h1v1h-1zM16 28h1v1h-1zM18 28h1v1h-1zM21 28h1v1h-1zM23 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM5 29h1v1h-1zM7 29h1v1h-1zM16 29h1v1h-1zM18 29h1v1h-1zM21 29h1v1h-1zM23 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM5 30h1v1h-1zM7 30h1v1h-1zM16 30h1v1h-1zM18 30h1v1h-1zM21 30h1v1h-1zM23 30h1v1h-1zM1 31h1v1h-1zM6 31h1v1h-1zM17 31h1v1h-1zM22 31h1v1h-1z" style="fill:var(--hb-outline)"/><path d="M17 9h3v1h-3zM21 9h3v1h-3zM17 10h2v1h-2zM21 10h2v1h-2zM17 11h2v1h-2zM21 11h2v1h-2zM3 15h4v1h-4z" style="fill:var(--star)"/><path d="M18 12h1v1h-1zM22 12h1v1h-1zM18 13h1v1h-1zM22 13h1v1h-1zM25 13h4v1h-4zM24 14h2v1h-2zM28 14h2v1h-2zM17 15h5v1h-5zM24 15h7v1h-7zM17 16h3v1h-3zM22 16h1v1h-1zM24 16h4v1h-4zM17 17h4v1h-4zM22 17h1v1h-1zM24 17h3v1h-3zM17 18h6v1h-6zM24 18h5v1h-5zM16 19h3v1h-3zM20 19h1v1h-1zM22 19h1v1h-1zM16 20h7v1h-7zM16 21h7v1h-7zM17 22h5v1h-5zM17 23h4v1h-4zM25 23h3v1h-3zM24 24h2v1h-2zM4 25h2v1h-2zM9 25h1v1h-1zM15 25h1v1h-1zM19 25h2v1h-2zM25 25h3v1h-3zM3 26h1v1h-1zM8 26h1v1h-1zM16 26h1v1h-1zM21 26h1v1h-1zM2 27h1v1h-1zM7 27h1v1h-1zM17 27h1v1h-1zM22 27h1v1h-1zM1 28h1v1h-1zM6 28h1v1h-1zM17 28h1v1h-1zM22 28h1v1h-1zM1 29h1v1h-1zM6 29h1v1h-1zM17 29h1v1h-1zM22 29h1v1h-1zM1 30h1v1h-1zM6 30h1v1h-1zM17 30h1v1h-1zM22 30h1v1h-1z" style="fill:var(--accent)"/><path d="M1 13h1v1h-1zM15 13h1v1h-1zM1 23h1v1h-1zM15 23h1v1h-1z" style="fill:var(--muted)"/><path d="M2 13h13v1h-13zM1 14h1v1h-1zM3 14h2v1h-2zM6 14h2v1h-2zM9 14h2v1h-2zM12 14h2v1h-2zM15 14h1v1h-1zM1 15h1v1h-1zM9 15h2v1h-2zM12 15h2v1h-2zM15 15h1v1h-1zM1 16h1v1h-1zM9 16h2v1h-2zM12 16h2v1h-2zM1 17h1v1h-1zM9 17h2v1h-2zM12 17h2v1h-2zM1 18h1v1h-1zM9 18h2v1h-2zM12 18h2v1h-2zM1 19h1v1h-1zM3 19h2v1h-2zM6 19h2v1h-2zM9 19h2v1h-2zM12 19h2v1h-2zM1 20h1v1h-1zM3 20h2v1h-2zM6 20h2v1h-2zM9 20h2v1h-2zM12 20h2v1h-2zM1 21h1v1h-1zM3 21h2v1h-2zM6 21h2v1h-2zM9 21h2v1h-2zM12 21h2v1h-2zM1 22h1v1h-1zM3 22h2v1h-2zM6 22h2v1h-2zM9 22h2v1h-2zM12 22h2v1h-2zM15 22h1v1h-1z" style="fill:var(--coin-face)"/><path d="M2 14h1v1h-1zM5 14h1v1h-1zM8 14h1v1h-1zM11 14h1v1h-1zM14 14h1v1h-1zM2 15h1v1h-1zM8 15h1v1h-1zM11 15h1v1h-1zM14 15h1v1h-1zM2 16h1v1h-1zM8 16h1v1h-1zM11 16h1v1h-1zM14 16h1v1h-1zM2 17h1v1h-1zM8 17h1v1h-1zM11 17h1v1h-1zM14 17h1v1h-1zM2 18h1v1h-1zM8 18h1v1h-1zM11 18h1v1h-1zM14 18h1v1h-1zM2 19h1v1h-1zM5 19h1v1h-1zM8 19h1v1h-1zM11 19h1v1h-1zM2 20h1v1h-1zM5 20h1v1h-1zM8 20h1v1h-1zM11 20h1v1h-1zM2 21h1v1h-1zM5 21h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM2 22h1v1h-1zM5 22h1v1h-1zM8 22h1v1h-1zM11 22h1v1h-1zM14 22h1v1h-1zM2 23h13v1h-13z" style="fill:var(--hb-box-g)"/><path d="M26 14h2v1h-2zM20 16h2v1h-2zM21 17h1v1h-1zM19 19h1v1h-1z" style="fill:var(--hb-red-hi)"/><path d="M7 15h1v1h-1zM7 16h1v1h-1zM7 17h1v1h-1zM7 18h1v1h-1z" style="fill:var(--hb-box-b)"/><path d="M3 16h4v1h-4zM3 17h4v1h-4zM3 18h4v1h-4z" style="fill:var(--warm)"/><path d="M15 16h2v1h-2zM15 17h2v1h-2zM15 18h2v1h-2zM14 19h2v1h-2zM14 20h2v1h-2zM14 21h2v1h-2z" style="fill:var(--screen)"/><path d="M25 19h5v1h-5zM22 22h1v1h-1zM21 23h1v1h-1zM17 24h4v1h-4z" style="fill:var(--hb-accent-shade)"/></svg></span><p>只配一个节点，它就是单点。</p><span class="npc-more">▼</span></blockquote></div><figcaption><b>实时</b><button type="button" class="btn btn-ghost replay" data-replay="npc">▶ 重播</button></figcaption></figure>
+    </div>
+    <div class="blinks" aria-label="▼ 闪烁时序"><span class="off">▼</span><span>▼</span><span class="off">▼</span><span>▼</span><span class="off">▼</span><span>▼</span><em>240–600ms · ▼ 每格 60ms，灭亮三次后停在亮</em></div>
+    <p class="note">展开用 <code>clip-path: inset(-4px 50% → -4px)</code>，240ms <code>steps(6)</code>，左右各留 4px 给 <code>--frame</code> 外框；文字是被裁出来的，不缩放、不位移。</p>
+  </section>
+
+  <section class="row">
+    <p class="label text-muted">时长汇总</p>
+    <table class="spec">
+      <tr><th>#</th><th>元素</th><th>触发</th><th>时长</th><th>缓动</th><th>动的属性</th><th>用到的变量</th></tr>
+      <tr><td>①</td><td>h2 括号竖线 / 底脚 / 小牌</td><td>h2 进入视口 50%</td><td>200ms / 80ms（+200ms 延迟）/ 480ms，合计 480ms</td><td>steps(4) / steps(2) / 解码逐字</td><td>transform、文字内容</td><td><code>--line</code> <code>--accent</code> <code>--accent-ink</code></td></tr>
+      <tr><td>②</td><td>血条刻度点亮</td><td>阅读进度越过该 h2</td><td>300ms</td><td>steps(1) 三格</td><td>opacity、translate</td><td><code>--line</code> <code>--surface</code> <code>--gold</code> <code>--star</code></td></tr>
+      <tr><td>③</td><td>终端屏幕扫出</td><td>代码块进入视口 50%</td><td>400ms</td><td>steps(8)</td><td>clip-path、transform</td><td><code>--screen</code> <code>--screen-ink</code> <code>--line</code> <code>--bg</code></td></tr>
+      <tr><td>④</td><td>列表方块 / 序号</td><td>—</td><td>静态</td><td>—</td><td>—</td><td><code>--accent</code> <code>--muted</code></td></tr>
+      <tr><td>⑤</td><td>对话框展开 + ▼ 闪 3 下</td><td>引用块进入视口 50%</td><td>240ms + 360ms，合计 600ms</td><td>steps(6) / steps(1)</td><td>clip-path、opacity</td><td><code>--surface-2</code> <code>--frame</code> <code>--accent</code></td></tr>
+    </table>
+    <p class="note">reduced-motion：不加 <code>.is-in</code> 动画，五条全部直接是最终态；血条照现状隐藏，刻度跟着隐藏。</p>
+  </section>
+</main>
+
+<script>
+  const light = document.documentElement.dataset.theme === 'light';
+  document.querySelector('[data-theme-label]').textContent = light ? 'DAY · 白天' : 'NIGHT · 夜晚';
+  const HEX = '0123456789ABCDEF#x';
+  const rnd = () => HEX[Math.floor(Math.random() * HEX.length)];
+  // 照 decode.ts 的逻辑，时长改 480ms
+  function decode(el, ms = 480) {
+    const chars = Array.from(el.dataset.text), t0 = performance.now();
+    const tick = (now) => {
+      const p = Math.min((now - t0) / ms, 1), locked = Math.floor(p * chars.length);
+      el.textContent = chars.map((c, i) => (i < locked || c === ' ' ? c : rnd())).join('');
+      if (p < 1) requestAnimationFrame(tick); else el.textContent = el.dataset.text;
+    };
+    requestAnimationFrame(tick);
+  }
+  function play(k) {
+    const el = document.querySelector(`[data-live="${k}"]`);
+    const cls = k === 'tick' ? 'is-flash' : 'is-in';
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+    if (k === 'stage') decode(el.querySelector('[data-text]'));
+  }
+  document.querySelectorAll('[data-replay]').forEach((b) => b.addEventListener('click', () => play(b.dataset.replay)));
+</script>
+</body>
+</html>

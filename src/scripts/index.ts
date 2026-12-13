@@ -1,4 +1,5 @@
 import { initReveal } from './reveal';
+import { initArticle } from './article';
 import { initDecode } from './decode';
 import { initTypewriter } from './typewriter';
 import { initCountup } from './countup';
@@ -40,6 +41,7 @@ document.addEventListener('astro:page-load', () => {
   initSectionNav();
   // 依赖页面元素的效果，每次换页重新扫描
   initReveal();
+  initArticle();
   initDecode();
   initTypewriter();
   initCountup();

@@ -1,0 +1,293 @@
+/* 文章页一期设计稿共用样式。
+   上半部分：token 和像素套件从 src/styles/global.css 原样搬来（去掉 @layer、@theme，只改字体路径），不要在这里改。
+   下半部分「一期新增」：五条正文元素的样式和入场动画，定稿后整段搬进 global.css。没有新增色值。 */
+@font-face {
+  font-family: "Fusion Pixel";
+  src: url("../../../public/fonts/fusion-pixel-12px-zh_hans.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  src: url("../../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+/* ───────── Tokens（global.css 第 13–128 行，只搬本页用到的） ───────── */
+:root {
+  color-scheme: dark;
+  --px: 4px;
+  --frame: 0 -4px 0 0 var(--line), 0 4px 0 0 var(--line), -4px 0 0 0 var(--line), 4px 0 0 0 var(--line);
+  --bg: #0b1030;
+  --surface: #0e1336;
+  --surface-2: #1a2158;
+  --line: #f4f4f8;
+  --ink: #f4f4f8;
+  --muted: #a6b0dc;
+  --accent: #e8283c;
+  --accent-ink: #ffffff;
+  --warm: #3d7bff;
+  --gold: #ffd84a;
+  --sun: #ffd84a;
+  --star: #ffffff;
+  --shade: rgb(0 0 0 / 0.55);
+  --screen: #05071a;
+  --screen-ink: #a8ffb8;
+  --hb-outline: #05071a;
+  --hb-accent-shade: #a8162b;
+  --hb-red-hi: #ff6b6b;
+  --hb-box-g: #c98a00;
+  --hb-box-b: #2a55c8;
+  --coin-face: var(--gold);
+
+  --font-pixel: "Fusion Pixel", "PingFang SC", "Microsoft YaHei", monospace;
+  --font-sans: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #7cc8ff;
+  --surface: #fff8e7;
+  --surface-2: #f1e4c3;
+  --line: #1a1a2e;
+  --ink: #1a1a2e;
+  --muted: #4a5070;
+  --accent: #d61f35;
+  --accent-ink: #ffffff;
+  --warm: #1f4fd6;
+  --gold: #c98a00;
+  --sun: #ffc61a;
+  --star: #ffffff;
+  --shade: rgb(26 26 46 / 0.45);
+  --screen: #1a1a2e;
+  --screen-ink: #a8ffb8;
+  --hb-outline: #1a1a2e;
+  --hb-accent-shade: #a3162a;
+  --hb-red-hi: #f2606e;
+  --hb-box-g: #c98a00;
+  --hb-box-b: #1f4fd6;
+  --coin-face: var(--sun);
+}
+
+/* ───────── 基础（Tailwind preflight 里本页依赖的几条 + global.css 基础排版） ───────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; border-radius: 0; }
+ul, ol { list-style: none; }
+button { font: inherit; color: inherit; background: none; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+html { background: var(--bg); }
+body {
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.8;
+  overflow-x: clip;
+}
+h1, h2, h3, .font-pixel, .label, .btn, .px-win-bar, .px-win-foot {
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  font-synthesis: none;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+h1, h2, h3 { line-height: 1.4; }
+:focus-visible { outline: 4px solid var(--gold); outline-offset: 0; }
+::selection { background: var(--accent); color: var(--accent-ink); }
+
+.wrap { width: 100%; max-width: calc(1120px + 2.5rem); margin-inline: auto; padding-inline: 1.25rem; }
+@media (min-width: 768px) { .wrap { max-width: calc(1120px + 5rem); padding-inline: 2.5rem; } }
+.label { font-size: 12px; line-height: 1.5; text-transform: uppercase; }
+.text-muted { color: var(--muted); }
+.text-accent { color: var(--accent); }
+.text-gold { color: var(--gold); }
+
+/* ───────── 像素套件（global.css 第 252–410 行） ───────── */
+.px-win { position: relative; padding: 24px; background: var(--surface); color: var(--ink); box-shadow: var(--frame), 12px 12px 0 0 var(--shade); }
+.px-win::before { content: ""; position: absolute; inset: 4px; border: 2px solid var(--muted); pointer-events: none; }
+.px-win::after {
+  --r: linear-gradient(var(--muted), var(--muted));
+  content: ""; position: absolute; inset: 8px; z-index: 2; pointer-events: none;
+  background: var(--r) 0 0 / 4px 4px, var(--r) 100% 0 / 4px 4px, var(--r) 0 100% / 4px 4px, var(--r) 100% 100% / 4px 4px;
+  background-repeat: no-repeat;
+}
+.px-win-bar {
+  position: relative; z-index: 1; display: flex; align-items: center; gap: 12px;
+  margin: -24px -24px 24px; padding: 4px 20px;
+  background: var(--line); color: var(--bg); font-size: 12px; line-height: 20px; text-transform: uppercase;
+}
+.px-win-bar::before, .px-win-bar::after {
+  content: ""; flex: none; width: 26px; height: 6px;
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 0 / 6px 6px,
+    linear-gradient(var(--gold), var(--gold)) 10px 0 / 6px 6px,
+    linear-gradient(var(--warm), var(--warm)) 20px 0 / 6px 6px;
+  background-repeat: no-repeat;
+}
+.px-win-bar::after { position: absolute; top: 50%; left: 20px; width: 6px; margin-top: -3px; background: var(--line); opacity: 0; animation: led 2s steps(1) infinite; }
+.px-win-bar > :first-child { margin-right: auto; }
+@keyframes led { 0% { opacity: 0; } 90% { opacity: 1; } }
+
+.btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 8px 24px; border: 4px solid var(--line);
+  font-size: 12px; line-height: 1.5; cursor: pointer; box-shadow: 0 4px 0 0 var(--shade);
+}
+.btn-ghost { background: var(--surface); color: var(--ink); }
+@media (hover: hover) { .btn:hover { translate: 0 -2px; box-shadow: 0 6px 0 0 var(--shade); } }
+.btn:active { translate: 0 4px; box-shadow: none; }
+.px-divider { display: block; height: 4px; background: repeating-linear-gradient(to right, var(--line) 0 8px, transparent 8px 16px); }
+.tag { display: inline-block; padding: 4px; border: 2px solid currentColor; }
+
+/* ───────── 阅读血条（global.css 第 856–875 行） ───────── */
+.reading-bar {
+  position: fixed; inset: 0 0 auto 0; z-index: 55;
+  display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px;
+  height: 12px; padding: 2px; background: var(--surface); border-bottom: 4px solid var(--line); pointer-events: none;
+}
+.reading-bar > i { background: var(--accent); opacity: 0.2; }
+.reading-bar > i.is-on { opacity: 1; }
+
+/* ───────── 正文（global.css 第 878–943 行） ───────── */
+.prose-post { max-width: 68ch; font-size: 1rem; line-height: 1.8; }
+.prose-post > * + * { margin-top: 1.25em; }
+.prose-post h2, .prose-post h3 { margin-top: 2.2em; scroll-margin-top: 6rem; font-size: 24px; }
+.prose-post h3 { color: var(--warm); }
+.prose-post li + li { margin-top: 0.4em; }
+.prose-post :not(pre) > code { padding: 0.15em 0.4em; border: 2px solid var(--line); background: var(--surface-2); font-family: var(--font-mono); font-size: 0.875em; }
+.prose-post pre { overflow-x: auto; padding: 1rem 1.25rem; border: 2px solid var(--line); background: var(--surface-2); font-family: var(--font-mono); font-size: 0.875rem; line-height: 1.7; }
+.prose-post strong { font-weight: 600; }
+
+/* 目录、存档点（src/pages/blog/[id].astro 的 style） */
+.toc { position: sticky; top: 6rem; align-self: start; font-size: 0.875rem; }
+.toc a { display: block; padding: 0.35rem 0 0.35rem 0.9rem; border-left: 4px solid var(--line); color: var(--muted); }
+.toc a:hover { color: var(--ink); }
+.toc a.is-active { border-left-color: var(--accent); color: var(--accent); }
+.save-link { display: block; padding: 12px; border: 2px solid var(--line); background: var(--surface-2); }
+.save-link:hover { border-color: var(--accent); }
+
+
+/* ═══════════════════════ 一期新增 ═══════════════════════
+   入场统一：元素进入视口（amount 0.5）时加 .is-in，只加一次。
+   prefers-reduced-motion: reduce 时不加动画，元素本身就是最终态。
+   正文文字不参与任何动画；clip-path 只裁切、不位移。 */
+
+/* ① h2 关卡牌：左侧 4px 括号 + STAGE n 实心小牌（解码出现） */
+.prose-post h2.stage { position: relative; padding-left: 20px; }
+.stage::before,
+.stage::after { content: ""; position: absolute; left: 0; background: var(--line); }
+.stage::before { top: 0; bottom: 0; width: 4px; transform-origin: top; }
+.stage::after { bottom: 0; width: 12px; height: 4px; transform-origin: left; }
+.stage-tag {
+  display: block; width: fit-content; margin: 0 0 8px -16px; padding: 0 8px;
+  background: var(--accent); color: var(--accent-ink);
+  font-size: 12px; line-height: 20px; letter-spacing: 0;
+}
+.stage-t { display: block; }
+
+/* h3：8px 方块前缀，不编号 */
+.prose-post h3::before {
+  content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 12px;
+  vertical-align: 0.2em; background: currentColor;
+}
+
+/* ② 血条刻度：4px 竖线穿过血条，下方挂一个 12px 的关卡点；读过点亮为 --gold */
+.rb-tick {
+  position: absolute; top: 0; left: calc(2px + (100% - 4px) * var(--at));
+  width: 4px; height: 12px; margin-left: -2px; background: var(--line);
+}
+.rb-tick .m {
+  position: absolute; top: 12px; left: -4px; width: 12px; height: 12px;
+  border: 2px solid var(--line); background: var(--surface);
+}
+.rb-tick.is-lit .m { background: var(--gold); }
+.rb-tick .fl { position: absolute; inset: 0; background: var(--star); opacity: 0; }
+.rb-tick s {
+  position: absolute; top: 16px; left: 0; width: 4px; height: 4px; background: var(--gold); opacity: 0;
+}
+.rb-tick s:nth-of-type(1) { --dx: -1; --dy: -1; }
+.rb-tick s:nth-of-type(2) { --dx: 1; --dy: -1; }
+.rb-tick s:nth-of-type(3) { --dx: -1; --dy: 1; }
+.rb-tick s:nth-of-type(4) { --dx: 1; --dy: 1; }
+
+/* ③ 代码块：终端窗口。外层 .px-win，标题条 TERMINAL + 语言 + 复制；屏幕用 --screen（昼夜都是深底） */
+.prose-post .term { padding: 12px; margin-bottom: 12px; }
+.term .px-win-bar { margin: -12px -12px 12px; padding: 0 0 0 20px; min-height: 40px; }
+.term-lang { padding: 0 4px; border: 2px solid currentColor; line-height: 16px; }
+.term-copy {
+  align-self: stretch; display: inline-flex; align-items: center; gap: 8px;
+  min-width: 88px; justify-content: center; padding: 0 16px;
+  border-left: 2px solid currentColor; color: var(--bg); text-transform: uppercase;
+}
+.term-copy:hover { background: var(--accent); color: var(--accent-ink); }
+.term-copy:focus-visible { outline-offset: -4px; }
+.term-copy.is-done { background: var(--gold); color: var(--screen); }
+.term-copy:disabled { opacity: 0.45; cursor: not-allowed; }
+.term-body { position: relative; overflow: hidden; }
+.prose-post .term pre {
+  margin: 0; border: 0; background: var(--screen); color: #e1e4e8;
+  padding: 16px 20px;
+}
+.term-scan { position: absolute; inset: 0; pointer-events: none; transform: translateY(100%); }
+.term-scan::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--screen-ink); opacity: 0.6; }
+/* shiki github-dark 的颜色（Astro 默认主题，现状如此，这里只为还原；不是新 token） */
+.k { color: #f97583; } .s { color: #9ecbff; } .f { color: #b392f0; } .c { color: #79b8ff; }
+
+/* ④ 列表：无序 6px --accent 方块，有序用像素字序号 */
+.prose-post ul > li, .prose-post ol > li { position: relative; padding-left: 24px; }
+.prose-post ul > li::before {
+  content: ""; position: absolute; left: 4px; top: 11px; width: 6px; height: 6px; background: var(--accent);
+}
+.prose-post ol { counter-reset: n; }
+.prose-post ol > li { counter-increment: n; padding-left: 32px; }
+.prose-post ol > li::before {
+  content: counter(n, decimal-leading-zero); position: absolute; left: 0; top: 4px;
+  font-family: var(--font-pixel); font-size: 12px; line-height: 20px; color: var(--muted);
+  -webkit-font-smoothing: none;
+}
+
+/* ⑤ 引用块：NPC 对话框。头像框 + 文字 + 右下 ▼ */
+.prose-post blockquote.npc {
+  position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; align-items: start;
+  margin-inline: 4px; padding: 16px 20px 20px 16px;
+  background: var(--surface-2); box-shadow: var(--frame); color: var(--ink);
+}
+.npc-face { width: 64px; height: 64px; border: 2px solid var(--line); background: var(--surface); display: grid; place-items: center; }
+.npc-face svg { width: 57px; height: 60px; display: block; }
+.npc p { padding-top: 4px; }
+.npc-more {
+  position: absolute; right: 12px; bottom: 2px;
+  font-family: var(--font-pixel); font-size: 12px; line-height: 20px; color: var(--accent); -webkit-font-smoothing: none;
+}
+@media (max-width: 767px) {
+  .prose-post blockquote.npc { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; padding: 12px 16px 20px 12px; }
+  .npc-face { width: 48px; height: 48px; }
+  .npc-face svg { width: 38px; height: 40px; }
+}
+
+/* ───────── 入场动画（只在 .is-in 时播一次，播完停在最终态） ───────── */
+@media (prefers-reduced-motion: no-preference) {
+  /* ① 括号竖线 200ms 4 格画下来，底脚 80ms 2 格画出；小牌文字解码 480ms（JS） */
+  .stage.is-in::before { animation: stage-bar 200ms steps(4, jump-end) both; }
+  .stage.is-in::after { animation: stage-foot 80ms steps(2, jump-end) 200ms both; }
+  /* ② 关卡点 300ms：第 1 格白闪，火花两格外扩后消失 */
+  .rb-tick.is-flash .fl { animation: tick-fl 300ms steps(1) both; }
+  .rb-tick.is-flash s { animation: tick-spark 300ms steps(1) both; }
+  /* ③ 屏幕内容自上而下扫出 400ms 8 格，扫描线跟着下移 */
+  .term.is-in pre { animation: term-scan 400ms steps(8, jump-end) both; }
+  .term.is-in .term-scan { animation: term-line 400ms steps(8, jump-end) both; }
+  /* ⑤ 对话框从中间往两边展开 240ms 6 格；▼ 再闪 3 下（360ms）后常亮 */
+  .npc.is-in { animation: npc-open 240ms steps(6, jump-end) both; }
+  .npc.is-in .npc-more { animation: npc-more 360ms steps(1) 240ms both; }
+}
+@keyframes stage-bar { from { transform: scaleY(0); } }
+@keyframes stage-foot { from { transform: scaleX(0); } }
+@keyframes tick-fl { 0% { opacity: 1; } 34% { opacity: 0; } }
+@keyframes tick-spark {
+  0% { opacity: 1; translate: calc(var(--dx) * 8px) calc(var(--dy) * 8px); }
+  34% { opacity: 1; translate: calc(var(--dx) * 12px) calc(var(--dy) * 12px); }
+  67% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes term-scan { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes term-line { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@keyframes npc-open { from { clip-path: inset(-4px 50%); } to { clip-path: inset(-4px -4px); } }
+@keyframes npc-more { 0% { opacity: 0; } 16% { opacity: 1; } 33% { opacity: 0; } 50% { opacity: 1; } 66% { opacity: 0; } 83% { opacity: 1; } }

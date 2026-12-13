@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文章页 · 01 整页静态稿</title>
+<script>
+  // ?theme=light 切白天；默认夜晚
+  if (new URLSearchParams(location.search).get('theme') === 'light') document.documentElement.dataset.theme = 'light';
+</script>
+<link rel="stylesheet" href="article.css">
+<style>
+  /* ── 设计稿辅助（不进 src） ── */
+  .hd-ph {
+    position: absolute; top: 20px; left: 50%; translate: -50% 0; width: min(640px, calc(100% - 40px)); height: 88px;
+    display: grid; place-items: center; border: 2px dashed var(--muted); color: var(--muted); text-align: center;
+  }
+  .theme-tag {
+    position: fixed; right: 16px; bottom: 16px; z-index: 70; padding: 4px 8px;
+    background: var(--surface); color: var(--ink); box-shadow: var(--frame);
+  }
+  @media (max-width: 767px) { .theme-tag { display: none; } }
+  .pt { padding-top: 128px; }
+  .main-grid { margin-top: 32px; gap: 24px; }
+  @media (min-width: 1024px) { .main-grid { display: grid; grid-template-columns: minmax(0, 1fr) 16rem; } .pt { padding-top: 160px; } }
+  .toc { display: none; }
+  @media (min-width: 1024px) { .toc { display: block; } }
+  .h1 { font-size: 24px; }
+  @media (min-width: 768px) { .h1 { font-size: 36px; } }
+  .desc { margin-top: 20px; font-size: 18px; color: var(--muted); }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .note-pin { display: inline-block; margin-left: 8px; padding: 0 6px; border: 2px dashed var(--gold); color: var(--gold); font-family: var(--font-pixel); font-size: 12px; line-height: 16px; vertical-align: 2px; -webkit-font-smoothing: none; }
+  [data-theme="light"] .note-pin { border-color: var(--line); color: var(--ink); }
+
+  /* 样张区 */
+  .sheet { margin-top: 96px; }
+  .sheet-h { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-top: 48px; }
+  .sheet-h h2 { font-size: 24px; }
+  .sheet-h h2::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 12px; vertical-align: 0.2em; background: var(--accent); }
+  .cmp { display: grid; gap: 24px; margin-top: 20px; }
+  @media (min-width: 768px) { .cmp { grid-template-columns: 1fr 1fr; } }
+  .cmp .px-win > .prose-post > h2:first-child { margin-top: 0; }
+  .cap { margin-top: 16px; font-size: 14px; line-height: 1.7; color: var(--muted); }
+  .cap b { color: var(--ink); font-weight: 600; }
+  .states { display: flex; flex-wrap: wrap; gap: 24px 32px; margin-top: 20px; align-items: flex-start; }
+  .states figure { display: grid; gap: 8px; justify-items: start; }
+  .states figcaption { font-family: var(--font-pixel); font-size: 12px; line-height: 16px; color: var(--muted); -webkit-font-smoothing: none; }
+  .bar-only { width: 300px; }
+  .bar-only .px-win-bar { margin: 0; }
+  .term-copy.is-hover { background: var(--accent); color: var(--accent-ink); }
+  .term-copy.is-focus { outline: 4px solid var(--gold); outline-offset: -4px; }
+  .tick-zoom { position: relative; width: 40px; height: 32px; transform: scale(3); transform-origin: 0 0; margin: 0 80px 64px 0; }
+  .tick-zoom .bar { position: absolute; inset: 0 0 auto 0; height: 12px; padding: 2px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--surface); border-bottom: 4px solid var(--line); }
+  .tick-zoom .bar i { background: var(--accent); opacity: 0.2; }
+  .tick-zoom .bar i.on { opacity: 1; }
+  .tick-zoom.flash .fl { opacity: 1; }
+  .tick-zoom.flash s { opacity: 1; translate: calc(var(--dx) * 8px) calc(var(--dy) * 8px); }
+  table.spec { width: 100%; margin-top: 20px; border-collapse: collapse; background: var(--surface); font-size: 14px; line-height: 1.6; }
+  table.spec th, table.spec td { border: 2px solid var(--muted); padding: 6px 10px; text-align: left; vertical-align: top; }
+  table.spec th { font-family: var(--font-pixel); font-weight: 400; font-size: 12px; background: var(--surface-2); -webkit-font-smoothing: none; }
+  table.spec code { font-family: var(--font-mono); font-size: 12px; }
+  .tbl-scroll { overflow-x: auto; }
+
+  /* h2 备选 B：计分牌（小牌和标题同一行，下方虚线从左往右画出） */
+  .prose-post h2.stage-b { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-bottom: 12px; }
+  .stage-b .stage-tag { margin: 0; }
+  .stage-b::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: repeating-linear-gradient(to right, var(--line) 0 8px, transparent 8px 16px); transform-origin: left; }
+</style>
+</head>
+<body>
+<a class="theme-tag label" data-theme-link href="?theme=light">夜晚 · 默认 → 切白天</a>
+
+<!-- ② 阅读血条：20 格 + 每个 h2 一个刻度（--at = 该 h2 的阅读进度）；此稿示意读到 STAGE 2 -->
+<div class="reading-bar" aria-hidden="true">
+  <i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i>
+  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+  <b class="rb-tick is-lit" style="--at:0.14"><span class="m"><span class="fl"></span></span><s></s><s></s><s></s><s></s></b>
+  <b class="rb-tick is-lit" style="--at:0.27"><span class="m"><span class="fl"></span></span><s></s><s></s><s></s><s></s></b>
+  <b class="rb-tick" style="--at:0.43"><span class="m"><span class="fl"></span></span><s></s><s></s><s></s><s></s></b>
+  <b class="rb-tick" style="--at:0.6"><span class="m"><span class="fl"></span></span><s></s><s></s><s></s><s></s></b>
+  <b class="rb-tick" style="--at:0.73"><span class="m"><span class="fl"></span></span><s></s><s></s><s></s><s></s></b>
+  <b class="rb-tick" style="--at:0.88"><span class="m"><span class="fl"></span></span><s></s><s></s><s></s><s></s></b>
+</div>
+
+<div style="position:relative">
+  <div class="hd-ph label">HEADER · 手柄导航（沿用现状，本稿从略）</div>
+</div>
+
+<div class="wrap pt">
+  <a href="#" class="btn btn-ghost">← 全部文章</a>
+
+  <div class="main-grid">
+    <div class="px-win" style="min-width:0">
+      <header>
+        <div class="px-win-bar">
+          <span>LOG · 项目时间 <time datetime="2026-05-08">2026.05.08</time></span>
+          <span>5 MIN</span>
+        </div>
+        <ul class="tags" aria-label="标签">
+          <li><span class="label tag text-accent" style="text-transform:none">Web3</span></li>
+          <li><span class="label tag text-muted" style="text-transform:none">viem</span></li>
+          <li><span class="label tag text-muted" style="text-transform:none">稳定性</span></li>
+        </ul>
+        <h1 class="h1">公共 RPC 不可靠：给 DApp 配多节点 fallback</h1>
+        <p class="desc">一个节点挂了页面就白屏？用 viem 的 fallback transport 把读写分开兜底。</p>
+        <p class="label text-muted" style="margin-top:20px">写于 <time datetime="2026-12-10">2026.12.10</time>，上面的日期是这件事在项目里做完的时间</p>
+      </header>
+      <div class="px-divider" style="margin:40px 0"></div>
+
+      <article class="prose-post">
+        <p>VORAN 上线前压测时发现一个问题：页面偶尔所有余额都显示 0，过几秒又好了。查下来是 BSC 的公共 RPC 节点在限流，请求返回了 429。</p>
+
+        <!-- ⑤ 引用块示例（原文是普通段落，这里借来演示） -->
+        <blockquote class="npc">
+          <span class="npc-face" aria-hidden="true"><svg viewBox="5 7 19 20" shape-rendering="crispEdges"><path d="M17 8h3v1h-3zM21 8h3v1h-3zM16 9h1v1h-1zM20 9h1v1h-1zM24 9h1v1h-1zM16 10h1v1h-1zM19 10h2v1h-2zM23 10h1v1h-1zM16 11h1v1h-1zM19 11h2v1h-2zM23 11h1v1h-1zM0 12h18v1h-18zM19 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM25 12h4v1h-4zM0 13h1v1h-1zM16 13h2v1h-2zM19 13h1v1h-1zM21 13h1v1h-1zM23 13h2v1h-2zM29 13h1v1h-1zM0 14h1v1h-1zM16 14h8v1h-8zM30 14h1v1h-1zM0 15h1v1h-1zM16 15h1v1h-1zM22 15h2v1h-2zM31 15h1v1h-1zM0 16h1v1h-1zM23 16h1v1h-1zM28 16h3v1h-3zM0 17h1v1h-1zM23 17h1v1h-1zM27 17h2v1h-2zM0 18h1v1h-1zM23 18h1v1h-1zM29 18h1v1h-1zM0 19h1v1h-1zM21 19h1v1h-1zM23 19h2v1h-2zM30 19h1v1h-1zM0 20h1v1h-1zM23 20h1v1h-1zM25 20h5v1h-5zM0 21h1v1h-1zM23 21h1v1h-1zM0 22h1v1h-1zM16 22h1v1h-1zM23 22h1v1h-1zM25 22h3v1h-3zM0 23h1v1h-1zM16 23h1v1h-1zM22 23h1v1h-1zM24 23h1v1h-1zM28 23h1v1h-1zM0 24h17v1h-17zM21 24h1v1h-1zM23 24h1v1h-1zM26 24h2v1h-2zM3 25h1v1h-1zM6 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM14 25h1v1h-1zM16 25h3v1h-3zM21 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM2 26h1v1h-1zM4 26h2v1h-2zM7 26h1v1h-1zM9 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM19 26h2v1h-2zM22 26h1v1h-1zM25 26h3v1h-3zM1 27h1v1h-1zM3 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM16 27h1v1h-1zM18 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM5 28h1v1h-1zM7 28h1v1h-1zM16 28h1v1h-1zM18 28h1v1h-1zM21 28h1v1h-1zM23 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM5 29h1v1h-1zM7 29h1v1h-1zM16 29h1v1h-1zM18 29h1v1h-1zM21 29h1v1h-1zM23 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM5 30h1v1h-1zM7 30h1v1h-1zM16 30h1v1h-1zM18 30h1v1h-1zM21 30h1v1h-1zM23 30h1v1h-1zM1 31h1v1h-1zM6 31h1v1h-1zM17 31h1v1h-1zM22 31h1v1h-1z" style="fill:var(--hb-outline)"/><path d="M17 9h3v1h-3zM21 9h3v1h-3zM17 10h2v1h-2zM21 10h2v1h-2zM17 11h2v1h-2zM21 11h2v1h-2zM3 15h4v1h-4z" style="fill:var(--star)"/><path d="M18 12h1v1h-1zM22 12h1v1h-1zM18 13h1v1h-1zM22 13h1v1h-1zM25 13h4v1h-4zM24 14h2v1h-2zM28 14h2v1h-2zM17 15h5v1h-5zM24 15h7v1h-7zM17 16h3v1h-3zM22 16h1v1h-1zM24 16h4v1h-4zM17 17h4v1h-4zM22 17h1v1h-1zM24 17h3v1h-3zM17 18h6v1h-6zM24 18h5v1h-5zM16 19h3v1h-3zM20 19h1v1h-1zM22 19h1v1h-1zM16 20h7v1h-7zM16 21h7v1h-7zM17 22h5v1h-5zM17 23h4v1h-4zM25 23h3v1h-3zM24 24h2v1h-2zM4 25h2v1h-2zM9 25h1v1h-1zM15 25h1v1h-1zM19 25h2v1h-2zM25 25h3v1h-3zM3 26h1v1h-1zM8 26h1v1h-1zM16 26h1v1h-1zM21 26h1v1h-1zM2 27h1v1h-1zM7 27h1v1h-1zM17 27h1v1h-1zM22 27h1v1h-1zM1 28h1v1h-1zM6 28h1v1h-1zM17 28h1v1h-1zM22 28h1v1h-1zM1 29h1v1h-1zM6 29h1v1h-1zM17 29h1v1h-1zM22 29h1v1h-1zM1 30h1v1h-1zM6 30h1v1h-1zM17 30h1v1h-1zM22 30h1v1h-1z" style="fill:var(--accent)"/><path d="M1 13h1v1h-1zM15 13h1v1h-1zM1 23h1v1h-1zM15 23h1v1h-1z" style="fill:var(--muted)"/><path d="M2 13h13v1h-13zM1 14h1v1h-1zM3 14h2v1h-2zM6 14h2v1h-2zM9 14h2v1h-2zM12 14h2v1h-2zM15 14h1v1h-1zM1 15h1v1h-1zM9 15h2v1h-2zM12 15h2v1h-2zM15 15h1v1h-1zM1 16h1v1h-1zM9 16h2v1h-2zM12 16h2v1h-2zM1 17h1v1h-1zM9 17h2v1h-2zM12 17h2v1h-2zM1 18h1v1h-1zM9 18h2v1h-2zM12 18h2v1h-2zM1 19h1v1h-1zM3 19h2v1h-2zM6 19h2v1h-2zM9 19h2v1h-2zM12 19h2v1h-2zM1 20h1v1h-1zM3 20h2v1h-2zM6 20h2v1h-2zM9 20h2v1h-2zM12 20h2v1h-2zM1 21h1v1h-1zM3 21h2v1h-2zM6 21h2v1h-2zM9 21h2v1h-2zM12 21h2v1h-2zM1 22h1v1h-1zM3 22h2v1h-2zM6 22h2v1h-2zM9 22h2v1h-2zM12 22h2v1h-2zM15 22h1v1h-1z" style="fill:var(--coin-face)"/><path d="M2 14h1v1h-1zM5 14h1v1h-1zM8 14h1v1h-1zM11 14h1v1h-1zM14 14h1v1h-1zM2 15h1v1h-1zM8 15h1v1h-1zM11 15h1v1h-1zM14 15h1v1h-1zM2 16h1v1h-1zM8 16h1v1h-1zM11 16h1v1h-1zM14 16h1v1h-1zM2 17h1v1h-1zM8 17h1v1h-1zM11 17h1v1h-1zM14 17h1v1h-1zM2 18h1v1h-1zM8 18h1v1h-1zM11 18h1v1h-1zM14 18h1v1h-1zM2 19h1v1h-1zM5 19h1v1h-1zM8 19h1v1h-1zM11 19h1v1h-1zM2 20h1v1h-1zM5 20h1v1h-1zM8 20h1v1h-1zM11 20h1v1h-1zM2 21h1v1h-1zM5 21h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM2 22h1v1h-1zM5 22h1v1h-1zM8 22h1v1h-1zM11 22h1v1h-1zM14 22h1v1h-1zM2 23h13v1h-13z" style="fill:var(--hb-box-g)"/><path d="M26 14h2v1h-2zM20 16h2v1h-2zM21 17h1v1h-1zM19 19h1v1h-1z" style="fill:var(--hb-red-hi)"/><path d="M7 15h1v1h-1zM7 16h1v1h-1zM7 17h1v1h-1zM7 18h1v1h-1z" style="fill:var(--hb-box-b)"/><path d="M3 16h4v1h-4zM3 17h4v1h-4zM3 18h4v1h-4z" style="fill:var(--warm)"/><path d="M15 16h2v1h-2zM15 17h2v1h-2zM15 18h2v1h-2zM14 19h2v1h-2zM14 20h2v1h-2zM14 21h2v1h-2z" style="fill:var(--screen)"/><path d="M25 19h5v1h-5zM22 22h1v1h-1zM21 23h1v1h-1zM17 24h4v1h-4z" style="fill:var(--hb-accent-shade)"/></svg></span>
+          <p>DApp 的所有链上数据都要经过 RPC 节点。只配一个节点，它就是单点。</p>
+          <span class="npc-more" aria-hidden="true">▼</span>
+        </blockquote>
+
+        <!-- ① h2 关卡牌（定稿 A：括号牌） -->
+        <h2 class="stage" id="s1"><span class="stage-tag" aria-hidden="true">STAGE 1</span><span class="stage-t">读和写走的不是一条路</span></h2>
+        <p>先分清两件事：</p>
+        <!-- ④ 无序列表 -->
+        <ul>
+          <li><strong>写操作</strong>（发交易）默认走用户钱包里配置的 RPC，前端管不着</li>
+          <li><strong>读操作</strong>（查余额、查额度、读合约状态、等交易回执）走的是你在 wagmi 里配的 transport</li>
+        </ul>
+        <p>用户看到的「页面数据出不来」，几乎都是读操作的问题。这部分完全可以自己兜底。</p>
+
+        <h2 class="stage" id="s2"><span class="stage-tag" aria-hidden="true">STAGE 2</span><span class="stage-t">fallback transport</span></h2>
+        <p>viem 提供了 <code>fallback</code>，传一组 transport，前面的失败了自动换下一个：</p>
+
+        <!-- ③ 终端窗口 -->
+        <figure class="px-win term">
+          <div class="px-win-bar">
+            <span>TERMINAL</span>
+            <span class="term-lang">TS</span>
+            <button type="button" class="term-copy" aria-label="复制代码">COPY</button>
+          </div>
+          <div class="term-body">
+<pre><code><span class="k">import</span> { fallback, http } <span class="k">from</span> <span class="s">'viem'</span>;
+<span class="k">import</span> { bsc } <span class="k">from</span> <span class="s">'viem/chains'</span>;
+
+<span class="k">const</span> <span class="c">transports</span> <span class="k">=</span> {
+  [bsc.<span class="c">id</span>]: <span class="f">fallback</span>([
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed1.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed2.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed3.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed4.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc.publicnode.com'</span>),
+  ]),
+};</code></pre>
+            <span class="term-scan" aria-hidden="true"></span>
+          </div>
+        </figure>
+
+        <p>把它交给 wagmi 的配置，所有 <code>useReadContract</code>、<code>useBalance</code>、<code>waitForTransactionReceipt</code> 都会自动享受到重试。</p>
+
+        <h2 class="stage" id="s3"><span class="stage-tag" aria-hidden="true">STAGE 3</span><span class="stage-t">几个要调的参数</span></h2>
+        <p><strong>超时。</strong> <code>http()</code> 默认的超时比较长，一个半死不活的节点会让用户等很久才切走。读请求给 5 秒左右比较合适：</p>
+        <figure class="px-win term">
+          <div class="px-win-bar">
+            <span>TERMINAL</span>
+            <span class="term-lang">TS</span>
+            <button type="button" class="term-copy" aria-label="复制代码">COPY</button>
+          </div>
+          <div class="term-body">
+<pre><code><span class="f">http</span>(url, { timeout: <span class="c">5_000</span> })</code></pre>
+            <span class="term-scan" aria-hidden="true"></span>
+          </div>
+        </figure>
+        <p><strong>排序。</strong> <code>fallback</code> 可以开启 <code>rank</code>，它会定期探测各节点的延迟和稳定性，把好的排到前面。节点多、质量参差时值得开；只有两三个差不多的节点时不用开，探测本身也是请求。</p>
+        <p><strong>批量。</strong> <code>http(url, { batch: true })</code> 会把同一时刻发出的多个请求合并成一个 JSON-RPC 批量请求，能明显降低被限流的概率。首页一次要读十几个合约值的时候效果很好。</p>
+
+        <h2 class="stage" id="s4"><span class="stage-tag" aria-hidden="true">STAGE 4</span><span class="stage-t">节点从哪来</span></h2>
+        <ul>
+          <li>官方公共节点：免费，有限流，适合兜底</li>
+          <li>第三方公共节点：同上，换个机房</li>
+          <li>付费节点：稳定，但 key 写在前端等于公开，要在服务商后台限制来源域名</li>
+        </ul>
+        <p>我的排法是付费节点放第一位，公共节点跟在后面。付费节点额度用完或者出故障时，用户无感知地降级到公共节点。</p>
+
+        <h2 class="stage" id="s5"><span class="stage-tag" aria-hidden="true">STAGE 5</span><span class="stage-t">兜不住的情况</span></h2>
+        <p><strong>所有节点都挂了。</strong> 很少见，但要有个体面的表现：数据位显示占位符加一个重试按钮，不要显示 0。余额显示 0 会吓到人。</p>
+        <p><strong>节点数据不同步。</strong> 不同节点的区块高度可能差一两个块。刚发完交易就去读状态，有可能读到的是旧值。等回执的时候带上确认数，或者读完发现没变就过一两秒再读一次。</p>
+        <p><strong>用户钱包的 RPC 有问题。</strong> 发交易失败且报的是网络错误时，提示用户检查钱包的网络设置，这一段前端代码改不了。</p>
+
+        <h2 class="stage" id="s6"><span class="stage-tag" aria-hidden="true">STAGE 6</span><span class="stage-t">顺手做的事</span></h2>
+        <p>把合约读取的错误统一接到一个地方，区分「合约 revert」和「网络错误」。前者是业务问题，要告诉用户原因；后者只需要一句「网络繁忙，请重试」。两种混在一起显示，用户和你自己排查起来都费劲。</p>
+      </article>
+    </div>
+
+    <nav class="toc px-win" aria-label="目录">
+      <p class="px-win-bar"><span>MAP</span></p>
+      <ul>
+        <li><a href="#s1">读和写走的不是一条路</a></li>
+        <li><a href="#s2" class="is-active">fallback transport</a></li>
+        <li><a href="#s3">几个要调的参数</a></li>
+        <li><a href="#s4">节点从哪来</a></li>
+        <li><a href="#s5">兜不住的情况</a></li>
+        <li><a href="#s6">顺手做的事</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <section class="px-win" style="margin-top:48px" aria-label="存档点">
+    <p class="px-win-bar"><span>SAVE POINT</span></p>
+    <p class="font-pixel" style="display:flex;align-items:center;gap:12px;font-size:24px">
+      <svg class="text-gold" width="24" height="24" viewBox="0 0 8 8" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true" style="flex:none"><rect x="0" y="0" width="7" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="2" y="1" width="3" height="1"/><rect x="6" y="1" width="2" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="2" y="2" width="3" height="1"/><rect x="6" y="2" width="2" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="6" y="3" width="2" height="1"/><rect x="0" y="4" width="8" height="1"/><rect x="0" y="5" width="2" height="1"/><rect x="6" y="5" width="2" height="1"/><rect x="0" y="6" width="2" height="1"/><rect x="6" y="6" width="2" height="1"/><rect x="0" y="7" width="8" height="1"/></svg>GAME SAVED · 读完了
+    </p>
+    <nav style="margin-top:24px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))" aria-label="上下篇">
+      <a href="#" class="save-link"><p class="label text-accent">← 上一篇</p><p class="font-pixel" style="margin-top:8px;font-size:24px">小程序里没有 EventSource，AI 流式对话怎么做</p></a>
+      <a href="#" class="save-link" style="text-align:right"><p class="label text-accent">下一篇 →</p><p class="font-pixel" style="margin-top:8px;font-size:24px">把 AI 认出的 K 线形态画到图上</p></a>
+    </nav>
+  </section>
+
+  <!-- ═════════ 样张：状态、对比、规格（不属于页面，给开发和定稿用） ═════════ -->
+  <section class="sheet">
+    <p class="label text-muted">ARTICLE · PHASE 1 · SPEC SHEET</p>
+
+    <div class="sheet-h"><h2>① h2 关卡牌 · 两种画法</h2><span class="label text-muted">上面整页用的是 A</span></div>
+    <div class="cmp">
+      <div class="px-win">
+        <p class="px-win-bar"><span>A · 括号牌</span><span>定稿推荐</span></p>
+        <div class="prose-post"><h2 class="stage" style="margin-top:0"><span class="stage-tag">STAGE 3</span><span class="stage-t">几个要调的参数</span></h2><p>超时、排序、批量，三个参数各管一件事。</p></div>
+        <p class="cap"><b>左侧 4px 括号</b>（竖线 + 12px 底脚）把小牌和标题框成一块，像关卡入口的门框。竖线 200ms 往下画、底脚 80ms 补齐。标题另起一行，长标题换行不受影响，手机上也稳。</p>
+      </div>
+      <div class="px-win">
+        <p class="px-win-bar"><span>B · 计分牌</span><span>备选</span></p>
+        <div class="prose-post"><h2 class="stage-b" style="margin-top:0"><span class="stage-tag">STAGE 3</span><span class="stage-t">几个要调的参数</span></h2><p>超时、排序、批量，三个参数各管一件事。</p></div>
+        <p class="cap"><b>小牌和标题同一行</b>，下面一条 4px 虚线（同 <code>.px-divider</code>）从左往右 8 格画出。更省竖向空间，但虚线和正文上方的分割线重复，长标题折行时小牌会单独挂在第一行。</p>
+      </div>
+    </div>
+    <div class="cmp">
+      <div class="px-win">
+        <p class="px-win-bar"><span>h3 · 方块前缀</span><span>本文没有 h3，借参数名示意</span></p>
+        <div class="prose-post"><h3 style="margin-top:0">超时</h3><p><code>http()</code> 默认的超时比较长，读请求给 5 秒左右比较合适。</p></div>
+      </div>
+      <div class="px-win">
+        <p class="px-win-bar"><span>④ 有序列表 · 像素字序号</span><span>本文没有 ol，借三个参数示意</span></p>
+        <div class="prose-post"><ol><li><strong>超时</strong>：读请求给 5 秒左右</li><li><strong>排序</strong>：节点多、质量参差时开 <code>rank</code></li><li><strong>批量</strong>：<code>batch: true</code> 合并同一时刻的请求</li></ol></div>
+      </div>
+    </div>
+
+    <div class="sheet-h"><h2>③ 终端标题条 · 复制按钮状态</h2><span class="label text-muted">按钮高 40px，常显（不再靠悬浮出现）</span></div>
+    <div class="states">
+      <figure><div class="bar-only"><div class="px-win-bar term" style="padding:0 0 0 20px;min-height:40px"><span>TERMINAL</span><span class="term-lang">TS</span><button type="button" class="term-copy" tabindex="-1">COPY</button></div></div><figcaption>默认</figcaption></figure>
+      <figure><div class="bar-only"><div class="px-win-bar term" style="padding:0 0 0 20px;min-height:40px"><span>TERMINAL</span><span class="term-lang">TS</span><button type="button" class="term-copy is-hover" tabindex="-1">COPY</button></div></div><figcaption>悬浮 · --accent 底</figcaption></figure>
+      <figure><div class="bar-only"><div class="px-win-bar term" style="padding:0 0 0 20px;min-height:40px"><span>TERMINAL</span><span class="term-lang">TS</span><button type="button" class="term-copy is-focus" tabindex="-1">COPY</button></div></div><figcaption>键盘聚焦 · 4px --gold 内描边</figcaption></figure>
+      <figure><div class="bar-only"><div class="px-win-bar term" style="padding:0 0 0 20px;min-height:40px"><span>TERMINAL</span><span class="term-lang">TS</span><button type="button" class="term-copy is-done" tabindex="-1">COPIED</button></div></div><figcaption>已复制 · --gold 底，1.5s 后复原</figcaption></figure>
+      <figure><div class="bar-only"><div class="px-win-bar term" style="padding:0 0 0 20px;min-height:40px"><span>TERMINAL</span><span class="term-lang">TS</span><button type="button" class="term-copy" disabled>COPY</button></div></div><figcaption>不可用 · 剪贴板 API 不在时</figcaption></figure>
+    </div>
+
+    <div class="sheet-h"><h2>② 血条关卡刻度 · 3 倍放大</h2><span class="label text-muted">实际 4px 竖线 + 12px 关卡点</span></div>
+    <div class="states">
+      <figure><div class="tick-zoom"><div class="bar"><i class="on"></i><i></i><i></i></div><b class="rb-tick" style="--at:0.5"><span class="m"><span class="fl"></span></span><s></s><s></s><s></s><s></s></b></div><figcaption>未读 · --surface 底</figcaption></figure>
+      <figure><div class="tick-zoom flash"><div class="bar"><i class="on"></i><i class="on"></i><i></i></div><b class="rb-tick is-lit" style="--at:0.5"><span class="m"><span class="fl"></span></span><s></s><s></s><s></s><s></s></b></div><figcaption>刚读过 · 白闪 + 火花</figcaption></figure>
+      <figure><div class="tick-zoom"><div class="bar"><i class="on"></i><i class="on"></i><i></i></div><b class="rb-tick is-lit" style="--at:0.5"><span class="m"><span class="fl"></span></span><s></s><s></s><s></s><s></s></b></div><figcaption>已读 · --gold 底</figcaption></figure>
+    </div>
+
+    <div class="sheet-h"><h2>规格</h2><span class="label text-muted">尺寸、用色、动效</span></div>
+    <div class="tbl-scroll">
+    <table class="spec">
+      <tr><th>元素</th><th>尺寸</th><th>用色</th><th>入场动效</th></tr>
+      <tr><td>① h2 关卡牌</td><td>标题 24px 像素字（不变），左内边距 20px；括号竖线 4px，底脚 12×4；小牌 12px 像素字、行高 20px、左右 8px，离标题 8px</td><td>括号 <code>--line</code>；小牌 <code>--accent</code> 底 <code>--accent-ink</code> 字</td><td>竖线 200ms steps(4)，底脚 80ms steps(2) 延迟 200ms；小牌 <code>data-decode</code> 480ms（现有 1100ms，需支持按元素传时长）。合计 480ms</td></tr>
+      <tr><td>h3</td><td>8×8 方块，距文字 12px</td><td><code>currentColor</code>（即 <code>--warm</code>）</td><td>无</td></tr>
+      <tr><td>② 血条刻度</td><td>竖线 4×12 穿过血条；关卡点 12×12（2px 边 + 8×8 芯），挂在血条下沿；火花 4×4</td><td>竖线、边 <code>--line</code>；未读 <code>--surface</code>；已读 <code>--gold</code>；白闪 <code>--star</code></td><td>点亮时 300ms steps(1)：第 1 格白闪，火花 8px→12px 外扩，第 3 格消失。只在第一次越过时播</td></tr>
+      <tr><td>③ 终端窗口</td><td><code>.px-win</code> 内边距改 12px；标题条最低 40px；语言名 2px 框；复制按钮 ≥88×40</td><td>标题条 <code>--line</code> 底 <code>--bg</code> 字；屏幕 <code>--screen</code>；扫描线 <code>--screen-ink</code> 0.6；悬浮 <code>--accent</code>；已复制 <code>--gold</code> 底 <code>--screen</code> 字</td><td>屏幕内容 <code>clip-path</code> 自上而下 400ms steps(8)，扫描线同步下移，播完移出</td></tr>
+      <tr><td>④ 列表</td><td>无序：6×6 方块，左 4px、上 11px（和首行文字居中），文字缩进 24px；有序：12px 像素字两位序号，文字缩进 32px</td><td>方块 <code>--accent</code>；序号 <code>--muted</code></td><td>无</td></tr>
+      <tr><td>⑤ NPC 对话框</td><td>桌面头像框 64×64（小港头像 3 倍），手机 48×48（2 倍）；框内边距 16/20/20/16；▼ 12px 像素字</td><td>框 <code>--surface-2</code> 底 + <code>--frame</code>；头像框 2px <code>--line</code>、<code>--surface</code> 底；正文 <code>--ink</code>；▼ <code>--accent</code></td><td>展开 240ms steps(6)（<code>clip-path</code> 从中线往两边）；▼ 随后闪 3 下 360ms steps(1)，停在常亮。合计 600ms</td></tr>
+    </table>
+    </div>
+  </section>
+
+  <div style="margin-top:40px;padding-bottom:80px"><a href="#" class="btn btn-ghost">回到文章列表</a></div>
+</div>
+
+<script>
+  const light = document.documentElement.dataset.theme === 'light';
+  const t = document.querySelector('[data-theme-link]');
+  t.textContent = light ? '白天 · data-theme="light" → 切夜晚' : '夜晚 · 默认 → 切白天';
+  t.href = light ? '?' : '?theme=light';
+</script>
+</body>
+</html>

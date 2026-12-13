@@ -5,6 +5,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Button from '../../components/Button.astro';
 import Tag from '../../components/Tag.astro';
 import PixelIcon from '../../components/PixelIcon.astro';
+import Xiaogang from '../../components/Xiaogang.astro';
 
 export async function getStaticPaths() {
   const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
@@ -50,6 +51,7 @@ const written = fmt(data.written);
         <article class="prose-post">
           <Content />
         </article>
+        <template data-npc-face><Xiaogang variant="avatar" /></template>
       </div>
       {
         toc.length > 0 && (
@@ -117,9 +119,6 @@ const written = fmt(data.written);
     border-left-color: var(--accent);
     color: var(--accent);
   }
-  .prose-post pre {
-    position: relative;
-  }
   .save-link {
     padding: 12px;
     border: 2px solid var(--line);
@@ -127,32 +126,5 @@ const written = fmt(data.written);
   }
   .save-link:hover {
     border-color: var(--accent);
-  }
-  .code-copy {
-    position: absolute;
-    top: 0.5rem;
-    right: 0.5rem;
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border: 2px solid var(--line);
-    background: var(--surface);
-    color: var(--muted);
-    opacity: 0;
-  }
-  .prose-post pre:hover .code-copy,
-  .code-copy:focus-visible,
-  .code-copy.is-done {
-    opacity: 1;
-  }
-  .code-copy:hover,
-  .code-copy.is-done {
-    color: var(--accent);
-  }
-  @media (hover: none) {
-    .code-copy {
-      opacity: 1;
-    }
   }
 </style>

@@ -896,11 +896,9 @@ a:focus-visible > .link-u::after {
 .prose-post ol {
   padding-left: 1.4em;
 }
-.prose-post ul {
-  list-style: square;
-}
+.prose-post ul,
 .prose-post ol {
-  list-style: decimal;
+  list-style: none;
 }
 .prose-post li + li {
   margin-top: 0.4em;
@@ -919,7 +917,7 @@ a:focus-visible > .link-u::after {
   overflow-x: auto;
   padding: 1rem 1.25rem;
   border: 2px solid var(--line);
-  background: var(--surface-2) !important;
+  background: var(--surface-2);
   font-family: var(--font-mono);
   font-size: 0.875rem;
   line-height: 1.7;
@@ -2080,4 +2078,132 @@ html.theme-vt::view-transition-new(root) {
   .game-panel h2 {
     font-size: 12px;
   }
+}
+
+/* ═══════════════════════ 一期新增 ═══════════════════════
+   入场统一：元素进入视口（amount 0.5）时加 .is-in，只加一次。
+   prefers-reduced-motion: reduce 时不加动画，元素本身就是最终态。
+   正文文字不参与任何动画；clip-path 只裁切、不位移。 */
+
+/* ① h2 关卡牌：左侧 4px 括号 + STAGE n 实心小牌（解码出现） */
+.prose-post h2.stage { position: relative; padding-left: 20px; }
+.stage::before,
+.stage::after { content: ""; position: absolute; left: 0; background: var(--line); }
+.stage::before { top: 0; bottom: 0; width: 4px; transform-origin: top; }
+.stage::after { bottom: 0; width: 12px; height: 4px; transform-origin: left; }
+.stage-tag {
+  display: block; width: fit-content; margin: 0 0 8px -16px; padding: 0 8px;
+  background: var(--accent); color: var(--accent-ink);
+  font-size: 12px; line-height: 20px; letter-spacing: 0;
+}
+.stage-t { display: block; }
+
+/* h3：8px 方块前缀，不编号 */
+.prose-post h3::before {
+  content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 12px;
+  vertical-align: 0.2em; background: currentColor;
+}
+
+/* ② 血条刻度：4px 竖线穿过血条，下方挂一个 12px 的关卡点；读过点亮为 --gold */
+.rb-tick {
+  position: absolute; top: 0; left: calc(2px + (100% - 4px) * var(--at));
+  width: 4px; height: 12px; margin-left: -2px; background: var(--line);
+}
+.rb-tick .m {
+  position: absolute; top: 12px; left: -4px; width: 12px; height: 12px;
+  border: 2px solid var(--line); background: var(--surface);
+}
+.rb-tick.is-lit .m { background: var(--gold); }
+.rb-tick .fl { position: absolute; inset: 0; background: var(--star); opacity: 0; }
+.rb-tick s {
+  position: absolute; top: 16px; left: 0; width: 4px; height: 4px; background: var(--gold); opacity: 0;
+}
+.rb-tick s:nth-of-type(1) { --dx: -1; --dy: -1; }
+.rb-tick s:nth-of-type(2) { --dx: 1; --dy: -1; }
+.rb-tick s:nth-of-type(3) { --dx: -1; --dy: 1; }
+.rb-tick s:nth-of-type(4) { --dx: 1; --dy: 1; }
+
+/* ③ 代码块：终端窗口。外层 .px-win，标题条 TERMINAL + 语言 + 复制；屏幕用 --screen（昼夜都是深底） */
+.prose-post .term { padding: 12px; margin-bottom: 12px; }
+.term .px-win-bar { margin: -12px -12px 12px; padding: 0 0 0 20px; min-height: 40px; }
+.term-lang { padding: 0 4px; border: 2px solid currentColor; line-height: 16px; }
+.term-copy {
+  align-self: stretch; display: inline-flex; align-items: center; gap: 8px;
+  min-width: 88px; justify-content: center; padding: 0 16px;
+  border-left: 2px solid currentColor; color: var(--bg); text-transform: uppercase;
+}
+.term-copy:hover { background: var(--accent); color: var(--accent-ink); }
+.term-copy:focus-visible { outline-offset: -4px; }
+.term-copy.is-done { background: var(--gold); color: var(--screen); }
+.term-copy:disabled { opacity: 0.45; cursor: not-allowed; }
+.term-body { position: relative; overflow: hidden; }
+.prose-post .term pre {
+  margin: 0; border: 0; background: var(--screen) !important;
+  padding: 16px 20px;
+}
+.term-scan { position: absolute; inset: 0; pointer-events: none; transform: translateY(100%); }
+.term-scan::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--screen-ink); opacity: 0.6; }
+
+/* ④ 列表：无序 6px --accent 方块，有序用像素字序号 */
+.prose-post ul > li, .prose-post ol > li { position: relative; padding-left: 24px; }
+.prose-post ul > li::before {
+  content: ""; position: absolute; left: 4px; top: 11px; width: 6px; height: 6px; background: var(--accent);
+}
+.prose-post ol { counter-reset: n; }
+.prose-post ol > li { counter-increment: n; padding-left: 32px; }
+.prose-post ol > li::before {
+  content: counter(n, decimal-leading-zero); position: absolute; left: 0; top: 4px;
+  font-family: var(--font-pixel); font-size: 12px; line-height: 20px; color: var(--muted);
+  -webkit-font-smoothing: none;
+}
+
+/* ⑤ 引用块：NPC 对话框。头像框 + 文字 + 右下 ▼ */
+.prose-post blockquote.npc {
+  position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; align-items: start;
+  margin-inline: 4px; padding: 16px 20px 20px 16px;
+  background: var(--surface-2); box-shadow: var(--frame); color: var(--ink);
+}
+.npc-face { width: 64px; height: 64px; border: 2px solid var(--line); background: var(--surface); display: grid; place-items: center; }
+.npc-face svg { width: 57px; height: 60px; }
+.npc p { padding-top: 4px; }
+.npc-more {
+  position: absolute; right: 12px; bottom: 2px;
+  font-family: var(--font-pixel); font-size: 12px; line-height: 20px; color: var(--accent); -webkit-font-smoothing: none;
+}
+@media (max-width: 767px) {
+  .prose-post blockquote.npc { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; padding: 12px 16px 20px 12px; }
+  .npc-face { width: 48px; height: 48px; }
+  .npc-face svg { width: 38px; height: 40px; }
+}
+
+/* ───────── 入场动画（只在 .is-in 时播一次，播完停在最终态） ───────── */
+@media (prefers-reduced-motion: no-preference) {
+  /* ① 括号竖线 200ms 4 格画下来，底脚 80ms 2 格画出；小牌文字解码 480ms（JS） */
+  .stage.is-in::before { animation: stage-bar 200ms steps(4, jump-end) both; }
+  .stage.is-in::after { animation: stage-foot 80ms steps(2, jump-end) 200ms both; }
+  /* ② 关卡点 300ms：第 1 格白闪，火花两格外扩后消失 */
+  .rb-tick.is-flash .fl { animation: tick-fl 300ms steps(1) both; }
+  .rb-tick.is-flash s { animation: tick-spark 300ms steps(1) both; }
+  /* ③ 屏幕内容自上而下扫出 400ms 8 格，扫描线跟着下移 */
+  .term.is-in pre { animation: term-scan 400ms steps(8, jump-end) both; }
+  .term.is-in .term-scan { animation: term-line 400ms steps(8, jump-end) both; }
+  /* ⑤ 对话框从中间往两边展开 240ms 6 格；▼ 再闪 3 下（360ms）后常亮 */
+  .npc.is-in { animation: npc-open 240ms steps(6, jump-end) both; }
+  .npc.is-in .npc-more { animation: npc-more 360ms steps(1) 240ms both; }
+}
+@keyframes stage-bar { from { transform: scaleY(0); } }
+@keyframes stage-foot { from { transform: scaleX(0); } }
+@keyframes tick-fl { 0% { opacity: 1; } 34% { opacity: 0; } }
+@keyframes tick-spark {
+  0% { opacity: 1; translate: calc(var(--dx) * 8px) calc(var(--dy) * 8px); }
+  34% { opacity: 1; translate: calc(var(--dx) * 12px) calc(var(--dy) * 12px); }
+  67% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes term-scan { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes term-line { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@keyframes npc-open { from { clip-path: inset(-4px 50%); } to { clip-path: inset(-4px -4px); } }
+@keyframes npc-more { 0% { opacity: 0; } 16% { opacity: 1; } 33% { opacity: 0; } 50% { opacity: 1; } 66% { opacity: 0; } 83% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .rb-tick { display: none; }
 }
