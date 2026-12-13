@@ -1,0 +1,68 @@
+---
+interface Props {
+  items: { n: string; id: string; title: string }[];
+}
+const { items } = Astro.props;
+---
+
+<nav aria-label="章节导航" data-section-nav>
+  {
+    items.map((it) => (
+      <a href={`#${it.id}`} data-stage-link={it.n} aria-label={`跳到 ${it.n} ${it.title}`}>
+        <span class="label sn-num" aria-hidden="true">{it.n}</span>
+        <span class="sn-dot" aria-hidden="true"></span>
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  [data-section-nav] {
+    display: none;
+    position: fixed;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 50;
+    flex-direction: column;
+  }
+  @media (min-width: 1360px) {
+    [data-section-nav] {
+      display: flex;
+    }
+  }
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    width: 40px;
+    height: 40px;
+    position: relative;
+    color: var(--line);
+  }
+  .sn-dot {
+    width: 12px;
+    height: 12px;
+    margin-right: 14px;
+    border: 2px solid var(--line);
+    background: var(--bg);
+  }
+  .sn-num {
+    position: absolute;
+    right: 40px;
+    opacity: 0;
+  }
+  a:hover .sn-num,
+  a:focus-visible .sn-num,
+  a[aria-current='true'] .sn-num {
+    opacity: 1;
+  }
+  a[aria-current='true'] .sn-dot {
+    background: var(--gold);
+  }
+  a:focus-visible {
+    outline: 2px solid var(--line);
+    outline-offset: -2px;
+  }
+</style>

@@ -9,6 +9,7 @@ import PostList from '../components/PostList.astro';
 import PixelIcon from '../components/PixelIcon.astro';
 import Xiaogang from '../components/Xiaogang.astro';
 import Coin from '../components/Coin.astro';
+import SectionNav from '../components/SectionNav.astro';
 import { askSuggestions } from '../data/ask';
 import { site, stats, strengths, skills, marquee, experience } from '../data/site';
 
@@ -25,6 +26,15 @@ const hudIcons = ['heart', 'coin', 'chain', 'chip'] as const;
 <BaseLayout title={site.title} description={site.description}>
   <Xiaogang variant="player" />
   <Coin variant="dock" />
+  <SectionNav
+    items={[
+      { n: '01', id: 'about', title: '我擅长什么' },
+      { n: '02', id: 'stack', title: '技术栈' },
+      { n: '03', id: 'experience', title: '工作经历' },
+      { n: '04', id: 'projects', title: '精选项目' },
+      ...(posts.length > 0 ? [{ n: '05', id: 'writing', title: '最新文章' }] : []),
+    ]}
+  />
   <!-- Hero：桌面内容收在左侧约 57%，右边留给场景和小港；手机顶部留 180px 场景带 -->
   <section class="home-pass relative flex min-h-[100svh] items-start pt-[288px] pb-8 md:pt-40" aria-labelledby="hero-title">
     <div class="wrap home-pass relative">
@@ -97,7 +107,7 @@ const hudIcons = ['heart', 'coin', 'chain', 'chip'] as const;
   </section>
 
   <!-- 01 About -->
-  <section class="home-pass section wrap" aria-label="关于我">
+  <section id="about" data-stage="01" class="home-pass section wrap scroll-mt-24" aria-label="关于我">
     <SectionHeading index="01" label="ABOUT" icon="star" title="我擅长什么" />
     <div class="grid gap-6 md:grid-cols-2" data-stagger>
       {
@@ -117,7 +127,7 @@ const hudIcons = ['heart', 'coin', 'chain', 'chip'] as const;
   </section>
 
   <!-- 02 Stack -->
-  <section class="home-pass section" aria-label="技能">
+  <section id="stack" data-stage="02" class="home-pass section scroll-mt-24" aria-label="技能">
     <div class="home-pass wrap">
       <SectionHeading index="02" label="STACK" icon="chip" title="技术栈" />
       <div class="grid gap-6 lg:grid-cols-3" data-stagger>
@@ -158,7 +168,7 @@ const hudIcons = ['heart', 'coin', 'chain', 'chip'] as const;
   </section>
 
   <!-- 03 Experience -->
-  <section class="home-pass section wrap" aria-label="工作经历">
+  <section id="experience" data-stage="03" class="home-pass section wrap scroll-mt-24" aria-label="工作经历">
     <SectionHeading index="03" label="EXPERIENCE" icon="flag" title="工作经历" />
     <div class="px-win">
       <ol class="relative space-y-12 pl-8 md:pl-10" data-timeline>
@@ -180,7 +190,7 @@ const hudIcons = ['heart', 'coin', 'chain', 'chip'] as const;
   </section>
 
   <!-- 04 Projects -->
-  <section id="projects" class="section wrap scroll-mt-24" aria-label="精选项目">
+  <section id="projects" data-stage="04" class="section wrap scroll-mt-24" aria-label="精选项目">
     <SectionHeading index="04" label="PROJECTS" icon="key" title="精选项目">
       <a href={url('/projects')} class="btn btn-ghost" data-ripple>全部项目 →</a>
     </SectionHeading>
@@ -192,7 +202,7 @@ const hudIcons = ['heart', 'coin', 'chain', 'chip'] as const;
   <!-- 05 Writing -->
   {
     posts.length > 0 && (
-      <section class="home-pass section wrap" aria-label="最新文章">
+      <section id="writing" data-stage="05" class="home-pass section wrap scroll-mt-24" aria-label="最新文章">
         <SectionHeading index="05" label="WRITING" icon="scroll" title="最新文章">
           <a href={url('/blog')} class="btn btn-ghost" data-ripple>全部文章 →</a>
         </SectionHeading>

@@ -22,6 +22,7 @@ import { initCollection } from './collection';
 import { initCredits } from './credits';
 import { initGame404 } from './game404';
 import { initAttract } from './attract';
+import { initSectionNav } from './section-nav';
 
 document.addEventListener('astro:page-load', () => {
   // 挂在 document / window 上的监听，模块内部各自只绑一次
@@ -36,6 +37,7 @@ document.addEventListener('astro:page-load', () => {
   initHarbor();
   initXiaogang();
   initDissolve();
+  initSectionNav();
   // 依赖页面元素的效果，每次换页重新扫描
   initReveal();
   initDecode();
