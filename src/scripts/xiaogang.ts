@@ -19,6 +19,8 @@ const BODY_R = 62;
 const STEP = 4; // 高出脚底不到 4px 的平台不挡路
 const SUPPORT = 8; // 重心超出平台边缘不到 8px 还能站住，再出去就掉下
 const GRAVITY = 2200; // px/s²
+const SPAWN_MIN = 64; // 出生点：地面段可走范围至少这么宽才考虑，见 doc/09 第一节「出生点」
+const SPAWN_PAD = 32; // 出生点：离可走区间两头至少留这么多
 
 let el: HTMLButtonElement | null = null;
 let tag: HTMLElement | null = null;
@@ -290,6 +292,54 @@ function loop(ts: number) {
   render();
 }
 
+function spawnX(): number {
+  if (!el) return -1;
+  const want = viewW() * 0.72 - 32;
+  const ps = plats().filter((q) => q.h > STEP).sort((a, b) => a.x0 - b.x0);
+  const segs: [number, number][] = []; // 每段地面上小港 x 的可取区间
+  let left = 0;
+  let first = true;
+  for (const p of [...ps, null]) {
+    const lo = first ? EDGE : left - BODY_L;
+    const hi = p ? p.x0 - BODY_R : maxX();
+    if (hi > lo) segs.push([lo, hi]);
+    if (p) left = Math.max(left, p.x1);
+    first = false;
+  }
+  // 首屏窗口、按钮盖住的位置不能出生（小港层级在它们下面，点不到）
+  const er = el.getBoundingClientRect();
+  const boxes = [...document.querySelectorAll('.px-win, .btn')]
+    .map((n) => n.getBoundingClientRect())
+    .filter((r) => r.width > 0 && r.height > 0 && r.top < er.bottom && r.bottom > er.top);
+  const covered = (cx: number) => boxes.some((r) => r.left < cx + er.width && r.right > cx);
+  const pick = (lo: number, hi: number) => {
+    let best: number | null = null;
+    for (let cx = lo; cx <= hi; cx += 4) {
+      if (!covered(cx) && (best === null || Math.abs(cx - want) < Math.abs(best - want))) best = cx;
+    }
+    return best;
+  };
+  let best: number | null = null;
+  for (const [lo, hi] of segs) {
+    if (hi - lo < SPAWN_MIN) continue;
+    const v = pick(lo + SPAWN_PAD, hi - SPAWN_PAD);
+    if (v !== null && (best === null || Math.abs(v - want) < Math.abs(best - want))) best = v;
+  }
+  if (best !== null) return Math.round(best);
+  // 都不行：不被盖住的地面里取可走范围最大一段的中点
+  let widest = 0;
+  for (const [lo, hi] of segs) {
+    for (let a = lo; a <= hi; ) {
+      if (covered(a)) { a += 4; continue; }
+      let b = a;
+      while (b + 4 <= hi && !covered(b + 4)) b += 4;
+      if (b - a > widest) { widest = b - a; best = (a + b) / 2; }
+      a = b + 4;
+    }
+  }
+  return best === null ? -1 : Math.round(best);
+}
+
 function layout() {
   if (!el) return;
   if (isMobile()) {
@@ -297,14 +347,18 @@ function layout() {
     setX(12);
   } else {
     h = floorAt(x + 32, h); // 平台位置随视口变了，脚下没有了就落到下面
-    if (!placed) {
+    if (!placed && plats().length > 0) {
       placed = true;
-      x = Math.round(viewW() * 0.72 - 32);
-      // 出生点压在平台上就往左挪到平台跟前，不能卡进去
-      for (let i = 0; i < 10; i++) {
-        const p = plats().find((q) => q.x1 > x + BODY_L && q.x0 < x + BODY_R);
-        if (!p) break;
-        x = p.x0 - BODY_R - 1;
+      const sx = spawnX();
+      if (sx >= 0) x = sx;
+      else {
+        x = Math.round(viewW() * 0.72 - 32);
+        // 出生点压在平台上就往左挪到平台跟前，不能卡进去
+        for (let i = 0; i < 10; i++) {
+          const p = plats().find((q) => q.x1 > x + BODY_L && q.x0 < x + BODY_R);
+          if (!p) break;
+          x = p.x0 - BODY_R - 1;
+        }
       }
     }
     setX(x);
