@@ -1,5 +1,6 @@
 import { reducedMotion } from './env';
 import { watchDockCoin } from './dock-coin';
+import { getPlatforms } from './harbor';
 
 // 小港（07 第三节）：待机 / 走 / 跳，加一个键盘和手柄可以接管的操控模式。
 // 帧切换全靠 CSS 的 data-state，这里只管位置、朝向和状态。
@@ -8,8 +9,16 @@ const SNAP = 2; // 位移对齐到 2px（2 倍小港的 1 个像素）
 const PAD_STEP = 64; // 手柄方向键点一下走多远
 const RM_STEP = 32; // reduced-motion 下按一下方向键跳多远
 const EDGE = 4;
-const JUMP_MS = 500;
+const JUMP_MS = 600;
 const HIDE_MS = 1200;
+// 跳跃轨迹和 Xiaogang.astro 的 xg-jump 一致（steps 逐格，单位是小港的格，2 倍显示 1 格 = 2px）：最高 24 格
+const JUMP_OFF = [[0.15, 0], [0.3, 9], [0.45, 18], [0.7, 24], [0.85, 18], [1, 9]];
+const JUMP_DRIFT = 140; // 贴着平台起跳时往平台方向借的水平速度，保证两层的短窗口里能落上去
+const BODY_L = 2; // 身体碰撞盒：小港 64px 宽，钳子和尾巴各留 2px
+const BODY_R = 62;
+const STEP = 4; // 高出脚底不到 4px 的平台不挡路
+const SUPPORT = 8; // 重心超出平台边缘不到 8px 还能站住，再出去就掉下
+const GRAVITY = 2200; // px/s²
 
 let el: HTMLButtonElement | null = null;
 let tag: HTMLElement | null = null;
@@ -18,6 +27,13 @@ let dir = 1;
 let hold = 0; // 键盘按住的方向
 let target: number | null = null; // 手柄或闲逛给的目标位置
 let jumping = false;
+let jumpT0 = 0;
+let jumpH0 = 0;
+let jumpPrevH = 0;
+let drift = 0; // 起跳时贴着平台，跳的过程中往平台方向漂
+let h = 0; // 脚底距码头顶面的高度（站在平台上时 > 0）
+let falling = false;
+let vy = 0;
 let hiding = false; // 缩进壳里：键盘按住 ↓ 或手柄点一下 1.2 秒
 let hideTimer = 0;
 let control = false;
@@ -33,10 +49,44 @@ const viewW = () => document.documentElement.clientWidth;
 const maxX = () => Math.max(EDGE, viewW() - (el?.offsetWidth ?? 64) - EDGE);
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
+function place() {
+  if (el) el.style.translate = `${Math.round(x / SNAP) * SNAP}px ${-Math.round(h / SNAP) * SNAP}px`;
+}
+
 function setX(v: number) {
   x = isMobile() ? 12 : clamp(v, EDGE, maxX());
-  if (el) el.style.translate = `${Math.round(x / SNAP) * SNAP}px 0`;
+  place();
 }
+
+// 平台（harbor.ts 算好的视口像素）：手机上没有
+const plats = () => (isMobile() ? [] : getPlatforms());
+const xs = () => (el ? el.offsetWidth / 32 : 2);
+const jumpOff = (k: number) => (JUMP_OFF.find(([end]) => k < end)?.[1] ?? 0) * xs();
+// 当前脚底高度：站立高度加上跳跃抛起的部分
+const feetH = () => h + (jumping ? jumpOff((performance.now() - jumpT0) / JUMP_MS) : 0);
+// 脚下能站住的最高平台顶面（不高过 below）；没有就是码头面 0
+function floorAt(cx: number, below: number) {
+  let f = 0;
+  for (const p of plats()) if (cx >= p.x0 - SUPPORT && cx <= p.x1 + SUPPORT && p.h <= below + STEP && p.h > f) f = p.h;
+  return f;
+}
+// 水平移动被比脚底高的平台挡住：停在跟前
+function blockX(from: number, to: number) {
+  const H = feetH();
+  for (const p of plats()) {
+    if (p.h <= H + STEP) continue;
+    if (to > from) {
+      const edge = p.x0 - BODY_R;
+      if (from <= edge && to > edge) to = edge;
+    } else if (to < from) {
+      const edge = p.x1 - BODY_L;
+      if (from >= edge && to < edge) to = edge;
+    }
+  }
+  return to;
+}
+// 往 d 方向有没有被平台顶住
+const blockedBy = (d: number) => Math.abs(blockX(x, x + d * 2) - x) < 0.5;
 
 function setDir(d: number) {
   if (d && d !== dir) {
@@ -49,28 +99,81 @@ function moving() {
   if (hiding) return false;
   const d = hold || (target !== null ? Math.sign(target - x) : 0);
   if (!d) return false;
-  return !((d > 0 && x >= maxX()) || (d < 0 && x <= EDGE));
+  return !((d > 0 && x >= maxX()) || (d < 0 && x <= EDGE)) && !blockedBy(d);
 }
 
 function render() {
   if (!el) return;
-  const s = hiding ? 'hide' : jumping ? 'jump' : moving() ? 'walk' : 'idle';
+  const s = hiding ? 'hide' : jumping || falling ? 'jump' : moving() ? 'walk' : 'idle';
   if (el.getAttribute('data-state') !== s) el.setAttribute('data-state', s);
+  el.toggleAttribute('data-fall', falling && !jumping);
+}
+
+// reduced-motion 下跳一下：面前不远处有够得着的平台就直接站上去，没有过程
+function jumpInstant() {
+  const reach = 24 * xs();
+  const ahead = (p: { x0: number; x1: number; h: number }) => (dir > 0 ? p.x0 - (x + BODY_R) : x + BODY_L - p.x1);
+  const p = plats()
+    .filter((q) => q.h > h + STEP && q.h <= h + reach + STEP && ahead(q) >= -BODY_R && ahead(q) <= RM_STEP)
+    .sort((a, b) => ahead(a) - ahead(b))[0];
+  if (p) {
+    h = p.h;
+    setX((p.x0 + p.x1) / 2 - 32);
+  }
+  unstick();
+  if (el) watchDockCoin(el, 0, true);
+}
+
+// 落地后重心太靠边就往里走几步，站稳在顶面上
+function settleOn(fl: number) {
+  const cx = x + 32;
+  const p = plats().find((q) => q.h === fl && cx >= q.x0 - SUPPORT && cx <= q.x1 + SUPPORT);
+  if (!p) return;
+  const inner = Math.min(12, (p.x1 - p.x0) / 2);
+  if (cx < p.x0 + inner) target = p.x0 + inner - 32;
+  else if (cx > p.x1 - inner) target = p.x1 - inner - 32;
+}
+
+// 不许停在平台占位里面：脚底低于顶面又水平重叠时，够得着的（≤ 单跳高度）且重心在上面就升到顶面，否则推到平台侧边
+function unstick() {
+  if (isMobile() || jumping) return;
+  for (let i = 0; i < 6; i++) {
+    const p = plats().find((q) => q.h > h + STEP && q.x1 > x + BODY_L + 0.5 && q.x0 < x + BODY_R - 0.5);
+    if (!p) return;
+    const cx = x + 32;
+    if (p.h - h <= 24 * xs() && cx >= p.x0 - SUPPORT && cx <= p.x1 + SUPPORT) {
+      h = p.h;
+      falling = false;
+      vy = 0;
+    } else x = cx < (p.x0 + p.x1) / 2 ? p.x0 - BODY_R : p.x1 - BODY_L;
+    place();
+  }
+}
+
+function endJump(land: number) {
+  jumping = false;
+  drift = 0;
+  h = land;
+  place();
+  if (land > 0) settleOn(land);
+  render();
 }
 
 function jump() {
   if (hiding || jumping) return;
-  if (reducedMotion()) {
-    if (el) watchDockCoin(el, 0, true);
-    return;
-  }
+  if (reducedMotion()) return jumpInstant();
+  if (falling) return;
   jumping = true;
+  jumpT0 = performance.now();
+  jumpH0 = jumpPrevH = h;
+  // 贴着平台（脚底比它低、水平间隙不到 16px）起跳，往平台方向借一点水平速度
+  drift = 0;
+  for (const p of plats()) {
+    const gap = dir > 0 ? p.x0 - (x + BODY_R) : x + BODY_L - p.x1;
+    if (p.h > h + STEP && gap >= -2 && gap <= 16) drift = dir;
+  }
   render();
   if (el) watchDockCoin(el, JUMP_MS);
-  window.setTimeout(() => {
-    jumping = false;
-    render();
-  }, JUMP_MS);
 }
 
 function setHide(on: boolean) {
@@ -102,11 +205,19 @@ function exit() {
   render();
 }
 
+// reduced-motion 的一步：被平台挡住就停在跟前；走出平台边缘直接落到下面
+function rmStep(d: number) {
+  setX(blockX(x, x + d * RM_STEP));
+  h = floorAt(x + 32, h);
+  place();
+  unstick();
+}
+
 // 手柄方向键：点一下走一小段（reduced-motion 直接跳变）
 function padStep(d: number) {
   if (hiding) return;
   setDir(d);
-  if (reducedMotion()) setX(x + d * RM_STEP);
+  if (reducedMotion()) rmStep(d);
   else target = clamp(x + d * PAD_STEP, EDGE, maxX());
   render();
 }
@@ -119,35 +230,82 @@ function loop(ts: number) {
   raf = requestAnimationFrame(loop);
   const dt = Math.min(0.1, Math.max(0, (ts - lastTs) / 1000));
   lastTs = ts;
-  if (!control && !isMobile() && target === null && ts >= nextWander) {
-    // 偶尔自己走几步：只在右侧区域里晃
-    const lo = clamp(viewW() * 0.6, EDGE, maxX());
-    const d = Math.random() < 0.5 ? -1 : 1;
-    target = clamp(x + d * (40 + Math.random() * 80), lo, maxX());
+  if (!control && !isMobile() && target === null && !jumping && !falling && h === 0 && ts >= nextWander) {
+    // 偶尔自己走几步：只在右侧区域里晃；被平台挡住就转身，转身也走不动就先停着
+    // 已经在右侧区域左边（比如站在木箱左侧）就放开到屏幕左端，不然左右都走不动会一直停着
+    const lo0 = clamp(viewW() * 0.6, EDGE, maxX());
+    const lo = x < lo0 ? EDGE : lo0;
+    let d = Math.random() < 0.5 ? -1 : 1;
+    const len = 40 + Math.random() * 80;
+    let t = blockX(x, clamp(x + d * len, lo, maxX()));
+    if (Math.abs(t - x) < 8) {
+      d = -d;
+      t = blockX(x, clamp(x + d * len, lo, maxX()));
+    }
+    if (Math.abs(t - x) >= 8) target = t;
     nextWander = ts + 3000 + Math.random() * 4000;
   }
-  const d = hiding ? 0 : hold || (target !== null ? Math.sign(target - x) : 0);
+  const d = hiding ? 0 : hold || (target !== null ? Math.sign(target - x) : 0) || drift;
   if (d) {
     setDir(d);
-    const next = x + d * SPEED * dt;
+    const sp = !hold && target === null ? JUMP_DRIFT : SPEED;
+    const next = blockX(x, x + d * sp * dt);
+    const stopped = next === x && blockedBy(d);
     if (hold === 0 && target !== null && (d > 0 ? next >= target : next <= target)) {
       setX(target);
       target = null;
     } else {
       setX(next);
     }
-    if ((d > 0 && x >= maxX()) || (d < 0 && x <= EDGE)) target = null;
+    if ((d > 0 && x >= maxX()) || (d < 0 && x <= EDGE) || stopped) target = null;
+  }
+  // 竖直方向：跳跃中看有没有落到平台顶面；不在跳就看脚下还有没有支撑
+  if (jumping) {
+    const k = (ts - jumpT0) / JUMP_MS;
+    const H = jumpH0 + jumpOff(Math.min(k, 1));
+    // 跳满落地：落到脚下最高的、不高于上一帧脚底的平台（起跳 32 → 目标 44 时下降段最低 50，从不经过 44，不能退回起跳高度）
+    if (k >= 1) endJump(Math.max(jumpH0, floorAt(x + 32, jumpPrevH)));
+    else {
+      if (H < jumpPrevH) {
+        const fl = floorAt(x + 32, jumpPrevH);
+        if (fl > 0 && fl >= H) endJump(fl);
+      }
+      jumpPrevH = H;
+    }
+  }
+  if (!jumping && !isMobile()) {
+    const fl = floorAt(x + 32, h);
+    if (h > fl) {
+      falling = true;
+      vy += GRAVITY * dt;
+      h = Math.max(fl, h - vy * dt);
+      place();
+    }
+    if (falling && h <= fl) {
+      falling = false;
+      vy = 0;
+    }
+    unstick();
   }
   render();
 }
 
 function layout() {
   if (!el) return;
-  if (isMobile()) setX(12);
-  else {
+  if (isMobile()) {
+    h = 0;
+    setX(12);
+  } else {
+    h = floorAt(x + 32, h); // 平台位置随视口变了，脚下没有了就落到下面
     if (!placed) {
       placed = true;
       x = Math.round(viewW() * 0.72 - 32);
+      // 出生点压在平台上就往左挪到平台跟前，不能卡进去
+      for (let i = 0; i < 10; i++) {
+        const p = plats().find((q) => q.x1 > x + BODY_L && q.x0 < x + BODY_R);
+        if (!p) break;
+        x = p.x0 - BODY_R - 1;
+      }
     }
     setX(x);
   }
@@ -173,7 +331,7 @@ function bindDocument() {
         if (hiding) return;
         const d = e.key === 'ArrowRight' ? 1 : -1;
         setDir(d);
-        if (reducedMotion()) setX(x + d * RM_STEP);
+        if (reducedMotion()) rmStep(d);
         else hold = d;
         render();
       } else if (e.key === 'ArrowDown') {
@@ -235,6 +393,9 @@ export function initXiaogang(): void {
   hold = 0;
   target = null;
   jumping = false;
+  falling = false;
+  drift = 0;
+  vy = 0;
   hiding = false;
   window.clearTimeout(hideTimer);
   el = document.querySelector<HTMLButtonElement>('[data-xiaogang]');

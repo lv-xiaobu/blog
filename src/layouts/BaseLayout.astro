@@ -4,6 +4,7 @@ import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import HarborBackdrop from '../components/HarborBackdrop.astro';
+import Attract from '../components/Attract.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -46,6 +47,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
       <slot />
     </main>
     <Footer />
+    <Attract />
     <script>
       import '../scripts/index';
     </script>

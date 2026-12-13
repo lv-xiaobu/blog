@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第三期 · 01 码头道具</title>
+<link rel="stylesheet" href="phase3.css">
+<style>
+  .grid { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 20px; align-items: flex-start; }
+  .card { background: var(--surface); outline: 2px solid var(--muted); padding: 16px; display: grid; gap: 10px; align-content: start; }
+  .card h3 { font-size: 12px; line-height: 16px; color: var(--ink); display: flex; justify-content: space-between; gap: 12px; }
+  .card h3 span { color: var(--muted); }
+  .pair { display: flex; gap: 16px; align-items: flex-end; }
+  .pair canvas { display: block; image-rendering: pixelated; outline: 2px solid var(--line); }
+  .x1 { display: grid; gap: 4px; justify-items: start; }
+  .sw { margin-top: 2px; }
+  .sw li { grid-template-columns: 16px 112px 1fr; font-size: 12px; }
+  .sw i { width: 16px; height: 16px; }
+  .frames { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+  .frames figure { margin: 0; display: grid; gap: 4px; justify-items: center; }
+  .live canvas { image-rendering: pixelated; outline: 2px solid var(--line); display: block; }
+  table.spec { border-collapse: collapse; margin-top: 20px; font-size: 14px; line-height: 1.6; width: 100%; background: var(--surface); }
+  table.spec th, table.spec td { border: 2px solid var(--muted); padding: 6px 10px; text-align: left; vertical-align: top; }
+  table.spec th { font-family: var(--font-pixel); font-weight: 400; font-size: 12px; -webkit-font-smoothing: none; color: var(--ink); background: var(--surface-2); }
+  table.spec td { color: var(--ink); }
+  table.spec code { font-family: var(--font-mono); font-size: 12px; }
+</style>
+</head>
+<body class="sheet">
+<!-- 用法：?theme=light 白天。每样道具：左 6 倍（1 格 = 6px），右 1 倍（1 格 = 1px，原始像素）；页面上的实际显示是 4 倍（背景 canvas 1 格 = 4px）。 -->
+<script src="harbor-src.js"></script>
+<script src="crab-src.js"></script>
+<script src="pixels-src.js"></script>
+<script src="dock-props.js"></script>
+<script src="scene3.js"></script>
+<p class="theme-tag" data-note></p>
+<main class="sheet-wrap">
+  <p class="label" style="color:var(--muted)">PHASE 3 · ASSET 01 · DOCK PROPS · dock-props.js</p>
+  <div class="sheet-title"><h1 class="px-shadow">码头道具</h1><span class="label" data-theme-label></span></div>
+  <p class="sheet-sub">画在背景 canvas 的 L5 近景码头层，1 格 = 1 个内部像素（页面上 4px），和系缆桩、木桩同一密度。每样左边 6 倍、右边 1 倍原始像素，底下垫的是码头顶面（描边、亮边、顶面、黄黑警示边），颜色全部从 token 取。</p>
+
+  <div class="sec-h"><h2>平台 · 可以跳上去</h2><span class="label">集装箱 20×11 · 木箱 / 油桶 8×8</span></div>
+  <div class="grid" data-plat></div>
+
+  <div class="sec-h"><h2>装饰 · 不挡路</h2><span class="label">路灯 8×24 · 栏杆救生圈 17×11 · 缆绳卷 12×5</span></div>
+  <div class="grid" data-deco></div>
+
+  <div class="sec-h"><h2>海鸥 · 14×12 · 朝右，朝左镜像</h2><span class="label">站立 2 帧 · 起飞 3 帧 · 飞行 2 帧</span></div>
+  <div class="grid" data-gull></div>
+
+  <div class="sec-h"><h2>尺寸和用色</h2><span class="label">当前主题的取值</span></div>
+  <table class="spec" data-spec></table>
+</main>
+<script>
+  const Q = applyTheme3();
+  const D = window.DOCK_PROPS, H3 = window.HARBOR_SRC;
+  const day = document.documentElement.dataset.theme === 'light';
+  document.querySelector('[data-theme-label]').textContent = day ? 'DAY · 白天' : 'NIGHT · 夜晚';
+  const P = H3.palette();
+  const { BOX, BOX_COLORS } = window.SRC_PIXELS;
+
+  // 垫底：上面是近水面的天色（--sky-low），下面 6 行码头顶面，画法照 harbor.ts drawNear
+  function mini(w, h, draw) {
+    const pad = 3, W = w + pad * 2, foot = h + pad + 1, H = foot + 7;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const c = cv.getContext('2d'), px = H3.pen(c);
+    px(0, 0, W, foot - 1, P.seaFar);
+    px(0, foot - 1, W, 1, P.outline); px(0, foot, W, 1, P.qTopHi); px(0, foot + 1, W, 3, P.qTop);
+    for (let x = 0; x < W; x += 8) { px(x, foot + 4, 4, 2, P.stripe); px(x + 4, foot + 4, 4, 2, P.outline); }
+    px(0, foot + 6, W, 1, P.qFace);
+    draw(c, pad, foot);
+    return cv;
+  }
+  const scaled = (cv, k) => { const e = cv; e.style.width = cv.width * k + 'px'; e.style.height = cv.height * k + 'px'; return e; };
+  function swatches(colors) {
+    const cs = getComputedStyle(document.documentElement);
+    const seen = new Set();
+    return `<ul class="sw">${Object.entries(colors).filter(([, v]) => !seen.has(v) && seen.add(v)).map(([k, v]) => {
+      const role = D.PROP_ROLES[v];
+      const src = role ? `= ${role[day ? 1 : 0]}` : '';
+      return `<li><i style="background:var(${v})"></i><b>${k} ${v}</b><span>${cs.getPropertyValue(v).trim().toUpperCase()} ${src}</span></li>`;
+    }).join('')}</ul>`;
+  }
+  function card(host, title, size, w, h, draw, colors) {
+    const el = document.createElement('figure');
+    el.className = 'card';
+    el.innerHTML = `<h3>${title}<span>${size}</span></h3><div class="pair"></div>${colors ? swatches(colors) : ''}`;
+    const pair = el.querySelector('.pair');
+    pair.append(scaled(mini(w, h, draw), 6));
+    const x1 = document.createElement('div'); x1.className = 'x1';
+    x1.append(scaled(mini(w, h, draw), 1));
+    x1.insertAdjacentHTML('beforeend', '<span class="cap">1×</span>');
+    pair.append(x1);
+    host.append(el);
+  }
+
+  const plat = document.querySelector('[data-plat]');
+  const names = { red: '红', gold: '金', blue: '蓝' };
+  for (const col of ['red', 'gold', 'blue'])
+    card(plat, `集装箱 · 单层 · ${names[col]}`, '20×11', 20, 11, (c, x, f) => D.drawBoxStack(c, x, f, [col]), BOX_COLORS[col]);
+  for (const t of [['red', 'blue'], ['gold', 'red'], ['blue', 'gold']])
+    card(plat, `集装箱 · 两层 · ${names[t[0]]}+${names[t[1]]}`, '20×22', 20, 22, (c, x, f) => D.drawBoxStack(c, x, f, t));
+  card(plat, '木箱', '8×8', 8, 8, (c, x, f) => D.blit(c, D.CRATE, D.CRATE_COLORS, x, f - 8), D.CRATE_COLORS);
+  card(plat, '油桶', '8×8', 8, 8, (c, x, f) => D.blit(c, D.BARREL, D.BARREL_COLORS, x, f - 8), D.BARREL_COLORS);
+  card(plat, '木箱 + 油桶（首页摆法）', '16×8', 16, 8, (c, x, f) => { D.blit(c, D.CRATE, D.CRATE_COLORS, x, f - 8); D.blit(c, D.BARREL, D.BARREL_COLORS, x + 8, f - 8); });
+
+  const deco = document.querySelector('[data-deco]');
+  card(deco, day ? '路灯 · 白天不亮' : '路灯 · 夜晚亮 + 脚下暖光', '8×24 · 光晕 21×13', 22, 26, (c, x, f) => { D.drawLampGlow(c, x + 7, f); D.blit(c, D.LAMP, D.LAMP_COLORS, x + 7, f - 24); }, D.LAMP_COLORS);
+  card(deco, '栏杆 + 救生圈', '17×11', 17, 11, (c, x, f) => D.blit(c, D.RAIL_RING, D.RAIL_COLORS, x, f - 11), D.RAIL_COLORS);
+  card(deco, '一卷缆绳', '12×5', 12, 5, (c, x, f) => D.blit(c, D.COIL, D.COIL_COLORS, x, f - 5), D.COIL_COLORS);
+
+  const gull = document.querySelector('[data-gull]');
+  const gEl = document.createElement('figure');
+  gEl.className = 'card';
+  gEl.innerHTML = `<h3>7 帧 · 6×<span>stand 落在码头顶面那一行上</span></h3><div class="frames"></div><h3 style="margin-top:8px">1×<span></span></h3><div class="frames" data-g1></div>${swatches(D.GULL_COLORS)}`;
+  const lbl = { stand1: '站立 1', stand2: '站立 2 · 低头', takeoff1: '起飞 1', takeoff2: '起飞 2', takeoff3: '起飞 3', fly1: '飞行 1', fly2: '飞行 2' };
+  for (const k of Object.keys(D.GULL)) {
+    const f = document.createElement('figure');
+    f.append(scaled(mini(14, 12, (c, x, ft) => D.blit(c, D.GULL[k], D.GULL_COLORS, x, ft - 12)), 6));
+    f.insertAdjacentHTML('beforeend', `<span class="cap">${lbl[k]}</span>`);
+    gEl.querySelector('.frames').append(f);
+    gEl.querySelector('[data-g1]').append(scaled(mini(14, 12, (c, x, ft) => D.blit(c, D.GULL[k], D.GULL_COLORS, x, ft - 12)), 1));
+  }
+  gull.append(gEl);
+  // 起飞序列：站立 → 起飞 1–3 → 飞行交替并往右上移（6 倍，动起来）
+  const live = document.createElement('figure');
+  live.className = 'card live';
+  live.innerHTML = `<h3>动起来 · 4×（页面实际大小）<span>站 2.4s → 低头 0.4s → 站 → 起飞 3×100ms → 飞 150ms 交替</span></h3>`;
+  const lc = document.createElement('canvas'); lc.width = 90; lc.height = 40; lc.style.width = '360px'; lc.style.height = '160px';
+  live.append(lc); gull.append(live);
+  const seq = [['stand1', 2400, 0, 0], ['stand2', 400, 0, 0], ['stand1', 1200, 0, 0], ['takeoff1', 100, 0, 0], ['takeoff2', 100, 0, -1], ['takeoff3', 100, 1, -2]];
+  for (let i = 0; i < 16; i++) seq.push([i % 2 ? 'fly2' : 'fly1', 150, 2 + i * 3, -3 - Math.round(i * 1.4)]);
+  let si = 0;
+  function step() {
+    const c = lc.getContext('2d'), px = H3.pen(c), foot = 33;
+    c.clearRect(0, 0, 90, 40);
+    px(0, 0, 90, foot - 1, P.seaFar);
+    px(0, foot - 1, 90, 1, P.outline); px(0, foot, 90, 1, P.qTopHi); px(0, foot + 1, 90, 3, P.qTop);
+    for (let x = 0; x < 90; x += 8) { px(x, foot + 4, 4, 2, P.stripe); px(x + 4, foot + 4, 4, 2, P.outline); }
+    const [k, ms, dx, dy] = seq[si];
+    D.blit(c, D.GULL[k], D.GULL_COLORS, 8 + dx, foot - 12 + dy);
+    si = (si + 1) % seq.length;
+    setTimeout(step, ms);
+  }
+  step();
+
+  // 尺寸和用色表
+  const cs = getComputedStyle(document.documentElement);
+  const v = (n) => cs.getPropertyValue(n).trim().toUpperCase();
+  const rows = [
+    ['集装箱', '20×11 / 两层 20×22', '描边 --hb-outline；红：--hb-box-r 面、--hb-accent-shade 瓦楞、--hb-red-hi 顶边；金：--box-g-face 面、--hb-box-g 瓦楞、--coin-hi 顶边；蓝：--hb-box-b 面、--box-b-rib 瓦楞、--box-b-hi 顶边', '直接用 src/data/pixels.ts 的 BOX / BOX_COLORS，不重画'],
+    ['木箱', '8×8', '--hb-outline、--hb-wood、--hb-wood-hi', '和木桩同色'],
+    ['油桶', '8×8', '--hb-outline、--hb-box-b、--box-b-hi、--box-b-rib', '和蓝集装箱同一组角色'],
+    ['路灯', '8×24；光晕：灯头半径 5、脚下椭圆 21×5', `--hb-outline、--hb-port-hi 灯杆亮边；灯罩 --lamp-glass（${day ? '白天 = --sky-low' : '夜晚 = --win'}）、灯芯 --lamp-core（${day ? '白天 = --win-alt' : '夜晚 = --star'}）；夜晚光晕 --win 半透明叠加，透明度 0.04 一档量化`, '白天不画光晕'],
+    ['栏杆 + 救生圈', '17×11（圈 9×9）', '--hb-outline、--muted 栏杆、--accent 红段、--prop-white 白段', ''],
+    ['缆绳卷', '12×5', '--hb-outline、--muted（和现有缆绳同色）、--rope-shade 暗圈', ''],
+    ['海鸥', '14×12 × 7 帧', '--hb-outline 描边和翼尖、--prop-white 身体、--muted 翅膀、--coin-face 嘴和脚', '站立帧脚踩最后一行'],
+  ];
+  document.querySelector('[data-spec]').innerHTML = `<tr><th>道具</th><th>尺寸（内部像素）</th><th>用色</th><th>备注</th></tr>` + rows.map((r) => `<tr>${r.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('') +
+    `<tr><th colspan="4">新加的颜色角色（不新增色值）</th></tr>` + Object.entries(D.PROP_ROLES).map(([k, [n, d]]) => `<tr><td><code>${k}</code></td><td>夜晚 ${n}</td><td>白天 ${d}</td><td>当前 ${v(k)}</td></tr>`).join('');
+</script>
+</body>
+</html>

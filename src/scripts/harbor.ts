@@ -1,4 +1,10 @@
 import { reducedMotion } from './env';
+import { BOX, BOX_COLORS } from '../data/pixels';
+import {
+  CRATE, CRATE_COLORS, BARREL, BARREL_COLORS, LAMP, LAMP_COLORS, LAMP_GLASS_CENTER, RAIL_RING, RAIL_COLORS, COIL, COIL_COLORS,
+  GULL, GULL_COLORS, resolveLayout, platsOf, checkGrounds, DESK_LAYOUT, MOBILE_LAYOUT, DEMO_DESK_LAYOUT, DEMO_MOBILE_LAYOUT, BOLLARDS,
+  type Colors, type Grid, type GullFrame, type LayoutItem,
+} from '../data/dock-props';
 
 // 像素海港背景（07 第一节）：内部分辨率 = 视口 / 4，CSS 拉伸并 pixelated。
 // 绘制代码移植自 doc/design/主角/harbor-v3.js，颜色全部读 CSS 变量，没有色值兜底。
@@ -44,6 +50,9 @@ function palette(): Pal {
   const P: Pal = {};
   for (const [k, v] of Object.entries(ROLES)) P[k] = cs.getPropertyValue(v[d]).trim();
   P.day = !!d;
+  // 码头道具的网格直接按变量名取色（昼夜由变量本身切换），一次取齐
+  P.v = {} as Record<string, string>;
+  for (const n of PROP_VARS) P.v[n] = cs.getPropertyValue(n).trim();
   P.dimTop = parseFloat(cs.getPropertyValue('--city-dim-top')) || 0;
   P.dimRest = parseFloat(cs.getPropertyValue('--city-dim-rest')) || 0;
   return P;
@@ -67,7 +76,7 @@ const local = (px: Px, ox: number, oy: number, len: number, flip: boolean): Px =
 // 时间原点偏移：t=0（也是 reduced-motion 定格）时渡轮正在右侧区域；手机上渡轮停在灯塔左边，不和灯塔重叠
 const T0_DESKTOP = 51000;
 const T0_MOBILE = 62000;
-function makeWorld(W: number, H: number, mobile: boolean) {
+function makeWorld(W: number, H: number, mobile: boolean, layout?: LayoutItem[]) {
   const r = mulberry32(20261213);
   const worldW = Math.max(W, 200);
   const T0 = mobile ? T0_MOBILE : T0_DESKTOP;
@@ -104,8 +113,8 @@ function makeWorld(W: number, H: number, mobile: boolean) {
     x += w + 2;
   }
   const cargo = { x: Math.round(worldW * 0.6), len: 52, tiers: Array.from({ length: 10 }, () => 1 + Math.floor(r() * 3)), cols: Array.from({ length: 30 }, () => Math.floor(r() * 4)) };
-  const bollards: number[] = [];
-  for (let x = 14; x < worldW + 40; x += 52 + Math.floor(r() * 12)) bollards.push(x);
+  // 系缆桩改成固定位置（09 第五节）；旧的随机间距循环保留取随机数的次数，星星和云的位置不变
+  for (let x = 14; x < worldW + 40; x += 52 + Math.floor(r() * 12));
   const piles = [{ x: Math.round(worldW * 0.04), hs: [13, 10, 15] }, { x: Math.round(worldW * 0.96), hs: [11, 15] }];
   const stars = Array.from({ length: 70 }, () => ({ x: Math.floor(r() * W), y: Math.floor(r() * L.horizon * 0.72), ph: r() * 6.28, sp: 0.8 + r() * 2, big: r() < 0.1 }));
   const clouds = Array.from({ length: 3 }, (_, i) => ({ x: (W / 3) * i + r() * 20, y: Math.round(L.horizon * (0.12 + r() * 0.3)), w: 18 + Math.floor(r() * 12) }));
@@ -119,7 +128,14 @@ function makeWorld(W: number, H: number, mobile: boolean) {
     tug: { from: 130000, dur: 100000, turn, out },
     gulls: [{ speed: -5, x0: worldW * 0.78, y: Math.round(L.horizon * 0.36) }, { speed: -4.2, x0: worldW * 0.86, y: Math.round(L.horizon * 0.3) }],
   };
-  return { W, H, worldW, baseOX, mobile, T0, ...L, lx, ridge, city, portRight, cranes, stacks, cargo, bollards, piles, stars, clouds, lanes };
+  // 码头道具：手机站在防波堤顶上（屏幕坐标），桌面站在码头顶面（固定位置，不跟视差）
+  const props = placeProps(layout ?? (mobile ? MOBILE_LAYOUT : DESK_LAYOUT), worldW, mobile ? L.bwTop : L.quayTop, mobile ? 0 : baseOX);
+  // 系缆桩（7 格宽）：和任何道具差不到 1 格就跳过这一根，窄屏下也不重叠；缆绳只在两头都留下时才拉
+  const WID: Record<string, number> = { lamp: 8, rail: 17, coil: 12, crate: 8, barrel: 8, box: 20, gull: 14 };
+  const spots = BOLLARDS.map((b) => Math.round(worldW * b.fx) + baseOX);
+  const clear = (x: number) => props.layout.every((it, i) => x + 7 + 1 <= props.xs[i] || x >= props.xs[i] + WID[it.t] + 1);
+  const bollards = BOLLARDS.flatMap((b, i) => (clear(spots[i]) ? [{ x: spots[i] - baseOX, linkTo: b.link && clear(spots[i + 1]) ? spots[i + 1] - baseOX : null }] : []));
+  return { W, H, worldW, baseOX, mobile, T0, ...L, props, lx, ridge, city, portRight, cranes, stacks, cargo, bollards, piles, stars, clouds, lanes };
 }
 // 往返航线：返回 { x, dir, on }；on=false 时不在画面里
 function shuttle(w: any, lane: any, t: any) {
@@ -237,6 +253,160 @@ function buoy(px0: any, P: any, x: any, wl: any, f: any, blink: any) {
 function gull(px: any, P: any, x: any, y: any, f: any) {
   if (f) { px(x, y, 2, 1, P.gull); px(x + 2, y + 1, 1, 1, P.gull); px(x + 3, y, 2, 1, P.gull); }
   else { px(x + 1, y - 1, 1, 1, P.gull); px(x, y, 1, 1, P.gull); px(x + 2, y + 1, 1, 1, P.gull); px(x + 4, y, 1, 1, P.gull); px(x + 3, y - 1, 1, 1, P.gull); }
+}
+
+/* ───────── 码头道具（09 第一节）：摆位、画法、海鸥 ───────── */
+const PROP_TABLES: Colors[] = [CRATE_COLORS, BARREL_COLORS, LAMP_COLORS, RAIL_COLORS, COIL_COLORS, GULL_COLORS, ...Object.values(BOX_COLORS)];
+const PROP_VARS = [...new Set(PROP_TABLES.flatMap((t) => Object.values(t)))];
+const PROP_GRIDS: Record<string, [Grid, Colors]> = {
+  crate: [CRATE, CRATE_COLORS], barrel: [BARREL, BARREL_COLORS], lamp: [LAMP, LAMP_COLORS], rail: [RAIL_RING, RAIL_COLORS], coil: [COIL, COIL_COLORS],
+};
+const GULL_W = 14, GULL_H = 12;
+// 平台：x0 / x1 是内部像素的左右边界，top 是顶面所在行（小港脚踩的那一行）
+export type Plat = { x0: number; x1: number; top: number; tiers: number };
+type GullHome = { id: string; x: number; base: number };
+type Placed = { layout: LayoutItem[]; xs: number[]; plats: Plat[]; coin: { cx: number; top: number } | null; gulls: GullHome[]; foot: number };
+type GullDraw = { frame: GullFrame; x: number; y: number; flip: boolean };
+type GullAt = (g: GullHome) => GullDraw | null;
+
+function placeProps(full: LayoutItem[], worldW: number, foot: number, ox: number): Placed {
+  const r = resolveLayout(full, worldW);
+  const layout = r.layout;
+  const xs = r.xs.map((x) => x + ox);
+  const defs = platsOf(layout, xs);
+  const plats: Plat[] = defs.map((d) => ({ x0: d.x0, x1: d.x1, top: foot - d.h, tiers: d.tiers }));
+  const byId: Record<string, Plat> = {};
+  defs.forEach((d, i) => d.id && (byId[d.id] = plats[i]));
+  // 开发环境下校验：不能有把小港困住的地面（09 第一节）
+  if (import.meta.env.DEV && plats.length)
+    for (const m of checkGrounds(defs.map((d) => ({ x0: d.x0 - ox, x1: d.x1 - ox, h: d.h })), worldW)) console.warn(`[码头布局] worldW=${worldW}：${m}`);
+  let coin: Placed['coin'] = null;
+  const tall = plats.filter((p) => p.tiers === 2).pop();
+  if (tall) coin = { cx: (tall.x0 + tall.x1) / 2, top: tall.top };
+  const gulls: GullHome[] = [];
+  layout.forEach((it, i) => {
+    if (it.t === 'gull') gulls.push({ id: it.id ?? `g${i}`, x: xs[i], base: it.onBox ? byId[it.onBox].top : foot });
+  });
+  return { layout, xs, plats, coin, gulls, foot };
+}
+function blit(c: CanvasRenderingContext2D, P: Pal, grid: Grid, colors: Colors, X: number, Y: number, flip = false) {
+  const w = grid[0].length;
+  grid.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      const ch = row[x];
+      if (ch === '.' || !colors[ch]) continue;
+      c.fillStyle = P.v[colors[ch]];
+      c.fillRect(Math.round(flip ? X + w - 1 - x : X + x), Math.round(Y + y), 1, 1);
+    }
+  });
+}
+// 路灯光晕：同灯塔光晕画法，暖黄半透明叠加，亮度按距离量化；灯头一圈半径 5，脚下一小圈横向 9、纵向 2（白天不画）
+function lampGlow(c: CanvasRenderingContext2D, P: Pal, x: number, foot: number) {
+  if (P.day) return;
+  const cx = x + LAMP_GLASS_CENTER[0], cy = foot - LAMP.length + LAMP_GLASS_CENTER[1];
+  c.save();
+  for (let dy = -5; dy <= 5; dy++)
+    for (let dx = -6; dx <= 6; dx++) {
+      const d = Math.hypot(dx, dy) / 5.6;
+      if (d < 1 && !(Math.abs(dx) <= 2 && dy >= -1 && dy <= 1)) glow(c, Math.round(cx + dx), cy + dy, P.lamp, Math.round((0.5 * (1 - d)) / 0.04) * 0.04);
+    }
+  for (let dy = -2; dy <= 2; dy++)
+    for (let dx = -10; dx <= 10; dx++) {
+      const d = Math.hypot(dx / 10, dy / 2.4);
+      if (d < 1) glow(c, Math.round(cx + dx), foot + 1 + dy, P.lamp, Math.round((0.42 * (1 - d)) / 0.04) * 0.04);
+    }
+  c.restore();
+}
+function paintProps(c: CanvasRenderingContext2D, P: Pal, pl: Placed, gullAt: GullAt | null) {
+  pl.layout.forEach((it, i) => it.t === 'lamp' && lampGlow(c, P, pl.xs[i], pl.foot));
+  c.globalAlpha = 1;
+  pl.layout.forEach((it, i) => {
+    const x = pl.xs[i];
+    if (it.t === 'box') it.tiers!.forEach((col, k) => blit(c, P, BOX, BOX_COLORS[col], x, pl.foot - BOX.length * (k + 1)));
+    else if (it.t === 'gull') {
+      const home = pl.gulls.find((g) => g.x === x && g.id === (it.id ?? `g${i}`));
+      const d = home && gullAt ? gullAt(home) : null;
+      if (d) blit(c, P, GULL[d.frame], GULL_COLORS, d.x, d.y, d.flip);
+    } else {
+      const [g, col] = PROP_GRIDS[it.t];
+      blit(c, P, g, col, x, pl.foot - g.length);
+    }
+  });
+}
+const staticGull: GullAt = (g) => ({ frame: 'stand1', x: g.x, y: g.base - GULL_H, flip: false });
+
+// 海鸥：站立（stand1 停 2.4–4 秒，偶尔啄一下 stand2 0.4 秒）→ 小港进 96px 起飞 3 帧（各 100ms）→ 往远处飞（2 帧各 150ms 交替）
+// → 飞出画面后等 2 秒、小港不在 96px 内才折回，落回原位
+const SCARE_PX = 96;
+const GULL_SPEED = 0.036; // 内部像素 / ms
+type GullSt = { home: GullHome; st: 'stand' | 'takeoff' | 'out' | 'gone' | 'back'; t0: number; dur: number; peck: boolean; flip: boolean; ax: number; ay: number; bx: number; by: number; out: GullDraw | null };
+let gullSts: GullSt[] = [];
+function initGulls(pl: Placed) {
+  gullSts = pl.gulls.map((home) => ({ home, st: 'stand', t0: performance.now(), dur: 2400 + Math.random() * 1600, peck: false, flip: false, ax: 0, ay: 0, bx: 0, by: 0, out: null }));
+}
+const mainGullAt: GullAt = (g) => {
+  const s = gullSts.find((q) => q.home === g);
+  return s ? s.out : staticGull(g);
+};
+function crabCenterPx(): number | null {
+  const r = document.querySelector<HTMLElement>('[data-xiaogang]')?.getBoundingClientRect();
+  return r && r.width ? r.left + r.width / 2 : null;
+}
+function updateGulls(now: number, w: any) {
+  const crab = crabCenterPx();
+  const sx = innerWidth / w.W;
+  for (const s of gullSts) {
+    const h = s.home, hy = h.base - GULL_H;
+    const near = crab !== null && Math.abs(crab - (h.x + GULL_W / 2) * sx) <= SCARE_PX;
+    if (s.st === 'stand') {
+      if (now - s.t0 >= s.dur) {
+        s.peck = !s.peck;
+        s.t0 = now;
+        s.dur = s.peck ? 400 : 2400 + Math.random() * 1600;
+      }
+      s.out = { frame: s.peck ? 'stand2' : 'stand1', x: h.x, y: hy, flip: s.flip };
+      if (near) {
+        const away = crab! < (h.x + GULL_W / 2) * sx ? 1 : -1;
+        s.st = 'takeoff';
+        s.t0 = now;
+        s.flip = away < 0;
+        s.ax = h.x;
+        s.ay = hy;
+        s.bx = away > 0 ? w.W + 20 : -GULL_W - 20;
+        s.by = hy - 30;
+      }
+    } else if (s.st === 'takeoff') {
+      const k = Math.floor((now - s.t0) / 100);
+      if (k >= 3) {
+        s.st = 'out';
+        s.t0 = now;
+        s.dur = Math.hypot(s.bx - s.ax, s.by - s.ay) / GULL_SPEED;
+      } else s.out = { frame: (['takeoff1', 'takeoff2', 'takeoff3'] as const)[k], x: h.x, y: hy, flip: s.flip };
+    }
+    if (s.st === 'out' || s.st === 'back') {
+      const k = Math.min(1, (now - s.t0) / s.dur);
+      const [x0, y0, x1, y1] = s.st === 'out' ? [s.ax, s.ay, s.bx, s.by] : [s.bx, s.by, h.x, hy];
+      s.out = { frame: Math.floor(now / 150) % 2 ? 'fly2' : 'fly1', x: x0 + (x1 - x0) * k, y: y0 + (y1 - y0) * k, flip: x1 < x0 };
+      if (k >= 1) {
+        if (s.st === 'out') {
+          s.st = 'gone';
+          s.t0 = now;
+          s.out = null;
+        } else {
+          s.st = 'stand';
+          s.t0 = now;
+          s.dur = 2400 + Math.random() * 1600;
+          s.flip = x1 < x0;
+          s.peck = false;
+        }
+      }
+    } else if (s.st === 'gone' && now - s.t0 >= 2000 && !near) {
+      // 小港不在附近了才飞回
+      s.st = 'back';
+      s.t0 = now;
+      s.dur = Math.hypot(h.x - s.bx, hy - s.by) / GULL_SPEED;
+    }
+  }
 }
 
 /* ───────── 灯塔（两档大小）+ 连续角度光束 ───────── */
@@ -488,12 +658,17 @@ function drawNear(c: any, w: any, P: any, ox: any) {
     px(0, y, W, 1, P.qJoint);
     for (let x = (ox % 16) - 16 + (row % 2) * 8; x < W; x += 16) px(x, y - 5, 1, 5, P.qJoint);
   }
+}
+
+// 系缆桩和缆绳：固定位置，不跟视差（和道具同一套 ox）
+function drawBollards(c: any, w: any, P: any) {
+  const px = pen(c), { quayTop } = w, ox = w.baseOX;
   const cols: Record<string, string> = { O: P.outline, A: P.accent, S: P.accentShade, H: P.accentHi };
-  w.bollards.forEach((bx: number, i: number) => {
-    const x = bx + ox;
+  w.bollards.forEach((b: { x: number; linkTo: number | null }) => {
+    const x = b.x + ox;
     BOLLARD.forEach((row, y) => [...row].forEach((ch, k) => ch !== '.' && px(x + k, quayTop - 5 + y, 1, 1, cols[ch])));
-    const nx = w.bollards[i + 1];
-    if (nx !== undefined && i % 2 === 0)
+    const nx = b.linkTo;
+    if (nx !== null)
       for (let u = x + 7; u < nx + ox; u++) px(u, quayTop - 3 + Math.round(Math.sin(((u - x - 7) / (nx + ox - x - 7)) * Math.PI) * 3), 1, 1, P.rope);
   });
 }
@@ -502,7 +677,7 @@ function drawNear(c: any, w: any, P: any, ox: any) {
 // frozen = reduced-motion：船停在 t=0 的位置，烟、尾迹、波纹、浪花不动，光束定格在左侧最长的角度
 /* ───────── 整幅 ───────── */
 // frozen = reduced-motion：船停在 t=0 的位置，烟、尾迹、波纹、浪花不动，光束定格在左侧最长的角度
-function render(c: CanvasRenderingContext2D, w: any, P: Pal, t: number, shiftBase: number, frozen: boolean) {
+function render(c: CanvasRenderingContext2D, w: any, P: Pal, t: number, shiftBase: number, frozen: boolean, gullAt: GullAt | null = staticGull) {
   const tt = frozen ? 0 : t;
   const sh = (k: number) => Math.round(w.baseOX - shiftBase * k);
   const ba = frozen ? -1 : beamA(t); // 光束方位，定格在左侧最长
@@ -546,7 +721,9 @@ function render(c: CanvasRenderingContext2D, w: any, P: Pal, t: number, shiftBas
     sailboat(px, P, sbx, w.boatWL, f2);
     buoy(px, P, byx, w.boatWL + 4, 1 - f2, blink);
     drawNear(c, w, P, sh(PX.near));
+    drawBollards(c, w, P);
   }
+  paintProps(c, P, w.props, gullAt);
   // 手机：水面在场景带下沿收住，下面接实底色（2 行棋盘格过渡），文字压在实底上
   if (w.mobile) {
     px(0, w.bandBot + 2, w.W, w.H, P.bg);
@@ -577,7 +754,8 @@ function draw(now: number) {
   const frozen = reducedMotion();
   const shiftBase = scrollProgress() * SCROLL_SHIFT + (frozen ? 0 : mouseX * MOUSE_SHIFT);
   ctx.globalAlpha = 1;
-  render(ctx, world, pal, now, shiftBase, frozen);
+  if (!frozen) updateGulls(now, world);
+  render(ctx, world, pal, now, shiftBase, frozen, mainGullAt);
   ctx.globalAlpha = 1;
   // 压暗遮罩：页顶 dimTop，滚过一屏高度后到 dimRest（06「背景压暗」）
   const k = Math.min(1, scrollY / innerHeight);
@@ -589,6 +767,10 @@ function draw(now: number) {
 }
 
 // 把码头顶面的位置告诉小港：--dock-top 是距视口顶的像素，--dock-bottom 是距视口底的像素
+const COIN_ABOVE = 72;
+export type Platform = { x0: number; x1: number; h: number };
+let platforms: Platform[] = [];
+export const getPlatforms = (): Platform[] => platforms;
 function publishDock() {
   if (!world || !canvas) return;
   const sy = innerHeight / world.H;
@@ -596,6 +778,18 @@ function publishDock() {
   const root = document.documentElement.style;
   root.setProperty('--dock-top', `${Math.round(standRow * sy)}px`);
   root.setProperty('--dock-bottom', `${Math.round((world.H - standRow) * sy)}px`);
+  // 平台：左右边界和顶面高度（距码头顶面的 css 像素），给小港做碰撞；手机上没有可交互的平台
+  const sx = innerWidth / world.W;
+  platforms = world.mobile ? [] : world.props.plats.map((p: Plat) => ({ x0: p.x0 * sx, x1: p.x1 * sx, h: (world.props.foot - p.top) * sy }));
+  // 码头金币：桌面在两层集装箱堆正上方，底边比箱顶高 72px；手机照旧（CSS 里写死）
+  const coin = world.props.coin;
+  if (world.mobile || !coin) {
+    root.removeProperty('--dock-coin-left');
+    root.removeProperty('--dock-coin-bottom');
+  } else {
+    root.setProperty('--dock-coin-left', `${Math.round(coin.cx * sx - 24)}px`);
+    root.setProperty('--dock-coin-bottom', `${Math.round(innerHeight - coin.top * sy + COIN_ABOVE)}px`);
+  }
   window.dispatchEvent(new Event('harbor:layout'));
 }
 
@@ -609,6 +803,7 @@ function build() {
   if (!ctx) return;
   pal = palette();
   world = makeWorld(W, H, innerWidth <= MOBILE_MAX);
+  initGulls(world.props);
   publishDock();
   draw(performance.now());
 }
@@ -668,4 +863,52 @@ export function initHarbor(): void {
     looping = true;
     requestAnimationFrame(tick);
   }
+}
+
+/* ───────── 演示码头（09 第二节）：独立 canvas，复用同一套码头和道具，从第 y0 行往下取景 ───────── */
+export type DemoPlat = Platform & { tiers: number };
+export type DemoScene = {
+  stageH: number; // css 像素
+  footBottom: number; // 码头顶面距舞台底边
+  sx: number;
+  sy: number;
+  plats: DemoPlat[]; // 相对舞台：x0 / x1 是左右边界，h 是距码头顶面的高度
+  draw: (now: number) => void;
+};
+const BAYER16 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+export function createDemoScene(cv: HTMLCanvasElement): DemoScene | null {
+  const W = Math.max(1, Math.ceil(innerWidth / SCALE));
+  const H = Math.max(1, Math.ceil(innerHeight / SCALE));
+  const mob = innerWidth <= MOBILE_MAX;
+  const y0 = Math.max(0, Math.min(mob ? 92 : 140, H - 85));
+  cv.width = W;
+  cv.height = H - y0;
+  const c = cv.getContext('2d');
+  if (!c) return null;
+  // 手机也用桌面那套码头（场景带太矮放不下小港玩）
+  const w = makeWorld(W, H, false, mob ? DEMO_MOBILE_LAYOUT : DEMO_DESK_LAYOUT);
+  let P = palette();
+  let theme = document.documentElement.dataset.theme;
+  const sx = innerWidth / W, sy = innerHeight / H;
+  return {
+    stageH: (H - y0) * sy,
+    footBottom: (H - w.quayTop) * sy,
+    sx,
+    sy,
+    plats: w.props.plats.map((p: Plat) => ({ x0: p.x0 * sx, x1: p.x1 * sx, h: (w.quayTop - p.top) * sy, tiers: p.tiers })),
+    draw(now: number) {
+      if (theme !== document.documentElement.dataset.theme) {
+        theme = document.documentElement.dataset.theme;
+        P = palette();
+      }
+      c.save();
+      c.translate(0, -y0);
+      c.globalAlpha = 1;
+      render(c, w, P, now, 0, false, staticGull);
+      c.restore();
+      c.globalAlpha = 1;
+      // 上沿 4 行棋盘抖动收口，和手机场景带下沿同一做法
+      for (let y = 0; y < 4; y++) for (let x = 0; x < W; x++) if ((BAYER16[(y & 3) * 4 + (x & 3)] + 0.5) / 16 > (y + 1) / 5) c.clearRect(x, y, 1, 1);
+    },
+  };
 }

@@ -62,6 +62,14 @@
   --box-g-face: var(--gold);
   --box-b-rib: var(--bld-far);
   --box-b-hi: var(--warm);
+
+  /* 第三期颜色角色（09 第五节）：路灯、海鸥、缆绳卷、木箱；昼夜取不同的现有 token，不新增色值 */
+  --lamp-glass: var(--win);
+  --lamp-core: var(--star);
+  --prop-white: var(--line);
+  --rope-shade: var(--hb-port-hi);
+  --crate-wood: var(--hb-wood-hi); /* 夜晚比 --hb-wood 亮一档，和码头面区分开 */
+  --crate-hi: var(--muted);
 }
 
 [data-theme="light"] {
@@ -110,6 +118,13 @@
   --box-g-face: var(--sun);
   --box-b-rib: var(--bld-near);
   --box-b-hi: var(--hb-sea-mid);
+
+  --lamp-glass: var(--sky-low); /* 白天灯不亮 */
+  --lamp-core: var(--win-alt);
+  --prop-white: var(--star);
+  --rope-shade: var(--bld-near);
+  --crate-wood: var(--hb-wood);
+  --crate-hi: var(--hb-wood-hi);
 }
 
 @theme inline {
@@ -1221,8 +1236,8 @@ html.theme-vt::view-transition-new(root) {
 /* 首页码头上空漂着的金币：不是按钮，只能被小港跳起来碰到。和小港同一层（内容下面） */
 .dock-coin {
   position: fixed;
-  left: 62vw;
-  bottom: calc(var(--dock-bottom, 11vh) + 70px);
+  left: var(--dock-coin-left, 62vw);
+  bottom: var(--dock-coin-bottom, calc(var(--dock-bottom, 11vh) + 70px));
   z-index: -1;
   width: 48px;
   height: 48px;

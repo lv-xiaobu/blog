@@ -1,0 +1,89 @@
+/* 第三期设计稿共用样式。token、像素套件和第二期的颜色角色全部沿用 ../第二期/phase2.css（和 src/styles/global.css 一致）。
+   本期新加的只有「颜色角色」四行（给现有 token 起用途名，昼夜取不同的现有 token，不新增色值），其余是设计稿排版辅助。 */
+@import url("../第二期/phase2.css");
+
+/* ═════════ 第三期颜色角色（搬进 src：并进 harbor.ts 的 ROLES 表，或照抄进 global.css） ═════════ */
+:root {
+  --lamp-glass: var(--win);        /* 路灯灯罩：夜晚亮 #FFD84A */
+  --lamp-core: var(--star);        /* 路灯灯芯：夜晚 #FFFFFF */
+  --prop-white: var(--line);       /* 海鸥身体、救生圈白段：夜晚 #F4F4F8 */
+  --rope-shade: var(--hb-port-hi); /* 缆绳卷暗圈：夜晚 #343E99 */
+}
+[data-theme="light"] {
+  --lamp-glass: var(--sky-low);    /* 白天不亮：#C9ECFF */
+  --lamp-core: var(--win-alt);     /* 白天玻璃反光：#B8D4FF */
+  --prop-white: var(--star);       /* #FFFFFF */
+  --rope-shade: var(--bld-near);   /* #3A569E */
+}
+
+/* ───── 首页复刻（照 src/pages/index.astro 的首屏和 Header.astro） ───── */
+.hero-role { color: var(--gold); }
+[data-theme="light"] .hero-role { color: var(--ink); }
+.page { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+.page > canvas.bgc { position: absolute; left: 0; top: 0; width: 100%; height: 100%; image-rendering: pixelated; z-index: 0; }
+.page .actors { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.page .actors > * { position: absolute; }
+.page .content { position: relative; z-index: 2; }
+.page header.hd { position: absolute; inset-inline: 0; top: 20px; display: flex; justify-content: center; padding-inline: 12px; z-index: 3; }
+.hero { padding-top: 160px; }
+.hero .wrap { max-width: 1120px; margin-inline: auto; }
+.hero .col { width: 57%; display: block; }
+.hero h1 { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.hero .nm { font-size: 72px; line-height: 1; }
+.hero .en { font-size: 24px; line-height: 32px; }
+.hero .role { margin-top: 12px; font-size: 24px; line-height: 32px; }
+.hero .bio { margin-top: 24px; max-width: 768px; }
+.hero .bio p.t { font-size: 18px; line-height: 28px; }
+.hero .btns { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 16px; }
+.hero .scroll { margin-top: 24px; text-align: center; }
+@media (max-width: 767px) {
+  .hero { padding-top: 288px; }
+  .hero .wrap { padding-inline: 20px; }
+  .hero .col { width: auto; }
+  .hero .nm { font-size: 48px; }
+  .hero .bio p.t { font-size: 16px; line-height: 24px; }
+}
+
+/* 码头金币（2 倍 48px），上下浮 2px */
+.dockcoin svg { width: 48px; height: 48px; animation: coin-bob 0.8s steps(1, end) infinite; }
+.mcoin svg { width: 24px; height: 24px; animation: coin-bob1 0.8s steps(1, end) infinite; }
+@keyframes coin-bob { 50% { translate: 0 2px; } }
+@keyframes coin-bob1 { 50% { translate: 0 1px; } }
+
+/* 标注 */
+.note-tag { position: absolute; z-index: 6; font-family: var(--font-pixel); font-size: 12px; line-height: 16px; color: var(--ink); background: var(--surface); padding: 4px 8px; box-shadow: var(--frame); -webkit-font-smoothing: none; white-space: nowrap; }
+.mark { position: absolute; z-index: 5; border: 2px dashed var(--gold); pointer-events: none; }
+[data-theme="light"] .mark { border-color: var(--accent); }
+.hide-notes .note-tag, .hide-notes .mark { display: none; }
+
+/* ═════════ 街机演示模式 ═════════ */
+.attract { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+/* 变暗遮罩：--bg 半透明 + 扫描线。进入时 1.5s steps(6) 从 0 到 --dim-to */
+.attract .mask { position: absolute; inset: 0; background: var(--bg); opacity: var(--dim-to); animation: dim-in 1.5s steps(6, end) both; }
+:root { --dim-to: 0.8; --scan: rgb(0 0 0 / 0.22); }
+[data-theme="light"] { --dim-to: 0.72; --scan: rgb(26 26 46 / 0.1); }
+@keyframes dim-in { from { opacity: 0; } }
+.attract .scan { position: absolute; inset: 0; background: repeating-linear-gradient(to bottom, var(--scan) 0 2px, transparent 2px 4px); }
+.attract .stage { position: absolute; left: 0; right: 0; bottom: 0; }
+.attract .stage canvas { position: absolute; left: 0; bottom: 0; width: 100%; image-rendering: pixelated; }
+.attract .stage .actors > * { position: absolute; }
+.attract .title { position: absolute; left: 0; right: 0; display: grid; justify-items: center; gap: 12px; text-align: center; }
+.attract .title h2 { font-size: 72px; line-height: 1.2; color: var(--ink); text-shadow: 4px 4px 0 var(--accent); white-space: nowrap; }
+.attract .press { font-family: var(--font-pixel); font-size: 24px; line-height: 1.5; color: var(--gold); -webkit-font-smoothing: none; }
+[data-theme="light"] .attract .press { color: var(--ink); }
+.attract .hi { font-family: var(--font-pixel); font-size: 12px; line-height: 1.5; color: var(--ink); -webkit-font-smoothing: none; letter-spacing: 0; }
+.attract .hi b { font-weight: 400; color: var(--gold); margin-left: 12px; }
+[data-theme="light"] .attract .hi b { color: var(--accent); }
+.attract .demo-tag { position: absolute; right: 24px; top: 24px; display: flex; align-items: center; gap: 8px; font-family: var(--font-pixel); font-size: 12px; line-height: 16px; color: var(--ink); -webkit-font-smoothing: none; }
+.attract .demo-tag i { width: 8px; height: 8px; background: var(--accent); animation: blink 1s steps(1) infinite; }
+.pop1 { font-family: var(--font-pixel); font-size: 12px; line-height: 16px; white-space: nowrap; -webkit-font-smoothing: none; color: var(--coin-face);
+  text-shadow: 1px 0 0 var(--hb-outline), -1px 0 0 var(--hb-outline), 0 1px 0 var(--hb-outline), 0 -1px 0 var(--hb-outline), 1px 1px 0 var(--hb-outline), -1px -1px 0 var(--hb-outline), 1px -1px 0 var(--hb-outline), -1px 1px 0 var(--hb-outline); }
+.pop2 { font-size: 24px; line-height: 32px;
+  text-shadow: 2px 0 0 var(--hb-outline), -2px 0 0 var(--hb-outline), 0 2px 0 var(--hb-outline), 0 -2px 0 var(--hb-outline), 2px 2px 0 var(--hb-outline), -2px -2px 0 var(--hb-outline), 2px -2px 0 var(--hb-outline), -2px 2px 0 var(--hb-outline); }
+@media (max-width: 767px) {
+  .attract .title h2 { font-size: 48px; }
+  .attract .demo-tag { right: 16px; top: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .attract { display: none; } /* 09：reduced-motion 时整个功能不启用 */
+}

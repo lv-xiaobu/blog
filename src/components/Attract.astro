@@ -1,0 +1,218 @@
+---
+import Xiaogang from './Xiaogang.astro';
+---
+
+<!-- 街机演示模式（09 第二节）：页面静置后盖在整页上，内容由 scripts/attract.ts 驱动。aria-hidden，不抢焦点。 -->
+<div class="attract" data-attract hidden aria-hidden="true" transition:persist="attract">
+  <div class="at-mask"></div>
+  <div class="at-scan"></div>
+  <div class="at-stage" data-at-stage>
+    <canvas class="at-cv" data-at-canvas></canvas>
+    <div class="at-actors" data-at-actors>
+      <Xiaogang variant="demo" scale={2} />
+    </div>
+    <div class="at-scan"></div>
+  </div>
+  <div class="at-title">
+    <h2 class="font-pixel"><span>吕海港</span><span class="at-dot">&nbsp;·&nbsp;</span><span>HARBOR</span></h2>
+    <p class="at-press blink">PRESS ANY KEY</p>
+    <p class="at-hi" data-at-hi hidden>HI-SCORE<b data-at-hi-n></b></p>
+  </div>
+  <p class="at-demo"><i></i>DEMO</p>
+</div>
+
+<style is:global>
+  .attract {
+    --dim-to: 0.8;
+    --scan: color-mix(in srgb, var(--hb-outline) 22%, transparent);
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  [data-theme="light"] .attract {
+    --dim-to: 0.72;
+    --scan: color-mix(in srgb, var(--hb-outline) 10%, transparent);
+  }
+  .attract[hidden] {
+    display: none;
+  }
+  /* 退出：0.5 秒逐格淡出 */
+  .attract.is-leaving {
+    animation: at-out 0.5s steps(3, end) forwards;
+  }
+  @keyframes at-out {
+    to {
+      opacity: 0;
+    }
+  }
+  /* 进入：1.5 秒 6 格从 0 压暗到目标 */
+  .at-mask {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    opacity: var(--dim-to);
+    animation: at-in 1.5s steps(6, end) both;
+  }
+  @keyframes at-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .at-scan {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(to bottom, var(--scan) 0 2px, transparent 2px 4px);
+  }
+  .at-stage {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    animation: at-in-full 1.5s steps(6, end) both;
+  }
+  @keyframes at-in-full {
+    from {
+      opacity: 0;
+    }
+  }
+  .at-cv {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+  .at-actors {
+    position: absolute;
+    inset: 0;
+  }
+  .at-actors > * {
+    position: absolute;
+  }
+  .at-actors > .xg {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+  }
+  .at-title {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 200px;
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    text-align: center;
+    animation: at-in-full 0.6s steps(3, end) 0.9s both;
+  }
+  .at-title h2 {
+    display: flex;
+    font-size: 72px;
+    line-height: 1.2;
+    color: var(--ink);
+    text-shadow: 4px 4px 0 var(--accent);
+    white-space: nowrap;
+  }
+  .at-press {
+    font-family: var(--font-pixel);
+    font-size: 24px;
+    line-height: 1.5;
+    color: var(--gold);
+    -webkit-font-smoothing: none;
+  }
+  [data-theme="light"] .at-press {
+    color: var(--ink);
+  }
+  .at-hi {
+    font-family: var(--font-pixel);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink);
+    -webkit-font-smoothing: none;
+  }
+  .at-hi[hidden] {
+    display: none;
+  }
+  .at-hi b {
+    font-weight: 400;
+    color: var(--gold);
+    margin-left: 12px;
+  }
+  [data-theme="light"] .at-hi b {
+    color: var(--accent);
+  }
+  .at-demo {
+    position: absolute;
+    right: 24px;
+    top: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-pixel);
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--ink);
+    -webkit-font-smoothing: none;
+  }
+  .at-demo i {
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    animation: blink 1s steps(1) infinite;
+  }
+  .at-coin {
+    width: 24px;
+    height: 24px;
+  }
+  .at-coin svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    animation: coin-float-1 0.8s steps(1, end) infinite;
+  }
+  .at-coin[hidden],
+  .at-fx[hidden] {
+    display: none;
+  }
+  .at-pop {
+    font-family: var(--font-pixel);
+    font-size: 24px;
+    line-height: 32px;
+    white-space: nowrap;
+    -webkit-font-smoothing: none;
+    color: var(--coin-face);
+    text-shadow:
+      2px 0 0 var(--hb-outline),
+      -2px 0 0 var(--hb-outline),
+      0 2px 0 var(--hb-outline),
+      0 -2px 0 var(--hb-outline),
+      2px 2px 0 var(--hb-outline),
+      -2px -2px 0 var(--hb-outline),
+      2px -2px 0 var(--hb-outline),
+      -2px 2px 0 var(--hb-outline);
+  }
+  @media (max-width: 767px) {
+    .at-title {
+      top: 120px;
+    }
+    /* 48px 一行放不下，拆两行：吕海港 / HARBOR，去掉中间的点 */
+    .at-title h2 {
+      display: grid;
+      justify-items: center;
+      font-size: 48px;
+      line-height: 1.15;
+    }
+    .at-dot {
+      display: none;
+    }
+  }
+  /* reduced-motion 下整个功能不启用，这里只是兜底 */
+  @media (prefers-reduced-motion: reduce) {
+    .attract {
+      display: none;
+    }
+  }
+</style>

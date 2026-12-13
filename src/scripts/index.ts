@@ -21,6 +21,7 @@ import { initCoinPick } from './coin-pick';
 import { initCollection } from './collection';
 import { initCredits } from './credits';
 import { initGame404 } from './game404';
+import { initAttract } from './attract';
 
 document.addEventListener('astro:page-load', () => {
   // 挂在 document / window 上的监听，模块内部各自只绑一次
@@ -48,4 +49,5 @@ document.addEventListener('astro:page-load', () => {
   initDockCoin();
   initCoinPick();
   initGame404();
+  initAttract();
 });

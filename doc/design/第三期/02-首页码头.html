@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第三期 · 02 首页码头</title>
+<link rel="stylesheet" href="phase3.css">
+<style>
+  html, body { margin: 0; overflow: hidden; }
+  .theme-tag { top: auto; bottom: 16px; }
+</style>
+</head>
+<body>
+<!-- 用法：?state=dock（小港站在码头上，默认）| stack（站在两层集装箱顶上）；?theme=light 白天；?notes=0 去掉标注。手机看 375×812 视口。 -->
+<script src="harbor-src.js"></script>
+<script src="crab-src.js"></script>
+<script src="pixels-src.js"></script>
+<script src="../主角/sprites.js"></script>
+<script src="../第二期/pixels.js"></script>
+<script src="../第二期/chrome.js"></script>
+<script src="dock-props.js"></script>
+<script src="scene3.js"></script>
+<p class="theme-tag" data-note></p>
+<main class="page" data-page></main>
+<script>
+  const q = applyTheme3();
+  const host = document.querySelector('[data-page]');
+  if (q.get('notes') === '0') host.classList.add('hide-notes');
+  const state = q.get('state') || 'dock';
+  const mob = innerWidth <= 767;
+  // 小港走到海鸥 24 格以内海鸥会飞走：站上两层集装箱时，单层箱顶那只海鸥画成起飞第 2 帧
+  const r = buildHome(host, { who: { on: state }, gullFrames: state === 'stack' ? { g2: 'takeoff2' } : {} });
+  const tag = (txt, x, y, extra = '') => { const e = document.createElement('p'); e.className = 'note-tag'; e.style.cssText = `left:${x}px;top:${y}px;${extra}`; e.textContent = txt; host.append(e); return e; };
+  const mark = (x, y, w, h) => { const e = document.createElement('div'); e.className = 'mark'; e.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; host.append(e); };
+  document.fonts.ready.then(() => {
+    if (mob) {
+      tag('手机场景带：只有路灯 + 1 个单层集装箱（装饰，不可站）', 12, 96, 'white-space:normal;width:220px');
+      return;
+    }
+    // 场景区左缘（60%）和平台区
+    const P = r.sc.out.plats;
+    const x0 = Math.min(...P.map((p) => p.x0)) * 4, x1 = Math.max(...P.map((p) => p.x1)) * 4;
+    mark(864, r.dockY - 96, 2, 96);
+    tag('60% · 平台区从这里往右', 872, r.dockY - 96);
+    if (state === 'stack') {
+      tag('小港站在两层集装箱顶（箱顶 = 码头顶面上 88px）', 860, r.xg.foot - 64 - 44);
+      tag('海鸥被惊起（起飞第 2 帧）', 1010, r.dockY - 150);
+      tag('码头金币：底边距箱顶 72px', r.coin.x - 200, r.coin.bottom - 76);
+    } else {
+      tag('码头金币在两层集装箱正上方：先跳上单层，再跳上两层，再跳才碰到 ▶', r.coin.x - 470, r.coin.bottom - 34);
+    }
+    tag('左侧只放路灯、栏杆救生圈、缆绳卷、海鸥（不挡路）', 24, r.dockY + 32);
+  });
+</script>
+</body>
+</html>

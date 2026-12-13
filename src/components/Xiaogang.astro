@@ -4,12 +4,12 @@ import { HAT, HAT_AT, HAT_COLORS, AVATAR_VIEW } from '../data/pixels';
 
 interface Props {
   // player：首页上能操控的小港；deco：页脚和 404 的装饰；avatar：Header 站名旁的头像裁切版
-  variant: 'player' | 'deco' | 'avatar';
+  variant: 'player' | 'deco' | 'avatar' | 'demo';
   scale?: number;
 }
 const { variant, scale = 2 } = Astro.props;
 
-const keys: CrabFrameKey[] = variant === 'player' ? ['idle1', 'idle2', 'walk1', 'walk2', 'walk3', 'walk4', 'jump', 'act'] : ['idle1', 'idle2'];
+const keys: CrabFrameKey[] = variant === 'player' || variant === 'demo' ? ['idle1', 'idle2', 'walk1', 'walk2', 'walk3', 'walk4', 'jump', 'act'] : ['idle1', 'idle2'];
 const frames = keys.map((k) => ({ k, paths: framePaths(CRAB_FRAMES[k]) }));
 const hatPaths = framePaths(HAT).filter(([c]) => HAT_COLORS[c]);
 const label = '小港：点一下开始操控，方向键走、空格跳、下键缩进壳里、Esc 退出';
@@ -58,7 +58,7 @@ const label = '小港：点一下开始操控，方向键走、空格跳、下�
           </span>
         </button>
       ) : (
-        <span class="xg xg-deco" data-state="idle" data-dir="1" aria-hidden="true" style={`--xs:${scale}`}>
+        <span class={variant === 'demo' ? 'xg xg-demo' : 'xg xg-deco'} data-state="idle" data-dir="1" aria-hidden="true" style={`--xs:${scale}`}>
           <span class="xg-lift">
             <span class="xg-body">
               {frames.map((f) => (
@@ -103,7 +103,8 @@ const label = '小港：点一下开始操控，方向键走、空格跳、下�
     width: calc(32px * var(--xs, 2));
     height: calc(32px * var(--xs, 2));
   }
-  .xg-deco {
+  .xg-deco,
+  .xg-demo {
     position: relative;
   }
   /* 首页的小港：固定在视口底部，脚踩码头顶面；层级在内容下面（main 自成层叠上下文） */
@@ -175,7 +176,11 @@ const label = '小港：点一下开始操控，方向键走、空格跳、下�
     visibility: visible;
   }
   .xg[data-state="jump"] .xg-lift {
-    animation: xg-jump 0.5s steps(1, end);
+    animation: xg-jump 0.6s steps(1, end);
+  }
+  /* 从平台边缘走下去：保持跳跃帧，位置由脚本逐帧落下，没有抛物线动画 */
+  .xg[data-fall] .xg-lift {
+    animation: none !important;
   }
   /* 缩进壳里：直接显示缩壳帧，没有过渡 */
   .xg[data-state="hide"] .xg-f[data-k="act"] {
@@ -252,15 +257,15 @@ const label = '小港：点一下开始操控，方向键走、空格跳、下�
     }
     15%,
     85% {
-      translate: 0 calc(var(--xs, 2) * -6px);
+      translate: 0 calc(var(--xs, 2) * -9px);
     }
     30%,
     70% {
-      translate: 0 calc(var(--xs, 2) * -12px);
+      translate: 0 calc(var(--xs, 2) * -18px);
     }
     45%,
     55% {
-      translate: 0 calc(var(--xs, 2) * -16px);
+      translate: 0 calc(var(--xs, 2) * -24px);
     }
   }
 

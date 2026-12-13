@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第三期 · 03 街机演示模式</title>
+<link rel="stylesheet" href="phase3.css">
+<style>
+  html, body { margin: 0; overflow: hidden; }
+  .theme-tag { top: auto; bottom: 16px; z-index: 80; }
+  .attract .title .ln { display: inline-flex; gap: 0; }
+  @media (max-width: 767px) {
+    /* 48px 一行放不下（实测 360px > 可用 343px），手机拆两行：吕海港 / HARBOR，换行代替中间的点 */
+    .attract .title h2 { display: grid; justify-items: center; line-height: 1.15; }
+  }
+</style>
+</head>
+<body>
+<!-- 用法：?theme=light 白天；手机看 375×812 视口。页面是首页（照 02），上面盖演示层：遮罩 + 扫描线 + 标题 + 下部演示码头。 -->
+<script src="harbor-src.js"></script>
+<script src="crab-src.js"></script>
+<script src="pixels-src.js"></script>
+<script src="../主角/sprites.js"></script>
+<script src="../第二期/pixels.js"></script>
+<script src="../第二期/chrome.js"></script>
+<script src="dock-props.js"></script>
+<script src="scene3.js"></script>
+<p class="theme-tag" data-note></p>
+<main class="page" data-page></main>
+<script>
+  applyTheme3();
+  const host = document.querySelector('[data-page]');
+  const vw = innerWidth, vh = innerHeight, mob = vw <= 767;
+  buildHome(host, {});
+
+  // 演示码头：手机也用桌面那套码头（场景带太矮放不下小港玩），右对齐取景；道具按右端量
+  const MOBILE_DEMO = [
+    { t: 'lamp', right: 90 },
+    { t: 'crate', right: 70, platform: true },
+    { t: 'box', right: 56, tiers: ['gold'], platform: true },
+    { t: 'box', right: 34, tiers: ['red', 'blue'], platform: true },
+    { t: 'lamp', right: 11 },
+  ];
+  const sc = harborWithProps(vw, vh, { mobileScene: false, dim: false, layout: mob ? MOBILE_DEMO : DOCK_PROPS.DESK_LAYOUT.filter((it) => it.id !== 'g2'), gulls: !mob });
+  const Y0 = mob ? 92 : 140; // 演示码头从第几行开始（内部像素）：桌面 560px，手机 368px（让灯塔灯室露出来），往下到底；上面留给标题和隐约可见的原页面
+  const strip = document.createElement('canvas');
+  strip.width = sc.W; strip.height = sc.H - Y0;
+  const c = strip.getContext('2d');
+  c.drawImage(sc.cv, 0, Y0, sc.W, sc.H - Y0, 0, 0, sc.W, sc.H - Y0);
+  // 上沿 4 行棋盘抖动收口（和手机场景带下沿同一做法），不用柔和渐变
+  const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  for (let y = 0; y < 4; y++) for (let x = 0; x < sc.W; x++) if ((BAY[(y & 3) * 4 + (x & 3)] + 0.5) / 16 > (y + 1) / 5) c.clearRect(x, y, 1, 1);
+  strip.style.height = (sc.H - Y0) * 4 + 'px';
+
+  const at = document.createElement('div');
+  at.className = 'attract';
+  at.setAttribute('aria-hidden', 'true');
+  at.innerHTML = `<div class="mask"></div><div class="scan"></div>
+    <div class="stage" style="height:${(sc.H - Y0) * 4}px"><div class="actors"></div></div>
+    <div class="title" style="top:${mob ? 120 : 200}px">
+      <h2 class="font-pixel"><span>吕海港</span>${mob ? '<span>HARBOR</span>' : '<span>&nbsp;· HARBOR</span>'}</h2>
+      <p class="press blink">PRESS ANY KEY</p>
+      <p class="hi">HI-SCORE<b>23</b></p>
+    </div>
+    <p class="demo-tag"><i></i>DEMO</p>`;
+  if (!mob) at.querySelector('h2').style.display = 'flex';
+  const stage = at.querySelector('.stage');
+  stage.prepend(strip);
+  host.append(at);
+  // 下面的演示层再压一道扫描线（整页统一）
+  const scan2 = document.createElement('div'); scan2.className = 'scan'; scan2.style.zIndex = 1; stage.append(scan2);
+
+  // 演示码头上的角色：坐标换算到 stage 内（stage 顶 = 第 Y0 行）
+  const A = at.querySelector('.actors');
+  A.style.cssText = 'position:absolute;inset:0;z-index:2';
+  const put = (html, cls, x, y) => { const e = document.createElement('div'); e.className = cls || ''; e.innerHTML = html; e.style.cssText = `position:absolute;left:${x}px;top:${y}px`; A.append(e); return e; };
+  const toY = (row) => (row - Y0) * 4;
+  const P = sc.out.plats;
+  const single = P.find((p) => p.tiers === 1), dbl = P.find((p) => p.tiers === 2), crate = P.find((p) => p.tiers === 0);
+  // 这一帧：小港站在单层金集装箱上起跳，顶到第 2 枚演示金币（闪光 + +1），第 1 枚已经吃掉，第 3 枚在两层箱顶上方
+  const xgX = single.x0 * 4 + 8, xgFoot = toY(single.top), lift = 40;
+  put(xgSVG('jump', 2), '', xgX, xgFoot - 64 - lift);
+  const headY = xgFoot - 64 - lift + 8;
+  put(sparkle('big', 28), '', xgX + 18, headY - 30);
+  put('+1', 'pop1 pop2', xgX + 14, headY - 66);
+  put(coin('front', 24), 'mcoin', dbl.x0 * 4 + 28, toY(dbl.top) - 64);
+  if (!mob) put(coin('front', 24), 'mcoin', crate.x0 * 4 + 20, toY(crate.top) - 96);
+  // 第 1 枚刚吃掉留下的小闪光（在木箱上方）
+  put(sparkle('small', 28), '', crate.x0 * 4 + 18, toY(crate.top) - 100 + (mob ? 0 : -40));
+</script>
+</body>
+</html>

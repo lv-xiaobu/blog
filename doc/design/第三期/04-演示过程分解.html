@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第三期 · 04 演示过程分解</title>
+<link rel="stylesheet" href="phase3.css">
+<style>
+  .board { display: grid; grid-template-columns: repeat(2, 560px); gap: 32px 40px; margin-top: 24px; }
+  .pnl { margin: 0; display: grid; gap: 10px; }
+  .shot { position: relative; width: 560px; height: 340px; overflow: hidden; outline: 4px solid var(--line); }
+  .shot canvas { position: absolute; left: 0; top: 0; width: 560px; height: 340px; image-rendering: pixelated; }
+  .shot > div { position: absolute; }
+  .no { position: absolute; left: 0; top: 0; z-index: 3; padding: 4px 8px; background: var(--line); color: var(--bg); font-family: var(--font-pixel); font-size: 12px; line-height: 16px; -webkit-font-smoothing: none; }
+  .cap-h { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .cap-h h3 { font-size: 24px; line-height: 32px; }
+  .arc { position: absolute; z-index: 2; border: 2px dashed var(--gold); border-bottom: 0; border-radius: 0; pointer-events: none; }
+  [data-theme="light"] .arc { border-color: var(--accent); }
+  .ruler { position: absolute; z-index: 4; border-left: 2px solid var(--gold); font-family: var(--font-pixel); font-size: 12px; line-height: 16px; color: var(--ink); -webkit-font-smoothing: none; white-space: nowrap; }
+  .ruler span { position: absolute; left: 6px; top: 50%; translate: 0 -50%; background: var(--surface); padding: 2px 6px; box-shadow: var(--frame); }
+  [data-theme="light"] .ruler { border-color: var(--accent); }
+  .ruler.l span { left: auto; right: 6px; }
+  .tl { display: flex; margin-top: 20px; height: 32px; outline: 2px solid var(--line); }
+  .tl > div { display: grid; place-items: center; border-right: 2px solid var(--line); font-family: var(--font-pixel); font-size: 12px; -webkit-font-smoothing: none; color: var(--ink); background: var(--surface-2); }
+  .tl > div:nth-child(odd) { background: var(--surface); }
+  .ghost { opacity: 0.45; }
+  .check { margin-top: 24px; display: grid; grid-template-columns: 560px 1fr; gap: 40px; align-items: start; }
+  table.spec { border-collapse: collapse; font-size: 14px; line-height: 1.6; background: var(--surface); width: 100%; }
+  table.spec th, table.spec td { border: 2px solid var(--muted); padding: 6px 10px; text-align: left; color: var(--ink); }
+  table.spec th { font-family: var(--font-pixel); font-weight: 400; font-size: 12px; -webkit-font-smoothing: none; background: var(--surface-2); }
+  .bad { color: var(--accent); }
+</style>
+</head>
+<body class="sheet">
+<!-- 用法：?theme=light 白天。取景是桌面 1440 演示码头的右段（内部像素 x 216–356，第 140–225 行），按页面实际 4 倍显示，小港 2 倍。 -->
+<script src="harbor-src.js"></script>
+<script src="crab-src.js"></script>
+<script src="pixels-src.js"></script>
+<script src="dock-props.js"></script>
+<script src="scene3.js"></script>
+<p class="theme-tag" data-note></p>
+<main class="sheet-wrap">
+  <p class="label" style="color:var(--muted)">PHASE 3 · ASSET 04 · ATTRACT DEMO · 一圈 8 秒循环</p>
+  <div class="sheet-title"><h1 class="px-shadow">演示过程分解</h1></div>
+  <p class="sheet-sub">演示码头上小港按预设路线自己玩。下面 6 格是一圈里的关键帧，取景是码头右段（页面实际大小）。演示金币 24px，吃到弹 <b class="font-pixel">+1</b>，不计入收集；一圈结束金币重新出现。跳跃高度按本期提议的 24 格（48px）画，现状 16 格跳不上集装箱，见最下面的核对。</p>
+  <div class="tl" data-tl></div>
+  <div class="board" data-board></div>
+
+  <div class="sec-h"><h2>跳跃高度核对</h2><span class="label">需要拍板</span></div>
+  <div class="check">
+    <div class="shot" data-check></div>
+    <table class="spec" data-spec></table>
+  </div>
+</main>
+<script>
+  applyTheme3();
+  const D = window.DOCK_PROPS;
+  const X0 = 216, R0 = 140, Wc = 140, Hc = 85; // 取景（内部像素）
+  const sc = harborWithProps(1440, 900, { mobileScene: false, dim: false, layout: D.DESK_LAYOUT.filter((it) => it.id !== 'g2') });
+  const P = sc.out.plats, dock = sc.foot;
+  const single = P.find((p) => p.tiers === 1), dbl = P.find((p) => p.tiers === 2);
+  const cx = (ix) => (ix - X0) * 4, cy = (row) => (row - R0) * 4;
+  const dockY = cy(dock);
+
+  function shot(host, { gull } = {}) {
+    const cv = document.createElement('canvas');
+    cv.width = Wc; cv.height = Hc;
+    const c = cv.getContext('2d');
+    c.drawImage(sc.cv, X0, R0, Wc, Hc, 0, 0, Wc, Hc);
+    if (gull) D.blit(c, D.GULL[gull.f], D.GULL_COLORS, gull.x - X0, gull.row - R0, gull.flip);
+    host.append(cv);
+    const add = (html, x, y, cls = '') => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; e.style.left = x + 'px'; e.style.top = y + 'px'; host.append(e); return e; };
+    return add;
+  }
+  const gStand = { f: 'stand1', x: single.x0 + 4, row: single.top - 12 };
+  const coinA = { x: cx(single.x0 + 10) - 12, y: cy(single.top) - 104 }; // 单层箱顶上方：站上去再跳才碰到
+  const coinB = { x: cx(dbl.x0 + 10) - 12, y: cy(dbl.top) - 64 };
+  const xgOn = (key, ix, foot, dir = 1, lift = 0) => [xgSVG(key, 2, dir), cx(ix), foot - 64 - lift];
+
+  const frames = [
+    { t: '0.0–1.6s', h: '走', d: '从左边走进取景，走路 4 帧循环。海鸥停在单层箱顶。', gull: gStand,
+      put: (a) => { a(...xgOn('walk2', 244, dockY)); a(coin('front', 24), coinA.x, coinA.y, 'mcoin'); a(coin('front', 24), coinB.x, coinB.y, 'mcoin'); } },
+    { t: '1.6–2.2s', h: '跳上集装箱', d: '起跳点离箱子 4 格，跳跃帧 0.6s 抛物线，最高 48px，落在单层箱顶（44px）。小港到 24 格内，海鸥起飞。', gull: { ...gStand, f: 'takeoff2', row: gStand.row - 1 },
+      put: (a) => { a('', cx(284) + 32, dockY - 112, 'arc').style.cssText += `;width:${cx(single.x0 + 2) - cx(284)}px;height:70px`; a(...xgOn('jump', 294, dockY, 1, 48)); a(coin('front', 24), coinA.x, coinA.y, 'mcoin'); a(coin('front', 24), coinB.x, coinB.y, 'mcoin'); } },
+    { t: '2.2–3.0s', h: '吃金币 +1', d: '站上箱顶再跳一下，头顶碰到演示金币：金币碎成闪光，+1 往上飘 0.6s（照第二期收集动画的后半段），导航计数不变。', gull: { f: 'fly1', x: single.x0 - 2, row: single.top - 30 },
+      put: (a) => { const [s, x, y] = xgOn('jump', single.x0 + 2, cy(single.top), 1, 24); a(s, x, y); a(sparkle('big', 28), coinA.x - 2, coinA.y - 2); a('+1', coinA.x - 2, coinA.y - 34, 'pop1 pop2'); a(coin('front', 24), coinB.x, coinB.y, 'mcoin'); } },
+    { t: '3.0–3.6s', h: '跳下', d: '转身朝左，从箱子左沿走出去下落（不起跳，直接掉），落回码头。', gull: null,
+      put: (a) => { a('', cx(282) + 32, cy(single.top) - 8, 'arc').style.cssText += `;width:${cx(single.x0) - cx(282)}px;height:40px`; a(...xgOn('jump', 288, dockY, -1, 26)); a(coin('front', 24), coinB.x, coinB.y, 'mcoin'); } },
+    { t: '3.6–4.8s', h: '缩壳', d: '落地后缩进壳里 1.2s（缩壳帧，没有过渡），再出来。', gull: null,
+      put: (a) => { a(...xgOn('act', 276, dockY, -1)); a(coin('front', 24), coinB.x, coinB.y, 'mcoin'); } },
+    { t: '4.8–8.0s', h: '继续走 · 循环', d: '朝左走出取景；海鸥飞回箱顶。8s 时回到第 01 格，演示金币重新出现。两层箱顶那枚留给下一圈换路线（先上单层再上两层）。', gull: gStand,
+      put: (a) => { a(...xgOn('walk3', 238, dockY, -1)); a(coin('front', 24), coinB.x, coinB.y, 'mcoin'); } },
+  ];
+  const board = document.querySelector('[data-board]');
+  frames.forEach((f, i) => {
+    const fig = document.createElement('figure');
+    fig.className = 'pnl';
+    fig.innerHTML = `<div class="shot"><span class="no">${String(i + 1).padStart(2, '0')}</span></div><div class="cap-h"><h3>${f.h}</h3><span class="cap">${f.t}</span></div><p class="note">${f.d}</p>`;
+    const add = shot(fig.querySelector('.shot'), { gull: f.gull });
+    f.put(add);
+    board.append(fig);
+  });
+  const segs = [[1.6, '01 走'], [0.6, '02 跳'], [0.8, '03 +1'], [0.6, '04 下'], [1.2, '05 壳'], [3.2, '06 走 · 循环']];
+  document.querySelector('[data-tl]').innerHTML = segs.map(([s, l]) => `<div style="flex:${s}">${l}</div>`).join('');
+
+  // 跳跃核对：同一取景里画出高度标尺
+  const ck = document.querySelector('[data-check]');
+  const add = shot(ck);
+  const ruler = (x, top, h, txt, l) => { const e = add(`<span>${txt}</span>`, x, top, 'ruler' + (l ? ' l' : '')); e.style.height = h + 'px'; };
+  add(xgSVG('idle1', 2), cx(single.x0 - 18), dockY - 64, 'ghost');
+  add(xgSVG('jump', 2), cx(single.x0 - 18), dockY - 64 - 32);
+  ruler(cx(single.x0) - 4, cy(single.top), dockY - cy(single.top), '单层 44px', true);
+  ruler(cx(dbl.x1) + 4, cy(dbl.top), dockY - cy(dbl.top), '两层 88px', true);
+  ruler(cx(single.x0 - 18) - 6, dockY - 32, 32, '现状跳 32px', true);
+  add(xgSVG('idle1', 2), cx(dbl.x0) + 8, cy(dbl.top) - 64);
+  add(coin('front', 48), cx(dbl.x0 + 10) - 24, cy(dbl.top) - 72 - 48, 'dockcoin');
+  ruler(cx(dbl.x0) - 4, cy(dbl.top) - 72, 72, '金币底距箱顶 72px', true);
+
+  const now = D.JUMP.now * 2, pro = D.JUMP.proposed * 2;
+  document.querySelector('[data-spec]').innerHTML = `
+    <tr><th>项</th><th>高度（2 倍下，css px）</th><th>结论</th></tr>
+    <tr><td>小港跳跃最高点</td><td>现状 ${D.JUMP.now} 格 = <b>${now}px</b>（Xiaogang.astro @keyframes xg-jump 45% 处 -16 格）</td><td class="bad">跳不上单层集装箱</td></tr>
+    <tr><td>单层集装箱</td><td>11 格 × 4 = 44px</td><td>需要跳跃 > 44px</td></tr>
+    <tr><td>木箱 / 油桶</td><td>8 格 × 4 = 32px</td><td class="bad">现状刚好 32px，脚尖贴边，落不稳</td></tr>
+    <tr><td>提议跳跃</td><td>${D.JUMP.proposed} 格 = <b>${pro}px</b>，时长 0.5s → 0.6s</td><td>单层余 4px、木箱余 16px；两层要分两次跳</td></tr>
+    <tr><td>码头金币</td><td>底边距两层箱顶 72px（距码头顶面 160px）</td><td>站两层箱顶跳：头顶最高到箱顶上 104px，碰到；站单层跳：最高到码头上 148px，碰不到 → 必须先上两层</td></tr>`;
+</script>
+</body>
+</html>
