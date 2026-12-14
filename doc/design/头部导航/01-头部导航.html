@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>头部导航整理 · 设计稿 01</title>
+<script>
+  // 参数先于渲染生效，避免闪一下深色
+  (function () {
+    var q = new URLSearchParams(location.search);
+    if (q.get('theme') === 'light') document.documentElement.dataset.theme = 'light';
+    if (q.has('captain')) document.documentElement.setAttribute('data-captain', '');
+  })();
+</script>
+<style>
+@font-face {
+  font-family: "Fusion Pixel";
+  src: url("../../../public/fonts/fusion-pixel-12px-zh_hans.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* ───────── 令牌：原样搬自 src/styles/global.css（只取 Header 用到的） ───────── */
+:root {
+  color-scheme: dark;
+  --frame: 0 -4px 0 0 var(--line), 0 4px 0 0 var(--line), -4px 0 0 0 var(--line), 4px 0 0 0 var(--line);
+  --bg: #0b1030;
+  --surface: #0e1336;
+  --surface-2: #1a2158;
+  --line: #f4f4f8;
+  --ink: #f4f4f8;
+  --muted: #a6b0dc;
+  --accent: #e8283c;
+  --accent-ink: #ffffff;
+  --warm: #3d7bff;
+  --gold: #ffd84a;
+  --sun: #ffd84a;
+  --star: #ffffff;
+  --shade: rgb(0 0 0 / 0.55);
+  --screen: #05071a;
+  --hb-accent-shade: #a8162b;
+  --hb-red-hi: #ff6b6b;
+  --hb-outline: #05071a;
+  --hb-box-g: #c98a00;
+  --hb-box-b: #2a55c8;
+  --coin-face: var(--gold);
+  --coin-shade: var(--hb-box-g);
+  --coin-hi: var(--star);
+  --hat-top: var(--star);
+  --hat-shade: var(--muted);
+  --font-pixel: "Fusion Pixel", "PingFang SC", "Microsoft YaHei", monospace;
+  --font-sans: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #7cc8ff;
+  --surface: #fff8e7;
+  --surface-2: #f1e4c3;
+  --line: #1a1a2e;
+  --ink: #1a1a2e;
+  --muted: #4a5070;
+  --accent: #d61f35;
+  --accent-ink: #ffffff;
+  --warm: #1f4fd6;
+  --gold: #c98a00;
+  --sun: #ffc61a;
+  --star: #ffffff;
+  --shade: rgb(26 26 46 / 0.45);
+  --screen: #1a1a2e;
+  --hb-accent-shade: #a3162a;
+  --hb-red-hi: #f2606e;
+  --hb-outline: #1a1a2e;
+  --hb-box-g: #c98a00;
+  --hb-box-b: #1f4fd6;
+  --coin-face: var(--sun);
+  --hat-shade: #b8d4ff; /* = 浅色 --win-alt */
+}
+
+* { box-sizing: border-box; border-radius: 0; }
+html { background: var(--bg); }
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.8;
+  overflow-x: clip;
+}
+.font-pixel, .pad-key, .pad-cap, .px-label, h1, h2, h3 {
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  font-synthesis: none;
+  -webkit-font-smoothing: none;
+}
+:focus-visible { outline: 4px solid var(--gold); outline-offset: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; }
+
+/* ───────── 现有组件：原样搬自 global.css，整理方案不改这一段 ───────── */
+.px-win {
+  position: relative;
+  padding: 24px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--frame), 12px 12px 0 0 var(--shade);
+}
+.px-win::before { content: ""; position: absolute; inset: 4px; border: 2px solid var(--muted); pointer-events: none; }
+.px-win::after {
+  --r: linear-gradient(var(--muted), var(--muted));
+  content: ""; position: absolute; inset: 8px; z-index: 2; pointer-events: none;
+  background: var(--r) 0 0 / 4px 4px, var(--r) 100% 0 / 4px 4px, var(--r) 0 100% / 4px 4px, var(--r) 100% 100% / 4px 4px;
+  background-repeat: no-repeat;
+}
+.head-icon { height: 20px; width: auto; image-rendering: pixelated; display: block; }
+.head-hat { display: none; }
+html[data-captain] .head-hat { display: block; }
+html[data-captain] .head-plain { display: none; }
+.icon-sun { display: none; }
+[data-theme="light"] .icon-moon { display: none; }
+[data-theme="light"] .icon-sun { display: block; }
+
+.pad { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+.pad-key {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-width: 32px; min-height: 32px; padding: 0 8px;
+  border: 2px solid var(--line); background: var(--surface-2); color: var(--ink);
+  font-size: 12px; line-height: 1; white-space: nowrap; cursor: pointer;
+  box-shadow: 0 4px 0 0 var(--shade);
+}
+.pad-key:active, .pad-key[aria-current="page"] { translate: 0 4px; box-shadow: none; }
+.pad-key[aria-current="page"] { background: var(--surface); }
+.pad-key[aria-current="page"]::before { content: "▶"; color: var(--accent); }
+.pad-key-a { background: var(--accent); color: var(--accent-ink); }
+.pad-key-b { background: var(--warm); color: var(--accent-ink); }
+.pad-cap { font-size: 12px; line-height: 16px; color: var(--muted); }
+.pad-dpad { display: grid; grid-template-columns: repeat(3, 32px); grid-template-areas: ". up ." "left down right"; gap: 4px; }
+.pad-dpad .pad-key { min-width: 0; padding: 0; }
+.hd-stage { container-type: inline-size; }
+@container (min-width: 768px) { .pad { gap: 24px; } }
+@container (max-width: 767px) { .pad-dpad { display: none; } }
+
+.coin-brand { display: flex; align-items: center; gap: 8px; height: 20px; }
+.coin-count {
+  position: relative; display: inline-flex; align-items: center; gap: 4px;
+  height: 24px; padding: 0 6px 0 4px;
+  border: 2px solid var(--line); background: var(--surface-2); color: var(--ink);
+  font-family: var(--font-pixel); font-size: 12px; line-height: 1; white-space: nowrap; cursor: pointer;
+  box-shadow: 0 2px 0 0 var(--shade); -webkit-font-smoothing: none;
+}
+.coin-count::after { content: ""; position: absolute; inset: -8px -4px; }
+.coin-count svg { flex: none; display: block; }
+.coin-count .n { min-width: 3ch; text-align: left; }
+@media (hover: hover) { .coin-count:hover { translate: 0 -2px; box-shadow: 0 4px 0 0 var(--shade); } }
+.coin-count:active { translate: 0 2px; box-shadow: none; }
+.coin-count[data-full] { background: var(--gold); color: var(--hb-outline); }
+@container (max-width: 767px) {
+  .coin-brand { gap: 4px; }
+  .coin-count { padding: 0 4px 0 2px; }
+}
+
+/* 现状的布局：Header.astro 里那几个 Tailwind 工具类，换成等价 CSS */
+.v-old .mid { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.v-old nav { display: flex; gap: 8px; }
+.v-old .brand { display: flex; align-items: center; gap: 8px; font-size: 12px; white-space: nowrap; }
+.v-old .ab { display: flex; align-items: flex-start; gap: 12px; }
+.v-old .ab > div { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.v-old .pad-cap { display: flex; align-items: center; gap: 4px; }
+@container (max-width: 767px) {
+  .v-old .mid { flex-direction: row; gap: 4px; }
+  .v-old .brand { gap: 0; }
+  .v-old .brand .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .v-old .ab .pad-cap, .v-old .ab > div:last-child { display: none; }
+}
+
+/* ═════════ 整理后：全部挂在 Header 自己的修饰类 .pad-head 下，掌机和 404 的 .pad-key 不受影响 ═════════ */
+.pad-head { padding: 12px 16px; gap: 24px; align-items: stretch; }
+
+/* 三组都落在同一套两行网格上：行高 40，行距 4 */
+.pad-head .pad-dpad { grid-template-columns: repeat(3, 40px); grid-template-rows: 40px 40px; gap: 4px; }
+.pad-head .pad-key { min-width: 40px; min-height: 40px; padding: 0 12px; touch-action: manipulation; }
+.pad-head .coin-count { touch-action: manipulation; font-variant-numeric: tabular-nums; }
+.pad-head .pad-dpad .pad-key { padding: 0; }
+.pad-head .pad-key-b { background: var(--surface-2); color: var(--ink); }
+.pad-head .pad-key[aria-current="page"]::before { color: currentColor; }
+@media (hover: hover) {
+  .pad-head .pad-key:hover:not([aria-current]) { translate: 0 -2px; box-shadow: 0 6px 0 0 var(--shade); }
+}
+.pad-head .pad-key:active { translate: 0 4px; box-shadow: none; }
+
+.pad-mid { display: grid; grid-template-rows: 40px 40px; row-gap: 4px; }
+.pad-head .coin-brand { height: 40px; justify-content: space-between; gap: 8px; }
+.pad-brand { display: inline-flex; align-items: center; gap: 8px; height: 40px; font-size: 12px; white-space: nowrap; }
+.pad-nav { display: flex; gap: 8px; }
+.pad-nav .pad-key { width: 64px; }
+
+/* A / B：两行两列斜放（B 右上、A 左下），A 和导航键同一行；注字放空出来的格子，贴着键 */
+.pad-ab { display: grid; grid-template-columns: 40px 40px; grid-template-rows: 40px 40px; gap: 4px 8px;
+  grid-template-areas: "cap-b b" "a cap-a"; }
+.pad-ab .pad-cap { display: flex; align-items: center; }
+.pad-ab .cap-b { grid-area: cap-b; justify-content: flex-end; }
+.pad-ab .cap-a { grid-area: cap-a; justify-content: flex-start; }
+.pad-ab .pad-key-a { grid-area: a; }
+.pad-ab .pad-key-b { grid-area: b; }
+
+/* 手机：十字键和 B 收起；站名行在上，导航键 + A 在下，四个导航键均分剩余宽度 */
+@container (max-width: 767px) {
+  .pad-head { display: grid; width: 100%; max-width: 420px; grid-template-columns: 1fr 40px; grid-template-rows: 40px 40px;
+    gap: 4px 8px; grid-template-areas: "top top" "nav a"; padding: 12px; }
+  .pad-head .pad-mid, .pad-head .pad-ab { display: contents; }
+  .pad-head .coin-brand { grid-area: top; }
+  .pad-head .coin-count { padding: 0 6px 0 4px; }
+  .pad-head .pad-nav { grid-area: nav; }
+  .pad-head .pad-nav .pad-key { width: auto; flex: 1; padding: 0; }
+  .pad-head .pad-key-a { grid-area: a; }
+  .pad-head .pad-key-b, .pad-head .pad-cap { display: none; }
+}
+
+/* ───────── 页面本身（设计稿外壳，不进实现） ───────── */
+.top { position: relative; min-height: 360px; padding-top: 20px; }
+.top .hd-stage { display: flex; justify-content: center; padding: 0 12px; }
+.top .hd-live { width: 100%; display: flex; justify-content: center; }
+.hero-peek { max-width: 1200px; margin: 0 auto; padding: 72px 40px 0; }
+.hero-peek .px-label { font-size: 12px; color: var(--muted); letter-spacing: .1em; }
+.hero-peek h1 { margin: 8px 0 0; font-size: 48px; line-height: 1.2; color: var(--ink); text-shadow: 4px 4px 0 var(--accent); }
+
+.doc { background: var(--surface); border-top: 4px solid var(--line); padding: 56px 0 80px; }
+.doc-in { max-width: 1280px; margin: 0 auto; padding: 0 40px; }
+.doc h2 { font-size: 24px; line-height: 1.4; margin: 0 0 8px; }
+.doc h3 { font-size: 12px; line-height: 1.5; margin: 0 0 12px; color: var(--muted); letter-spacing: .08em; }
+.doc p { margin: 0; font-size: 14px; line-height: 1.8; color: var(--muted); }
+.doc section + section { margin-top: 56px; }
+.lead { max-width: 760px; }
+.params { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.params a { font-family: var(--font-mono); font-size: 12px; line-height: 1; padding: 13px 12px; min-height: 40px; display: inline-flex; align-items: center;
+  border: 2px solid var(--muted); color: var(--ink); background: var(--surface-2); }
+.params a:hover { border-color: var(--line); }
+
+.cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; }
+.cmp > div { min-width: 0; }
+.col-h { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.col-h .px-label { font-size: 12px; padding: 4px 8px; background: var(--line); color: var(--bg); }
+.col-h span:last-child { font-size: 13px; color: var(--muted); }
+.board { background: var(--bg); border: 2px solid var(--muted); padding: 28px 12px 36px; overflow-x: auto; }
+.board + .board { margin-top: 12px; }
+.board .hd-stage { display: flex; justify-content: center; }
+/* 桌面对比板不当容器，按桌面规则渲染 */
+.board .hd-stage[data-old="d"], .board .hd-stage[data-new="d"] { container-type: normal; }
+.board-m { width: 375px; max-width: 100%; margin-inline: auto; padding-inline: 12px; }
+.board-tag { display: block; font-family: var(--font-mono); font-size: 12px; line-height: 1; color: var(--muted); margin: -16px 0 16px; }
+
+/* 问题编号角标（只在对比区出现） */
+.mk { position: relative; }
+.mk[data-n]::after {
+  content: attr(data-n); position: absolute; top: -12px; right: -12px; z-index: 3;
+  width: 18px; height: 18px; display: grid; place-items: center;
+  font: 12px/1 var(--font-pixel); -webkit-font-smoothing: none;
+  background: var(--gold); color: var(--hb-outline); box-shadow: 2px 2px 0 0 var(--shade);
+  pointer-events: none;
+}
+.mk-l[data-n]::after { right: auto; left: -12px; }
+.pad-head .pad-nav.mk::after { display: none; }
+@container (max-width: 767px) {
+  .pad-head .pad-ab.mk::after, .pad-head .pad-mid.mk::after { display: none; }
+  .pad-head .pad-nav.mk::after { display: grid; }
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.7; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-bottom: 2px solid var(--surface-2); }
+th { font: 12px/1.5 var(--font-pixel); -webkit-font-smoothing: none; color: var(--muted); border-bottom-color: var(--muted); }
+td { color: var(--ink); }
+td.no { width: 48px; font: 12px/1.7 var(--font-pixel); }
+td.no span { display: inline-grid; place-items: center; width: 18px; height: 18px; background: var(--gold); color: var(--hb-outline); line-height: 1; }
+td .sub { color: var(--muted); }
+code { font-family: var(--font-mono); font-size: 12px; padding: 1px 4px; background: var(--surface-2); color: var(--ink); white-space: nowrap; }
+.tbl-wrap { overflow-x: auto; border: 2px solid var(--muted); margin-top: 16px; }
+
+.states { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-top: 16px; }
+.state { background: var(--bg); border: 2px solid var(--muted); min-height: 128px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 20px 8px 12px; }
+.state .cap { font-size: 12px; line-height: 1.4; color: var(--ink); text-align: center; }
+.state .cap small { display: block; color: var(--muted); font-size: 12px; }
+.state .pad-head { padding: 0; }
+.force-hover { translate: 0 -2px; box-shadow: 0 6px 0 0 var(--shade) !important; }
+.force-focus { outline: 4px solid var(--gold); }
+
+.notes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 16px; }
+.note { border: 2px solid var(--muted); padding: 20px 24px; }
+.note h3 { margin-bottom: 8px; }
+.note ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.8; color: var(--ink); }
+.note li + li { margin-top: 4px; }
+.note code { white-space: normal; }
+
+@media (max-width: 1023px) {
+  .cmp, .notes { grid-template-columns: 1fr; }
+  .states { grid-template-columns: repeat(3, 1fr); }
+  .doc-in { padding: 0 16px; }
+  .hero-peek { padding: 64px 20px 0; }
+  .hero-peek h1 { font-size: 36px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═════════ 上半：整理后的 Header 放在首页顶部 ═════════ -->
+<div class="top">
+  <div class="hd-stage">
+    <header data-header data-hidden="false" class="hd-live"></header>
+  </div>
+  <div class="hero-peek" aria-hidden="true">
+    <p class="px-label">PLAYER 1</p>
+    <h1>吕海港</h1>
+  </div>
+</div>
+
+<!-- ═════════ 下半：对比和规格 ═════════ -->
+<main class="doc">
+  <div class="doc-in">
+
+    <section>
+      <h2>头部导航整理 · 01</h2>
+      <p class="lead">保留手柄造型和全部功能，只做减法和对齐。三组按键落在同一套「两行 × 40px」网格上，键只剩两种规格；彩色只留 A 键，B 键、当前页三角、昼夜图标去掉颜色；手机改成两行，所有键点击区 ≥ 40×40。</p>
+      <div class="params" aria-label="切换预览参数">
+        <a href="?">深色 · 首页</a>
+        <a href="?theme=light">?theme=light</a>
+        <a href="?page=ai">?page=ai</a>
+        <a href="?page=projects">?page=projects</a>
+        <a href="?page=blog">?page=blog</a>
+        <a href="?captain&amp;coins=8">?captain&amp;coins=8</a>
+        <a href="?coins=3">?coins=3</a>
+      </div>
+    </section>
+
+    <section>
+      <h3>现状 VS 整理后 · 黄色角标对应下表的问题编号</h3>
+      <div class="cmp">
+        <div>
+          <div class="col-h"><span class="px-label">现状</span><span>460 × 100 · 中间栏两行宽度不一，三组高度各异</span></div>
+          <div class="board"><span class="board-tag">桌面 ≥768</span><div class="hd-stage" data-old="d"></div></div>
+          <div class="board"><span class="board-tag">手机 375</span><div class="board-m"><div class="hd-stage" data-old="m"></div></div></div>
+        </div>
+        <div>
+          <div class="col-h"><span class="px-label">整理后</span><span>584 × 116 · 上下两条线贯通三组</span></div>
+          <div class="board"><span class="board-tag">桌面 ≥768</span><div class="hd-stage" data-new="d"></div></div>
+          <div class="board"><span class="board-tag">手机 375</span><div class="board-m"><div class="hd-stage" data-new="m"></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h3>逐条对应 DOC/12「现在乱在哪」</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>现在乱在哪</th><th>整理后</th></tr></thead>
+          <tbody>
+            <tr><td class="no"><span>1</span></td><td>中间栏上一行（站名 + 头像 + 金币）比下面导航键窄，居中悬着，上下沿和左右两组不齐</td><td>中间栏改成两行网格，每行 40px、行距 4px。上行站名头像靠左、金币计数靠右，两端和导航键的左右沿对齐；上下沿和十字键、A/B 的上下沿是同两条线</td></tr>
+            <tr><td class="no"><span>2</span></td><td>键的规格太多：十字键 32 方块、导航键 32 高不等宽、A/B 方块加小字，三组高度和基线不同</td><td>键只剩两种：<b>方键 40×40</b>（十字键、A、B）和 <b>长条键 40×64</b>（导航，四个等宽）。三组都占满 84px 高（40 + 4 + 40），A 和导航键在同一基线。金币计数是显示牌，不算键，保持 24 高、点击区 40</td></tr>
+            <tr><td class="no"><span>3</span></td><td>强调色太多：红 ▶、红 A、蓝 B、金币黄、头像红黄、太阳月亮图标，六处没有主次</td><td>键面彩色只留 A（<code>--accent</code>），它是手柄唯一的主操作。B 改成和其他键一样的 <code>--surface-2</code> 底；当前页的 ▶ 改用 <code>currentColor</code>，靠下沉 + <code>--surface</code> 底表示；注字前的太阳 / 月亮图标去掉。剩下的颜色只有 A、金币图标和头像本身</td></tr>
+            <tr><td class="no"><span>4</span></td><td>「昼夜」「顶部」是 12px 灰字，前面还带图标，和键的间距不一致</td><td>A、B 斜放成 2×2（B 右上、A 左下，和十字键的倒 T 对称），注字放进空出来的两格，贴着自己的键，间距统一 8px、垂直居中，不带图标。手机上和现在一样隐藏</td></tr>
+            <tr><td class="no"><span>5</span></td><td>手机上头像、金币、四个导航键、A 挤一行，键间 4px，点击区 32px</td><td>手机改两行：上行站名（放得下了，恢复显示）+ 头像靠左、金币靠右；下行四个导航键均分宽度（375 下约 62px）+ A 键 40×40，键间 8px。所有键 ≥ 40×40</td></tr>
+            <tr><td class="no"><span>6</span></td><td>06 写三个导航键，现在是四个（多了 AI）</td><td>按四个设计：首页 / AI / 项目 / 文章，等宽 64px。06「手柄：Header」一节应同步改成四个键，← → 换页顺序也写成四页循环（行为以现有脚本为准，这里只改文档）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h3>规格（桌面 ≥768 / 手机 &lt;768）</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>元素</th><th>尺寸</th><th>间距</th><th>颜色变量</th></tr></thead>
+          <tbody>
+            <tr><td>手柄外壳 <span class="sub">.px-win.pad.pad-head</span></td><td>桌面 584×116（含 4px 外框）；手机宽 100%、最大 420，高 116</td><td>内边距 桌面 12/16、手机 12；三组间距 24</td><td><code>--surface</code> 底，<code>--line</code> 外框，<code>--muted</code> 内线和铆钉，<code>--shade</code> 投影（沿用 .px-win）</td></tr>
+            <tr><td>两行网格</td><td>行高 40 × 2，总高 84</td><td>行距 4</td><td>—</td></tr>
+            <tr><td>方键：十字键 / A / B</td><td>40×40，2px 边，按下下沉 4</td><td>十字键键距 4；A/B 行距 4、列距 8</td><td><code>--surface-2</code> 底、<code>--ink</code> 字、<code>--line</code> 边、<code>--shade</code> 4px 影；A 用 <code>--accent</code> 底 <code>--accent-ink</code> 字</td></tr>
+            <tr><td>长条键：导航</td><td>桌面 64×40 定宽；手机 flex 1（375 下约 62×40）</td><td>键距 8</td><td>同方键；当前页 <code>--surface</code> 底、▶ 用 <code>currentColor</code></td></tr>
+            <tr><td>站名 + 头像 <span class="sub">a.pad-brand</span></td><td>链接高 40；站名 12px 像素字；头像 19×20（Xiaogang avatar）</td><td>站名与头像 8；左沿对齐首个导航键</td><td><code>--ink</code>；头像走 CRAB_COLORS</td></tr>
+            <tr><td>金币计数 <span class="sub">.coin-count</span></td><td>视觉 24 高，点击区上下各扩 8 = 40</td><td>内边距 0 6 0 4（手机不再缩）；右沿对齐末个导航键</td><td><code>--surface-2</code> 底、<code>--line</code> 边、2px <code>--shade</code> 影；集满 <code>--gold</code> 底 <code>--hb-outline</code> 字；图标 COIN_ICON 12×12</td></tr>
+            <tr><td>注字 <span class="sub">.pad-cap</span></td><td>12px / 16px 像素字，只在桌面</td><td>距所属键 8，垂直居中</td><td><code>--muted</code></td></tr>
+            <tr><td>状态</td><td>悬停上浮 2、影 6；按下 / 当前页下沉 4、无影</td><td>—</td><td>焦点 4px <code>--gold</code> 描边（全局 :focus-visible）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h3>状态</h3>
+      <div class="states" data-states></div>
+    </section>
+
+    <section>
+      <h3>实现说明</h3>
+      <div class="notes">
+        <div class="note">
+          <h3>对掌机和 404 的影响：没有</h3>
+          <ul>
+            <li>所有改动挂在新修饰类 <code>.pad-head</code>（加在 Header 的 <code>.px-win.pad</code> 上）下面，<code>.pad-key</code> / <code>.pad-key-a</code> / <code>.pad-key-b</code> / <code>.pad-key-lg</code> / <code>.pad-dpad</code> 的基础规则一行不动</li>
+            <li>首页掌机的 B 仍是蓝色、A 仍是 44px 大键；404 的左右键仍是 32px</li>
+            <li>新增类：<code>.pad-head</code>、<code>.pad-mid</code>、<code>.pad-brand</code>、<code>.pad-nav</code>、<code>.pad-ab</code>、<code>.cap-a</code>、<code>.cap-b</code>，替换掉 Header 里原来的 Tailwind 布局类</li>
+          </ul>
+        </div>
+        <div class="note">
+          <h3>守住的</h3>
+          <ul>
+            <li>元素、<code>data-pad</code>、<code>data-theme-toggle</code>、<code>data-coin-count</code>、<code>data-nav-link</code>、<code>.head-plain/.head-hat</code>、<code>data-header</code>、全部 aria-label 不变</li>
+            <li>DOM 顺序不变（十字键 → 站名 → 金币 → 导航 → A → B），手机两行靠 grid-area 排，Tab 顺序和视觉一致</li>
+            <li>新增 CSS 变量：没有。设计稿里手机断点用容器查询模拟，实现照旧用 <code>@media (max-width: 767px)</code></li>
+            <li>Header 高度从 92 变 116，收起位移仍是 -160%，够藏住</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+const PX = {"coin":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" shape-rendering=\"crispEdges\" aria-hidden=\"true\"><path d=\"M3 0h6v1h-6zM2 1h1v1h-1zM9 1h1v1h-1zM1 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM11 8h1v1h-1zM1 9h1v1h-1zM10 9h1v1h-1zM2 10h1v1h-1zM9 10h1v1h-1zM3 11h6v1h-6z\" style=\"fill:var(--hb-outline)\"/><path d=\"M3 1h6v1h-6zM3 2h6v1h-6zM2 3h3v1h-3zM7 3h3v1h-3zM1 4h3v1h-3zM5 4h2v1h-2zM8 4h2v1h-2zM1 5h3v1h-3zM5 5h2v1h-2zM8 5h2v1h-2zM1 6h4v1h-4zM7 6h3v1h-3zM1 7h4v1h-4zM7 7h3v1h-3zM1 8h3v1h-3zM5 8h2v1h-2zM8 8h1v1h-1zM2 9h2v1h-2zM5 9h2v1h-2zM8 9h1v1h-1z\" style=\"fill:var(--coin-face)\"/><path d=\"M2 2h1v1h-1zM1 3h1v1h-1z\" style=\"fill:var(--coin-hi)\"/><path d=\"M9 2h1v1h-1zM5 3h2v1h-2zM10 3h1v1h-1zM4 4h1v1h-1zM7 4h1v1h-1zM10 4h1v1h-1zM4 5h1v1h-1zM7 5h1v1h-1zM10 5h1v1h-1zM5 6h2v1h-2zM10 6h1v1h-1zM5 7h2v1h-2zM10 7h1v1h-1zM4 8h1v1h-1zM7 8h1v1h-1zM9 8h2v1h-2zM4 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM3 10h6v1h-6z\" style=\"fill:var(--coin-shade)\"/></svg>","avatarPlain":"<svg class=\"head-icon head-plain\" viewBox=\"5 7 19 20\" width=\"19\" height=\"20\" shape-rendering=\"crispEdges\" aria-hidden=\"true\"><path d=\"M17 8h3v1h-3zM21 8h3v1h-3zM16 9h1v1h-1zM20 9h1v1h-1zM24 9h1v1h-1zM16 10h1v1h-1zM19 10h2v1h-2zM23 10h1v1h-1zM16 11h1v1h-1zM19 11h2v1h-2zM23 11h1v1h-1zM0 12h18v1h-18zM19 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM25 12h4v1h-4zM0 13h1v1h-1zM16 13h2v1h-2zM19 13h1v1h-1zM21 13h1v1h-1zM23 13h2v1h-2zM29 13h1v1h-1zM0 14h1v1h-1zM16 14h8v1h-8zM30 14h1v1h-1zM0 15h1v1h-1zM16 15h1v1h-1zM22 15h2v1h-2zM31 15h1v1h-1zM0 16h1v1h-1zM23 16h1v1h-1zM28 16h3v1h-3zM0 17h1v1h-1zM23 17h1v1h-1zM27 17h2v1h-2zM0 18h1v1h-1zM23 18h1v1h-1zM29 18h1v1h-1zM0 19h1v1h-1zM21 19h1v1h-1zM23 19h2v1h-2zM30 19h1v1h-1zM0 20h1v1h-1zM23 20h1v1h-1zM25 20h5v1h-5zM0 21h1v1h-1zM23 21h1v1h-1zM0 22h1v1h-1zM16 22h1v1h-1zM23 22h1v1h-1zM25 22h3v1h-3zM0 23h1v1h-1zM16 23h1v1h-1zM22 23h1v1h-1zM24 23h1v1h-1zM28 23h1v1h-1zM0 24h17v1h-17zM21 24h1v1h-1zM23 24h1v1h-1zM26 24h2v1h-2zM3 25h1v1h-1zM6 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM14 25h1v1h-1zM16 25h3v1h-3zM21 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM2 26h1v1h-1zM4 26h2v1h-2zM7 26h1v1h-1zM9 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM19 26h2v1h-2zM22 26h1v1h-1zM25 26h3v1h-3zM1 27h1v1h-1zM3 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM16 27h1v1h-1zM18 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM5 28h1v1h-1zM7 28h1v1h-1zM16 28h1v1h-1zM18 28h1v1h-1zM21 28h1v1h-1zM23 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM5 29h1v1h-1zM7 29h1v1h-1zM16 29h1v1h-1zM18 29h1v1h-1zM21 29h1v1h-1zM23 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM5 30h1v1h-1zM7 30h1v1h-1zM16 30h1v1h-1zM18 30h1v1h-1zM21 30h1v1h-1zM23 30h1v1h-1zM1 31h1v1h-1zM6 31h1v1h-1zM17 31h1v1h-1zM22 31h1v1h-1z\" style=\"fill:var(--hb-outline)\"/><path d=\"M17 9h3v1h-3zM21 9h3v1h-3zM17 10h2v1h-2zM21 10h2v1h-2zM17 11h2v1h-2zM21 11h2v1h-2zM3 15h4v1h-4z\" style=\"fill:var(--star)\"/><path d=\"M18 12h1v1h-1zM22 12h1v1h-1zM18 13h1v1h-1zM22 13h1v1h-1zM25 13h4v1h-4zM24 14h2v1h-2zM28 14h2v1h-2zM17 15h5v1h-5zM24 15h7v1h-7zM17 16h3v1h-3zM22 16h1v1h-1zM24 16h4v1h-4zM17 17h4v1h-4zM22 17h1v1h-1zM24 17h3v1h-3zM17 18h6v1h-6zM24 18h5v1h-5zM16 19h3v1h-3zM20 19h1v1h-1zM22 19h1v1h-1zM16 20h7v1h-7zM16 21h7v1h-7zM17 22h5v1h-5zM17 23h4v1h-4zM25 23h3v1h-3zM24 24h2v1h-2zM4 25h2v1h-2zM9 25h1v1h-1zM15 25h1v1h-1zM19 25h2v1h-2zM25 25h3v1h-3zM3 26h1v1h-1zM8 26h1v1h-1zM16 26h1v1h-1zM21 26h1v1h-1zM2 27h1v1h-1zM7 27h1v1h-1zM17 27h1v1h-1zM22 27h1v1h-1zM1 28h1v1h-1zM6 28h1v1h-1zM17 28h1v1h-1zM22 28h1v1h-1zM1 29h1v1h-1zM6 29h1v1h-1zM17 29h1v1h-1zM22 29h1v1h-1zM1 30h1v1h-1zM6 30h1v1h-1zM17 30h1v1h-1zM22 30h1v1h-1z\" style=\"fill:var(--accent)\"/><path d=\"M1 13h1v1h-1zM15 13h1v1h-1zM1 23h1v1h-1zM15 23h1v1h-1z\" style=\"fill:var(--muted)\"/><path d=\"M2 13h13v1h-13zM1 14h1v1h-1zM3 14h2v1h-2zM6 14h2v1h-2zM9 14h2v1h-2zM12 14h2v1h-2zM15 14h1v1h-1zM1 15h1v1h-1zM9 15h2v1h-2zM12 15h2v1h-2zM15 15h1v1h-1zM1 16h1v1h-1zM9 16h2v1h-2zM12 16h2v1h-2zM1 17h1v1h-1zM9 17h2v1h-2zM12 17h2v1h-2zM1 18h1v1h-1zM9 18h2v1h-2zM12 18h2v1h-2zM1 19h1v1h-1zM3 19h2v1h-2zM6 19h2v1h-2zM9 19h2v1h-2zM12 19h2v1h-2zM1 20h1v1h-1zM3 20h2v1h-2zM6 20h2v1h-2zM9 20h2v1h-2zM12 20h2v1h-2zM1 21h1v1h-1zM3 21h2v1h-2zM6 21h2v1h-2zM9 21h2v1h-2zM12 21h2v1h-2zM1 22h1v1h-1zM3 22h2v1h-2zM6 22h2v1h-2zM9 22h2v1h-2zM12 22h2v1h-2zM15 22h1v1h-1z\" style=\"fill:var(--coin-face)\"/><path d=\"M2 14h1v1h-1zM5 14h1v1h-1zM8 14h1v1h-1zM11 14h1v1h-1zM14 14h1v1h-1zM2 15h1v1h-1zM8 15h1v1h-1zM11 15h1v1h-1zM14 15h1v1h-1zM2 16h1v1h-1zM8 16h1v1h-1zM11 16h1v1h-1zM14 16h1v1h-1zM2 17h1v1h-1zM8 17h1v1h-1zM11 17h1v1h-1zM14 17h1v1h-1zM2 18h1v1h-1zM8 18h1v1h-1zM11 18h1v1h-1zM14 18h1v1h-1zM2 19h1v1h-1zM5 19h1v1h-1zM8 19h1v1h-1zM11 19h1v1h-1zM2 20h1v1h-1zM5 20h1v1h-1zM8 20h1v1h-1zM11 20h1v1h-1zM2 21h1v1h-1zM5 21h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM2 22h1v1h-1zM5 22h1v1h-1zM8 22h1v1h-1zM11 22h1v1h-1zM14 22h1v1h-1zM2 23h13v1h-13z\" style=\"fill:var(--hb-box-g)\"/><path d=\"M26 14h2v1h-2zM20 16h2v1h-2zM21 17h1v1h-1zM19 19h1v1h-1z\" style=\"fill:var(--hb-red-hi)\"/><path d=\"M7 15h1v1h-1zM7 16h1v1h-1zM7 17h1v1h-1zM7 18h1v1h-1z\" style=\"fill:var(--hb-box-b)\"/><path d=\"M3 16h4v1h-4zM3 17h4v1h-4zM3 18h4v1h-4z\" style=\"fill:var(--warm)\"/><path d=\"M15 16h2v1h-2zM15 17h2v1h-2zM15 18h2v1h-2zM14 19h2v1h-2zM14 20h2v1h-2zM14 21h2v1h-2z\" style=\"fill:var(--screen)\"/><path d=\"M25 19h5v1h-5zM22 22h1v1h-1zM21 23h1v1h-1zM17 24h4v1h-4z\" style=\"fill:var(--hb-accent-shade)\"/></svg>","avatarHat":"<svg class=\"head-icon head-hat\" viewBox=\"5 5 19 20\" width=\"19\" height=\"20\" shape-rendering=\"crispEdges\" aria-hidden=\"true\"><path d=\"M17 8h3v1h-3zM21 8h3v1h-3zM16 9h1v1h-1zM20 9h1v1h-1zM24 9h1v1h-1zM16 10h1v1h-1zM19 10h2v1h-2zM23 10h1v1h-1zM16 11h1v1h-1zM19 11h2v1h-2zM23 11h1v1h-1zM0 12h18v1h-18zM19 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM25 12h4v1h-4zM0 13h1v1h-1zM16 13h2v1h-2zM19 13h1v1h-1zM21 13h1v1h-1zM23 13h2v1h-2zM29 13h1v1h-1zM0 14h1v1h-1zM16 14h8v1h-8zM30 14h1v1h-1zM0 15h1v1h-1zM16 15h1v1h-1zM22 15h2v1h-2zM31 15h1v1h-1zM0 16h1v1h-1zM23 16h1v1h-1zM28 16h3v1h-3zM0 17h1v1h-1zM23 17h1v1h-1zM27 17h2v1h-2zM0 18h1v1h-1zM23 18h1v1h-1zM29 18h1v1h-1zM0 19h1v1h-1zM21 19h1v1h-1zM23 19h2v1h-2zM30 19h1v1h-1zM0 20h1v1h-1zM23 20h1v1h-1zM25 20h5v1h-5zM0 21h1v1h-1zM23 21h1v1h-1zM0 22h1v1h-1zM16 22h1v1h-1zM23 22h1v1h-1zM25 22h3v1h-3zM0 23h1v1h-1zM16 23h1v1h-1zM22 23h1v1h-1zM24 23h1v1h-1zM28 23h1v1h-1zM0 24h17v1h-17zM21 24h1v1h-1zM23 24h1v1h-1zM26 24h2v1h-2zM3 25h1v1h-1zM6 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM14 25h1v1h-1zM16 25h3v1h-3zM21 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM2 26h1v1h-1zM4 26h2v1h-2zM7 26h1v1h-1zM9 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM19 26h2v1h-2zM22 26h1v1h-1zM25 26h3v1h-3zM1 27h1v1h-1zM3 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM16 27h1v1h-1zM18 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM5 28h1v1h-1zM7 28h1v1h-1zM16 28h1v1h-1zM18 28h1v1h-1zM21 28h1v1h-1zM23 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM5 29h1v1h-1zM7 29h1v1h-1zM16 29h1v1h-1zM18 29h1v1h-1zM21 29h1v1h-1zM23 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM5 30h1v1h-1zM7 30h1v1h-1zM16 30h1v1h-1zM18 30h1v1h-1zM21 30h1v1h-1zM23 30h1v1h-1zM1 31h1v1h-1zM6 31h1v1h-1zM17 31h1v1h-1zM22 31h1v1h-1z\" style=\"fill:var(--hb-outline)\"/><path d=\"M17 9h3v1h-3zM21 9h3v1h-3zM17 10h2v1h-2zM21 10h2v1h-2zM17 11h2v1h-2zM21 11h2v1h-2zM3 15h4v1h-4z\" style=\"fill:var(--star)\"/><path d=\"M18 12h1v1h-1zM22 12h1v1h-1zM18 13h1v1h-1zM22 13h1v1h-1zM25 13h4v1h-4zM24 14h2v1h-2zM28 14h2v1h-2zM17 15h5v1h-5zM24 15h7v1h-7zM17 16h3v1h-3zM22 16h1v1h-1zM24 16h4v1h-4zM17 17h4v1h-4zM22 17h1v1h-1zM24 17h3v1h-3zM17 18h6v1h-6zM24 18h5v1h-5zM16 19h3v1h-3zM20 19h1v1h-1zM22 19h1v1h-1zM16 20h7v1h-7zM16 21h7v1h-7zM17 22h5v1h-5zM17 23h4v1h-4zM25 23h3v1h-3zM24 24h2v1h-2zM4 25h2v1h-2zM9 25h1v1h-1zM15 25h1v1h-1zM19 25h2v1h-2zM25 25h3v1h-3zM3 26h1v1h-1zM8 26h1v1h-1zM16 26h1v1h-1zM21 26h1v1h-1zM2 27h1v1h-1zM7 27h1v1h-1zM17 27h1v1h-1zM22 27h1v1h-1zM1 28h1v1h-1zM6 28h1v1h-1zM17 28h1v1h-1zM22 28h1v1h-1zM1 29h1v1h-1zM6 29h1v1h-1zM17 29h1v1h-1zM22 29h1v1h-1zM1 30h1v1h-1zM6 30h1v1h-1zM17 30h1v1h-1zM22 30h1v1h-1z\" style=\"fill:var(--accent)\"/><path d=\"M1 13h1v1h-1zM15 13h1v1h-1zM1 23h1v1h-1zM15 23h1v1h-1z\" style=\"fill:var(--muted)\"/><path d=\"M2 13h13v1h-13zM1 14h1v1h-1zM3 14h2v1h-2zM6 14h2v1h-2zM9 14h2v1h-2zM12 14h2v1h-2zM15 14h1v1h-1zM1 15h1v1h-1zM9 15h2v1h-2zM12 15h2v1h-2zM15 15h1v1h-1zM1 16h1v1h-1zM9 16h2v1h-2zM12 16h2v1h-2zM1 17h1v1h-1zM9 17h2v1h-2zM12 17h2v1h-2zM1 18h1v1h-1zM9 18h2v1h-2zM12 18h2v1h-2zM1 19h1v1h-1zM3 19h2v1h-2zM6 19h2v1h-2zM9 19h2v1h-2zM12 19h2v1h-2zM1 20h1v1h-1zM3 20h2v1h-2zM6 20h2v1h-2zM9 20h2v1h-2zM12 20h2v1h-2zM1 21h1v1h-1zM3 21h2v1h-2zM6 21h2v1h-2zM9 21h2v1h-2zM12 21h2v1h-2zM1 22h1v1h-1zM3 22h2v1h-2zM6 22h2v1h-2zM9 22h2v1h-2zM12 22h2v1h-2zM15 22h1v1h-1z\" style=\"fill:var(--coin-face)\"/><path d=\"M2 14h1v1h-1zM5 14h1v1h-1zM8 14h1v1h-1zM11 14h1v1h-1zM14 14h1v1h-1zM2 15h1v1h-1zM8 15h1v1h-1zM11 15h1v1h-1zM14 15h1v1h-1zM2 16h1v1h-1zM8 16h1v1h-1zM11 16h1v1h-1zM14 16h1v1h-1zM2 17h1v1h-1zM8 17h1v1h-1zM11 17h1v1h-1zM14 17h1v1h-1zM2 18h1v1h-1zM8 18h1v1h-1zM11 18h1v1h-1zM14 18h1v1h-1zM2 19h1v1h-1zM5 19h1v1h-1zM8 19h1v1h-1zM11 19h1v1h-1zM2 20h1v1h-1zM5 20h1v1h-1zM8 20h1v1h-1zM11 20h1v1h-1zM2 21h1v1h-1zM5 21h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM2 22h1v1h-1zM5 22h1v1h-1zM8 22h1v1h-1zM11 22h1v1h-1zM14 22h1v1h-1zM2 23h13v1h-13z\" style=\"fill:var(--hb-box-g)\"/><path d=\"M26 14h2v1h-2zM20 16h2v1h-2zM21 17h1v1h-1zM19 19h1v1h-1z\" style=\"fill:var(--hb-red-hi)\"/><path d=\"M7 15h1v1h-1zM7 16h1v1h-1zM7 17h1v1h-1zM7 18h1v1h-1z\" style=\"fill:var(--hb-box-b)\"/><path d=\"M3 16h4v1h-4zM3 17h4v1h-4zM3 18h4v1h-4z\" style=\"fill:var(--warm)\"/><path d=\"M15 16h2v1h-2zM15 17h2v1h-2zM15 18h2v1h-2zM14 19h2v1h-2zM14 20h2v1h-2zM14 21h2v1h-2z\" style=\"fill:var(--screen)\"/><path d=\"M25 19h5v1h-5zM22 22h1v1h-1zM21 23h1v1h-1zM17 24h4v1h-4z\" style=\"fill:var(--hb-accent-shade)\"/><g transform=\"translate(4 5)\"><path d=\"M2 0h8v1h-8zM1 1h1v1h-1zM10 1h1v1h-1zM0 2h1v1h-1zM11 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM1 4h1v1h-1zM10 4h1v1h-1zM1 5h7v1h-7zM10 5h1v1h-1zM1 6h1v1h-1zM10 6h2v1h-2zM2 7h11v1h-11z\" style=\"fill:var(--hb-outline)\"/><path d=\"M2 1h8v1h-8zM1 2h10v1h-10zM1 3h10v1h-10z\" style=\"fill:var(--hat-top)\"/><path d=\"M2 4h6v1h-6z\" style=\"fill:var(--hat-shade)\"/><path d=\"M8 4h2v1h-2zM9 5h1v1h-1zM2 6h8v1h-8z\" style=\"fill:var(--coin-face)\"/><path d=\"M8 5h1v1h-1z\" style=\"fill:var(--coin-shade)\"/></g></svg>","icons":{"dpad-up":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 8 8\" fill=\"currentColor\" shape-rendering=\"crispEdges\" aria-hidden=\"true\"><rect x=\"3\" y=\"0\" width=\"2\" height=\"1\"/><rect x=\"2\" y=\"1\" width=\"4\" height=\"1\"/><rect x=\"1\" y=\"2\" width=\"6\" height=\"1\"/><rect x=\"0\" y=\"3\" width=\"8\" height=\"1\"/><rect x=\"2\" y=\"4\" width=\"4\" height=\"1\"/><rect x=\"2\" y=\"5\" width=\"4\" height=\"1\"/><rect x=\"2\" y=\"6\" width=\"4\" height=\"1\"/></svg>","dpad-down":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 8 8\" fill=\"currentColor\" shape-rendering=\"crispEdges\" aria-hidden=\"true\"><rect x=\"2\" y=\"1\" width=\"4\" height=\"1\"/><rect x=\"2\" y=\"2\" width=\"4\" height=\"1\"/><rect x=\"2\" y=\"3\" width=\"4\" height=\"1\"/><rect x=\"0\" y=\"4\" width=\"8\" height=\"1\"/><rect x=\"1\" y=\"5\" width=\"6\" height=\"1\"/><rect x=\"2\" y=\"6\" width=\"4\" height=\"1\"/><rect x=\"3\" y=\"7\" width=\"2\" height=\"1\"/></svg>","dpad-left":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 8 8\" fill=\"currentColor\" shape-rendering=\"crispEdges\" aria-hidden=\"true\"><rect x=\"3\" y=\"0\" width=\"1\" height=\"1\"/><rect x=\"2\" y=\"1\" width=\"2\" height=\"1\"/><rect x=\"1\" y=\"2\" width=\"3\" height=\"1\"/><rect x=\"0\" y=\"3\" width=\"8\" height=\"1\"/><rect x=\"0\" y=\"4\" width=\"8\" height=\"1\"/><rect x=\"1\" y=\"5\" width=\"3\" height=\"1\"/><rect x=\"2\" y=\"6\" width=\"2\" height=\"1\"/><rect x=\"3\" y=\"7\" width=\"1\" height=\"1\"/></svg>","dpad-right":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 8 8\" fill=\"currentColor\" shape-rendering=\"crispEdges\" aria-hidden=\"true\"><rect x=\"4\" y=\"0\" width=\"1\" height=\"1\"/><rect x=\"4\" y=\"1\" width=\"2\" height=\"1\"/><rect x=\"4\" y=\"2\" width=\"3\" height=\"1\"/><rect x=\"0\" y=\"3\" width=\"8\" height=\"1\"/><rect x=\"0\" y=\"4\" width=\"8\" height=\"1\"/><rect x=\"4\" y=\"5\" width=\"3\" height=\"1\"/><rect x=\"4\" y=\"6\" width=\"2\" height=\"1\"/><rect x=\"4\" y=\"7\" width=\"1\" height=\"1\"/></svg>","sun":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 8 8\" fill=\"currentColor\" shape-rendering=\"crispEdges\" aria-hidden=\"true\"><rect x=\"3\" y=\"0\" width=\"2\" height=\"1\"/><rect x=\"1\" y=\"1\" width=\"1\" height=\"1\"/><rect x=\"3\" y=\"1\" width=\"2\" height=\"1\"/><rect x=\"6\" y=\"1\" width=\"1\" height=\"1\"/><rect x=\"2\" y=\"2\" width=\"4\" height=\"1\"/><rect x=\"0\" y=\"3\" width=\"8\" height=\"1\"/><rect x=\"0\" y=\"4\" width=\"8\" height=\"1\"/><rect x=\"2\" y=\"5\" width=\"4\" height=\"1\"/><rect x=\"1\" y=\"6\" width=\"1\" height=\"1\"/><rect x=\"3\" y=\"6\" width=\"2\" height=\"1\"/><rect x=\"6\" y=\"6\" width=\"1\" height=\"1\"/><rect x=\"3\" y=\"7\" width=\"2\" height=\"1\"/></svg>","moon":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 8 8\" fill=\"currentColor\" shape-rendering=\"crispEdges\" aria-hidden=\"true\"><rect x=\"2\" y=\"0\" width=\"3\" height=\"1\"/><rect x=\"1\" y=\"1\" width=\"3\" height=\"1\"/><rect x=\"0\" y=\"2\" width=\"3\" height=\"1\"/><rect x=\"0\" y=\"3\" width=\"3\" height=\"1\"/><rect x=\"0\" y=\"4\" width=\"3\" height=\"1\"/><rect x=\"0\" y=\"5\" width=\"3\" height=\"1\"/><rect x=\"1\" y=\"6\" width=\"3\" height=\"1\"/><rect x=\"6\" y=\"6\" width=\"2\" height=\"1\"/><rect x=\"2\" y=\"7\" width=\"5\" height=\"1\"/></svg>"}};
+const q = new URLSearchParams(location.search);
+const PAGES = [['home', '首页'], ['ai', 'AI'], ['projects', '项目'], ['blog', '文章']];
+const page = PAGES.some(([k]) => k === q.get('page')) ? q.get('page') : 'home';
+const coins = Math.max(0, Math.min(8, parseInt(q.get('coins') || '0', 10) || 0));
+const avatar = PX.avatarPlain + PX.avatarHat;
+const dpad = [['up', '向上滚动'], ['down', '向下滚动'], ['left', '上一页'], ['right', '下一页']];
+const cur = (k) => (k === page ? ' aria-current="page"' : '');
+const full = coins === 8 ? ' data-full' : '';
+const coinBtn = (mk) =>
+  `<button type="button" class="coin-count${mk ? ' mk' : ''}"${mk ? ` data-n="${mk}"` : ''} data-coin-count aria-haspopup="dialog" aria-label="金币 ${coins}/8，打开收集册"${full}>${PX.coin}<span class="n">${coins}/8</span></button>`;
+
+// 整理后
+function headerNew(mark) {
+  const m = (n) => (mark ? ` mk" data-n="${n}` : '');
+  return `<div class="px-win pad pad-head">
+    <div class="pad-dpad${mark ? ' mk mk-l" data-n="2' : ''}" role="group" aria-label="方向键">
+      ${dpad.map(([d, l]) => `<button type="button" data-pad="${d}" aria-label="${l}" class="pad-key" style="grid-area:${d}">${PX.icons['dpad-' + d]}</button>`).join('')}
+    </div>
+    <div class="pad-mid${m(1)}">
+      <div class="coin-brand">
+        <a href="#" class="pad-brand font-pixel" aria-label="吕海港，回到首页"><span>吕海港</span>${avatar}</a>
+        ${coinBtn('')}
+        <span class="sr-only" role="status" data-coin-status></span>
+      </div>
+      <nav aria-label="主导航" class="pad-nav${mark ? ' mk mk-l" data-n="5' : ''}">
+        ${PAGES.map(([k, l], i) => `<a href="#" data-nav-link aria-label="前往${l}页" class="pad-key${mark && i === 0 ? ' mk" data-n="3' : mark && i === 1 ? ' mk" data-n="6' : ''}"${cur(k)}>${l}</a>`).join('')}
+      </nav>
+    </div>
+    <div class="pad-ab${m(4)}">
+      <span class="pad-cap cap-b">顶部</span>
+      <button type="button" data-pad="top" aria-label="B 键：回到页面顶部" class="pad-key pad-key-b">B</button>
+      <button type="button" data-theme-toggle aria-label="A 键：切换昼夜主题" class="pad-key pad-key-a">A</button>
+      <span class="pad-cap cap-a">昼夜</span>
+    </div>
+  </div>`;
+}
+
+// 现状：按 Header.astro 现在的结构和样式复刻
+function headerOld() {
+  return `<div class="px-win pad v-old">
+    <div class="pad-dpad mk mk-l" data-n="2" role="group" aria-label="方向键">
+      ${dpad.map(([d, l]) => `<button type="button" aria-label="${l}" class="pad-key" style="grid-area:${d}">${PX.icons['dpad-' + d]}</button>`).join('')}
+    </div>
+    <div class="mid">
+      <div class="coin-brand mk" data-n="1">
+        <a href="#" class="brand font-pixel" aria-label="吕海港，回到首页"><span class="name">吕海港</span>${avatar}</a>
+        ${coinBtn('')}
+      </div>
+      <nav aria-label="主导航" class="mk" data-n="5">
+        ${PAGES.map(([k, l], i) => `<a href="#" aria-label="前往${l}页" class="pad-key${i === 1 ? ' mk" data-n="6' : ''}"${cur(k)}>${l}</a>`).join('')}
+      </nav>
+    </div>
+    <div class="ab">
+      <div><button type="button" aria-label="A 键：切换昼夜主题" class="pad-key pad-key-a mk" data-n="3">A</button>
+        <span class="pad-cap mk" data-n="4">${PX.icons.sun.replace('<svg', '<svg class="icon-sun"')}${PX.icons.moon.replace('<svg', '<svg class="icon-moon"')}昼夜</span></div>
+      <div><button type="button" aria-label="B 键：回到页面顶部" class="pad-key pad-key-b">B</button><span class="pad-cap">顶部</span></div>
+    </div>
+  </div>`;
+}
+
+document.querySelector('.hd-live').innerHTML = headerNew(false);
+document.querySelectorAll('[data-new]').forEach((el) => (el.innerHTML = headerNew(true)));
+document.querySelectorAll('[data-old]').forEach((el) => (el.innerHTML = headerOld()));
+// 对比区里只有顶部那只是「活的」，其余去掉可聚焦，避免 Tab 绕一大圈
+document.querySelectorAll('.doc .hd-stage a, .doc .hd-stage button').forEach((el) => el.setAttribute('tabindex', '-1'));
+document.querySelectorAll('.doc .hd-stage [role="status"]').forEach((el) => el.remove());
+
+// 状态示意
+const S = document.querySelector('[data-states]');
+const st = (inner, cap, sub) => `<div class="state"><div class="pad-head" style="display:flex;gap:8px">${inner}</div><p class="cap">${cap}<small>${sub}</small></p></div>`;
+S.innerHTML = [
+  st('<span class="pad-nav"><span class="pad-key">项目</span></span>', '默认', '影 4px'),
+  st('<span class="pad-nav"><span class="pad-key force-hover">项目</span></span>', '悬停', '上浮 2 · 影 6'),
+  st('<span class="pad-nav"><span class="pad-key" aria-current="page">项目</span></span>', '当前页 / 按下', '下沉 4 · ▶ 墨色'),
+  st('<span class="pad-nav"><span class="pad-key force-focus">项目</span></span>', '键盘焦点', '4px --gold 描边'),
+  st(`<span class="coin-count" data-full>${PX.coin}<span class="n">8/8</span></span>`, '金币集满', '--gold 底'),
+  st(`<span class="pad-brand font-pixel"><span>吕海港</span>${PX.avatarHat.replace('head-hat', '')}</span>`, '戴帽头像', '裁切框上移 2 格'),
+].join('');
+
+// A 键在设计稿里真能切昼夜
+document.querySelector('.hd-live [data-theme-toggle]').addEventListener('click', () => {
+  const r = document.documentElement;
+  r.dataset.theme === 'light' ? delete r.dataset.theme : (r.dataset.theme = 'light');
+});
+document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+</script>
+</body>
+</html>

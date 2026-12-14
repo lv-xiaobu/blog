@@ -560,15 +560,6 @@ a:focus-visible > .link-u::after {
 [data-header][data-hidden="true"]:not(:focus-within) {
   transform: translateY(-160%);
 }
-.icon-sun {
-  display: none;
-}
-[data-theme="light"] .icon-moon {
-  display: none;
-}
-[data-theme="light"] .icon-sun {
-  display: block;
-}
 /* Hero 头衔：夜晚用金色；白天直接压在浅蓝天空上，金色看不清，改用墨色 */
 .hero-role {
   color: var(--gold);
@@ -656,6 +647,141 @@ a:focus-visible > .link-u::after {
 /* 手机上放不下十字键。写在这里而不是用 max-md:hidden，因为上面的 display: grid 不在层里，会盖过工具类 */
 @media (max-width: 767px) {
   .pad-dpad {
+    display: none;
+  }
+}
+
+/* Header 手柄整理：全部挂在 .pad-head 下，掌机和 404 的 .pad-key 不受影响 */
+.pad-head {
+  padding: 12px 16px;
+  gap: 24px;
+  align-items: stretch;
+}
+.pad-head .pad-dpad {
+  grid-template-columns: repeat(3, 40px);
+  grid-template-rows: 40px 40px;
+  gap: 4px;
+}
+.pad-head .pad-key {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 12px;
+  touch-action: manipulation;
+}
+.pad-head .coin-count {
+  touch-action: manipulation;
+  font-variant-numeric: tabular-nums;
+}
+.pad-head .pad-dpad .pad-key {
+  padding: 0;
+}
+.pad-head .pad-key-b {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.pad-head .pad-key[aria-current="page"]::before {
+  color: currentColor;
+}
+@media (hover: hover) {
+  .pad-head .pad-key:hover:not([aria-current]) {
+    translate: 0 -2px;
+    box-shadow: 0 6px 0 0 var(--shade);
+  }
+}
+.pad-head .pad-key:active {
+  translate: 0 4px;
+  box-shadow: none;
+}
+.pad-mid {
+  display: grid;
+  grid-template-rows: 40px 40px;
+  row-gap: 4px;
+}
+.pad-head .coin-brand {
+  height: 40px;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pad-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.pad-nav {
+  display: flex;
+  gap: 8px;
+}
+.pad-nav .pad-key {
+  width: 64px;
+}
+/* A / B 两行两列斜放（B 右上、A 左下），注字放空出来的格子 */
+.pad-ab {
+  display: grid;
+  grid-template-columns: 40px 40px;
+  grid-template-rows: 40px 40px;
+  gap: 4px 8px;
+  grid-template-areas:
+    "cap-b b"
+    "a cap-a";
+}
+.pad-ab .pad-cap {
+  display: flex;
+  align-items: center;
+}
+.pad-ab .cap-b {
+  grid-area: cap-b;
+  justify-content: flex-end;
+}
+.pad-ab .cap-a {
+  grid-area: cap-a;
+  justify-content: flex-start;
+}
+.pad-ab .pad-key-a {
+  grid-area: a;
+}
+.pad-ab .pad-key-b {
+  grid-area: b;
+}
+/* 手机：站名行在上，导航键 + A 在下 */
+@media (max-width: 767px) {
+  .pad-head {
+    display: grid;
+    width: 100%;
+    max-width: 420px;
+    grid-template-columns: 1fr 40px;
+    grid-template-rows: 40px 40px;
+    gap: 4px 8px;
+    grid-template-areas:
+      "top top"
+      "nav a";
+    padding: 12px;
+  }
+  .pad-head .pad-mid,
+  .pad-head .pad-ab {
+    display: contents;
+  }
+  .pad-head .coin-brand {
+    grid-area: top;
+  }
+  .pad-head .coin-count {
+    padding: 0 6px 0 4px;
+  }
+  .pad-head .pad-nav {
+    grid-area: nav;
+  }
+  .pad-head .pad-nav .pad-key {
+    width: auto;
+    flex: 1;
+    padding: 0;
+  }
+  .pad-head .pad-key-a {
+    grid-area: a;
+  }
+  .pad-head .pad-key-b,
+  .pad-head .pad-cap {
     display: none;
   }
 }

@@ -28,7 +28,7 @@ const coinIcon = pixelSvg(COIN_ICON, COIN_COLORS, 1);
   transition:persist="site-header"
   class="pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center px-3 md:top-5"
 >
-  <div class="px-win pad pointer-events-auto">
+  <div class="px-win pad pad-head pointer-events-auto">
     <div class="pad-dpad max-md:hidden" role="group" aria-label="方向键">
       {
         dpad.map((d) => (
@@ -38,10 +38,10 @@ const coinIcon = pixelSvg(COIN_ICON, COIN_COLORS, 1);
         ))
       }
     </div>
-    <div class="flex items-center gap-2 max-md:gap-1 md:flex-col md:gap-2">
+    <div class="pad-mid">
       <div class="coin-brand">
-        <a href={url('/')} class="font-pixel flex items-center gap-2 text-xs whitespace-nowrap max-md:gap-0" aria-label={`${site.name}，回到首页`}>
-          <span class="max-md:sr-only">{site.name}</span>
+        <a href={url('/')} class="pad-brand font-pixel" aria-label={`${site.name}，回到首页`}>
+          <span>{site.name}</span>
           <Xiaogang variant="avatar" />
         </a>
         <button type="button" class="coin-count" data-coin-count aria-haspopup="dialog" aria-label="金币 0/8，打开收集册">
@@ -49,7 +49,7 @@ const coinIcon = pixelSvg(COIN_ICON, COIN_COLORS, 1);
         </button>
         <span class="sr-only" role="status" data-coin-status></span>
       </div>
-      <nav aria-label="主导航" class="flex gap-2">
+      <nav aria-label="主导航" class="pad-nav">
         {
           links.map((l) => (
             <a href={l.href} data-nav-link aria-label={`前往${l.label}页`} class="pad-key">
@@ -59,17 +59,11 @@ const coinIcon = pixelSvg(COIN_ICON, COIN_COLORS, 1);
         }
       </nav>
     </div>
-    <div class="flex items-start gap-3">
-      <div class="flex flex-col items-center gap-1">
-        <button type="button" data-theme-toggle data-ripple aria-label="A 键：切换昼夜主题" class="pad-key pad-key-a">A</button>
-        <span class="pad-cap flex items-center gap-1 max-md:hidden">
-          <PixelIcon name="sun" size={16} class="icon-sun" /><PixelIcon name="moon" size={16} class="icon-moon" />昼夜
-        </span>
-      </div>
-      <div class="flex flex-col items-center gap-1 max-md:hidden">
-        <button type="button" data-pad="top" aria-label="B 键：回到页面顶部" class="pad-key pad-key-b">B</button>
-        <span class="pad-cap">顶部</span>
-      </div>
+    <div class="pad-ab">
+      <button type="button" data-theme-toggle data-ripple aria-label="A 键：切换昼夜主题" class="pad-key pad-key-a">A</button>
+      <span class="pad-cap cap-a">昼夜</span>
+      <button type="button" data-pad="top" aria-label="B 键：回到页面顶部" class="pad-key pad-key-b">B</button>
+      <span class="pad-cap cap-b">顶部</span>
     </div>
   </div>
   <CollectionBook />
