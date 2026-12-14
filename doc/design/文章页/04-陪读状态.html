@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文章页 · 04 小港陪读 · 六个关键状态</title>
+<script>
+  // ?theme=light 切白天；?still 每格定在关键帧（截图用）；?captain 戴帽
+  const Q = new URLSearchParams(location.search);
+  if (Q.get('theme') === 'light') document.documentElement.dataset.theme = 'light';
+  if (Q.has('captain')) document.documentElement.dataset.captain = '';
+</script>
+<link rel="stylesheet" href="article.css">
+<link rel="stylesheet" href="buddy.css">
+<style>
+  /* ── 设计稿辅助（不进 src） ── */
+  .pt { padding-top: 48px; padding-bottom: 80px; }
+  .top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .top h1 { font-size: 24px; margin-right: auto; }
+  .intro { margin-top: 12px; font-size: 14px; line-height: 1.7; color: var(--muted); max-width: 80ch; }
+  .intro b { color: var(--ink); font-weight: 600; }
+  .grid { display: grid; gap: 40px 32px; margin-top: 40px; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); align-items: start; }
+  .st .px-win-bar span:last-child { opacity: 0.8; }
+  .st-head { display: flex; align-items: center; gap: 12px; }
+  .st-head .btn { min-height: 40px; padding: 4px 16px; margin-left: auto; }
+
+  /* 场景：1 倍画，2 倍放大显示 */
+  .scene-box { width: 300px; height: 240px; margin: 0 auto; overflow: hidden; box-shadow: inset 0 0 0 2px var(--muted); background: var(--bg); position: relative; }
+  .scene { position: absolute; left: 0; top: 0; width: 150px; height: 120px; transform: scale(2); transform-origin: 0 0; overflow: hidden; }
+  .world { position: absolute; left: 0; top: 0; width: 150px; }
+  .scene .rb-road, .scene .rb-xg { display: block; }
+  .ex-win { position: absolute; left: 76px; width: 120px; background: var(--surface); box-shadow: -4px 0 0 0 var(--line); }
+  .ex-ln { position: absolute; left: 10px; height: 3px; background: var(--muted); opacity: 0.55; }
+  .ex-h2 { position: absolute; left: 6px; width: 60px; height: 20px; }
+  .ex-h2::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--line); }
+  .ex-h2 i { position: absolute; left: -4px; top: 0; height: 7px; width: 26px; background: var(--accent); }
+  .ex-h2 b { position: absolute; left: 6px; top: 11px; height: 5px; width: 50px; background: var(--ink); }
+  .ex-term { position: absolute; left: 6px; width: 64px; background: var(--screen); box-shadow: 0 0 0 2px var(--line); }
+  .ex-term::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 8px; background: var(--line); }
+  .ex-save { position: absolute; left: 6px; width: 64px; height: 26px; background: var(--surface-2); box-shadow: 0 0 0 2px var(--line); }
+  .ex-save::before { content: ""; position: absolute; left: 6px; top: 9px; width: 8px; height: 8px; background: var(--gold); }
+  .rline { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--gold); opacity: 0.7; }
+  .mbar { position: absolute; left: 0; right: 0; top: 0; height: 6px; display: grid; grid-template-columns: repeat(20, 1fr); gap: 1px; padding: 1px; background: var(--surface); border-bottom: 2px solid var(--line); z-index: 5; }
+  .mbar i { background: var(--accent); opacity: 0.2; }
+  .mbar i.is-on { opacity: 1; }
+  .mcoin { position: absolute; width: 16px; height: 16px; z-index: 6; }
+  .mcoin svg { width: 100%; height: 100%; display: block; }
+  .scene .rb-xg { will-change: auto; }
+
+  /* 分帧条 */
+  .strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .fr { display: grid; gap: 4px; justify-items: center; }
+  .fr-box { position: relative; width: 64px; height: 64px; background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--muted); overflow: hidden; }
+  .fr-box .rb-xg { display: block; transform: scale(2); transform-origin: 0 0; }
+  .fr-box .rb-road { display: block; position: absolute; left: -16px; top: 0; height: 64px; transform: scale(2); transform-origin: 0 0; }
+  .fr-box.stand { height: 116px; }
+  .fr-box.stand::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--crate-wood); box-shadow: inset 0 2px 0 var(--hb-outline); }
+  .fr-box .arrow { position: absolute; right: 2px; bottom: 0; font-family: var(--font-pixel); font-size: 12px; line-height: 16px; color: var(--gold); -webkit-font-smoothing: none; }
+  .fr small { font-family: var(--font-pixel); font-size: 12px; line-height: 16px; color: var(--muted); text-align: center; -webkit-font-smoothing: none; white-space: nowrap; }
+  .fr small b { color: var(--ink); font-weight: 400; }
+  .cap { margin-top: 12px; font-size: 14px; line-height: 1.7; color: var(--muted); }
+  .cap b { color: var(--ink); font-weight: 600; }
+  .theme-tag { position: fixed; right: 16px; bottom: 16px; z-index: 70; padding: 4px 8px; background: var(--surface); color: var(--ink); box-shadow: var(--frame); }
+</style>
+</head>
+<body>
+<a class="theme-tag label" data-theme-link href="?theme=light">夜晚 → 切白天</a>
+
+<div class="wrap pt">
+  <div class="top">
+    <h1>小港陪读 · 六个关键状态</h1>
+    <button type="button" class="btn btn-ghost" data-replay-all>▶ 全部重播</button>
+  </div>
+  <p class="intro">每格左边是动起来的小样：路和正文窗口的一截，金色虚线是<b>阅读线</b>（视口 30% 高）。场景按 1 倍像素画、<b>放大 2 倍</b>显示；路和正文按设定的滚动速度移动，小港用和 03 同一套跟随逻辑（指数跟随 τ = 0.12s）。下面一排是帧序列，时长按 60fps 取整。小港只画朝右，转 90° 后「朝右」就是朝下（往下读的方向）。</p>
+
+  <div class="grid" data-grid></div>
+</div>
+
+<script src="xg-sprites.js"></script>
+<script src="buddy.js"></script>
+<script>
+(() => {
+  const light = document.documentElement.dataset.theme === 'light';
+  const t = document.querySelector('[data-theme-link]');
+  t.textContent = light ? '白天 → 切夜晚' : '夜晚 → 切白天';
+  t.href = light ? '?' : '?theme=light';
+  const STILL = Q.has('still');
+  if (STILL) t.hidden = true;
+
+  // 场景坐标（1 倍）：窗口外框左缘 F = 72，路 x 24–36，小港 32 框 x 36–68；阅读线 R = 52
+  const R = 52, ROAD_X = 24, XG_X = 36;
+
+  // 帧格子：k 帧名；pose climb/stand；dir 1 朝下 / -1 朝上；lift 位移（精灵坐标，负值 = 朝正文探 / 往上跳）
+  const fr = (k, label, ms, o = {}) => ({ k, label, ms, pose: o.pose || 'climb', dir: o.dir || 1, lift: o.lift || 0, arrow: o.arrow });
+
+  const STATES = [
+    {
+      id: 'idle', no: '01', name: '待机', en: 'IDLE', time: '1.2s 循环',
+      world: { len: 300, lines: true },
+      scroll: () => 40, loop: 2400, still: 1000,
+      strip: [fr('idle1', 'idle1', '2 格 600ms'), fr('idle2', 'idle2', '2 格 600ms')],
+      cap: '<b>触发：</b>小港速度 ≤ 6px/s 持续 120ms。沿用首页待机：第 1 帧停 600ms，眨眼帧停 600ms，循环。站在阅读线上，脸朝最后一次走的方向。',
+    },
+    {
+      id: 'walk', no: '02', name: '走路 / 小跑', en: 'WALK', time: '0.5s 循环',
+      world: { len: 600, lines: true },
+      scroll: (s) => 40 + 60 * s, loop: 3000, still: 1400,
+      strip: [fr('walk1', 'walk1', '125ms'), fr('walk2', 'walk2', '125ms'), fr('walk3', 'walk3', '125ms'), fr('walk4', 'walk4', '125ms')],
+      cap: '<b>触发：</b>6 &lt; 速度 ≤ 900px/s 走，4 帧各 125ms；<b>&gt; 900px/s 小跑</b>，同 4 帧各 62ms（0.25s 一轮）。读者往下滚，路往上走，小港在阅读线上原地迈步；滚得快时它被路带上去一点，再追回阅读线，最多落后约 0.5 秒。',
+    },
+    {
+      id: 'look', no: '03', name: '经过 h2 · 抬头看', en: 'LOOK', time: '600ms 一次',
+      world: { len: 500, lines: true, h2: [130] },
+      scroll: (s) => 30 + 55 * s, loop: 3200, still: 1110,
+      strip: [fr('walk2', '走', '…'), fr('idle1', '0', '84ms'), fr('idle1', '探 2px', '84ms', { lift: -2 }), fr('idle1', '探 4px', '348ms', { lift: -4 }), fr('idle1', '探 2px', '84ms', { lift: -2 }), fr('walk1', '小跑追', '…')],
+      cap: '<b>触发：</b>小港从上往下越过关卡点（h2 的 STAGE 小牌中线），且当时不是小跑。停在关卡点上 600ms：待机第 1 帧（眼柄最长、不眨眼）朝正文探出 2→4→2px 再收回；同一帧关卡点和血条刻度一起点亮白闪 300ms。读者没停，小港会被路带上去一截，看完小跑追回来。每个 h2 只看一次，往回走不看。',
+    },
+    {
+      id: 'hide', no: '04', name: '经过代码块 · 缩壳', en: 'HIDE', time: '段内保持',
+      world: { len: 600, lines: true, term: [[100, 210]] },
+      scroll: (s) => 30 + 70 * s, loop: 4200, still: 1500,
+      strip: [fr('walk4', '走', '…'), fr('act', 'act', '段内一直'), fr('act', '滑行', '无腿帧'), fr('walk1', '出壳', '直接切')],
+      cap: '<b>触发：</b>小港中心落在终端段里（代码块 figure 的上下沿）。直接切缩壳帧，没有过渡（同首页「下」键）；在段里照样跟着进度移动，像壳顺着数据线滑下去；离开段直接切回走路或待机。停在代码块旁边时也一直缩着。',
+    },
+    {
+      id: 'jump', no: '05', name: '读到底 · 跳起', en: 'JUMP', time: '600ms 一次',
+      world: { len: 400, lines: true, end: 150 },
+      scroll: (s) => Math.min(98, 20 + 60 * s), loop: 3600, still: 1570, bar: true,
+      strip: [fr('walk3', '最后几步', '…'), fr('idle1', '上平台', '1 格', { pose: 'stand' }), fr('jump', '0', '90ms', { pose: 'stand' }), fr('jump', '−9', '90ms', { pose: 'stand', lift: -9 }), fr('jump', '−18', '90ms', { pose: 'stand', lift: -18 }), fr('jump', '−24', '150ms', { pose: 'stand', lift: -24 }), fr('jump', '−18', '90ms', { pose: 'stand', lift: -18 }), fr('jump', '−9', '90ms', { pose: 'stand', lift: -9 }), fr('idle1', '落地待机', '循环', { pose: 'stand' })],
+      cap: '<b>触发：</b>血条第 20 格点亮（<code>reading.ts</code> 派发事件），和末端掉金币同一帧。小港不论还差几像素，直接站上终点平台（转回直立、脸朝正文），播首页同款跳跃 600ms：跳跃帧 + 上抛 9/18/24px 再落下。<b>已经收过 read 的只跳不掉</b>。往回滚离开平台时转回爬姿、脸朝上。',
+    },
+    {
+      id: 'turn', no: '06', name: '往回滚 · 转身', en: 'TURN', time: '90ms',
+      world: { len: 500, lines: true },
+      scroll: (s) => (s < 1.2 ? 60 + 60 * s : Math.max(20, 132 - 60 * (s - 1.2))), loop: 3600, still: 1700,
+      strip: [fr('walk2', '朝下走', '…', { arrow: '↓' }), fr('idle1', '停 1 格', '90ms', { arrow: '↓' }), fr('idle1', '翻面', '0ms', { dir: -1, arrow: '↑' }), fr('walk1', '朝上走', '…', { dir: -1, arrow: '↑' })],
+      cap: '<b>触发：</b>速度方向和脸的朝向相反。先停 1 格（90ms，待机第 1 帧，还朝原方向），再翻面（沿用 <code>data-dir="-1"</code> 的镜像，转 90° 后就是脸朝上），接着走。缩壳时转身不停顿，直接翻面。',
+    },
+  ];
+
+  // 一格的组件
+  const grid = document.querySelector('[data-grid]');
+  const sims = STATES.map((S) => {
+    const el = document.createElement('section');
+    el.className = 'px-win st';
+    el.setAttribute('aria-label', `${S.no} ${S.name}`);
+    el.innerHTML = `<p class="px-win-bar"><span>${S.no} · ${S.en} · ${S.name}</span><span>${S.time}</span></p>
+      <div class="scene-box"><div class="scene"><div class="world"></div><i class="rline" style="top:${R}px"></i>${S.bar ? '<div class="mbar">' + '<i></i>'.repeat(20) + '</div>' : ''}
+        <div class="rb-xg" data-pose="climb"><div class="rb-rot">${xgSprite('idle', 1)}</div></div></div></div>
+      <div class="st-head" style="margin-top:12px"><span class="label text-muted">帧序列（2 倍）</span><button type="button" class="btn btn-ghost" data-replay>▶ 重播</button></div>
+      <div class="strip">${S.strip.map((f) => `<div class="fr"><div class="fr-box ${f.pose === 'stand' ? 'stand' : ''}">${f.pose === 'climb' ? '<div class="rb-road"></div>' : ''}<div class="rb-xg" data-pose="${f.pose}" style="${f.pose === 'climb' ? 'transform:translate(8px,0) scale(2)' : 'transform:translate(0,48px) scale(2)'}"><div class="rb-rot"><span class="xg" data-state="still" data-dir="${f.dir}" style="--xs:1"><span class="xg-lift" style="translate:0 ${f.lift}px"><span class="xg-body">${xgFrame(f.k).replace('class="xg-f"', 'class="xg-f" style="visibility:visible"')}</span></span></span></div></div>${f.arrow ? `<span class="arrow">${f.arrow}</span>` : ''}</div><small><b>${f.label}</b><br>${f.ms}</small></div>`).join('')}</div>
+      <p class="cap">${S.cap}</p>`;
+    grid.append(el);
+
+    // 世界：路、关卡点、终端段、窗口一截
+    const W = S.world;
+    const world = el.querySelector('.world');
+    const roadTop = 0, E = W.end ?? 9999;
+    let h = `<div class="ex-win" style="top:-8px;height:${W.len + 16}px">`;
+    for (let y = 8; y < W.len; y += 12) {
+      const hit = (W.h2 || []).some((a) => y > a - 16 && y < a + 30) || (W.term || []).some(([a, b]) => y > a - 8 && y < b + 6) || (W.end && y > W.end - 60);
+      if (!hit) h += `<i class="ex-ln" style="top:${y}px;width:${[52, 60, 44, 58, 36][(y / 12) % 5 | 0]}px"></i>`;
+    }
+    (W.h2 || []).forEach((a) => (h += `<span class="ex-h2" style="top:${a - 4}px"><i></i><b></b></span>`));
+    (W.term || []).forEach(([a, b]) => (h += `<span class="ex-term" style="top:${a}px;height:${b - a}px"></span>`));
+    if (W.end) h += `<span class="ex-save" style="top:${W.end - 50}px"></span>`;
+    h += '</div>';
+    const roadLen = W.end ? W.end + 16 : W.len;
+    h += `<div class="rb-road" style="left:${ROAD_X}px;top:${8}px;height:${roadLen - 8}px">${W.end ? '<span class="rb-goal"></span>' : ''}`;
+    (W.term || []).forEach(([a, b]) => (h += `<span class="rb-seg" style="top:${a - 8}px;height:${b - a}px"></span>`));
+    (W.h2 || []).forEach((a) => (h += `<span class="rb-node" data-node style="top:${a + 3 - 8}px"><span class="fl"></span></span>`));
+    h += '</div>';
+    world.innerHTML = h;
+    const nodes = (W.h2 || []).map((a, i) => ({ y: a + 3, el: world.querySelectorAll('[data-node]')[i] }));
+    const segs = W.term || [];
+    const xg = el.querySelector('.scene > .rb-xg');
+    const spr = xg.querySelector('.xg');
+    const lift = spr.querySelector('.xg-lift');
+    const cells = S.bar ? [...el.querySelectorAll('.mbar i')] : [];
+    const scene = el.querySelector('.scene');
+
+    let st;
+    const reset = () => {
+      st = { t: 0, pos: null, prev: 0, dir: 1, lock: null, still: 0, pose: 'climb', state: 'idle', full: false, coin: null, lit: new Set() };
+      nodes.forEach((n) => n.el.classList.remove('is-lit', 'is-flash'));
+      scene.querySelectorAll('.mcoin').forEach((c) => c.remove());
+    };
+    // 和 03 同一套逻辑，dt 固定 1/60
+    const step = (dt) => {
+      st.t += dt * 1000;
+      const t = st.t;
+      const scroll = S.scroll(t / 1000);
+      const target = Math.min(E, Math.max(roadTop + 24, scroll + R));
+      if (st.pos === null) st.pos = st.prev = target;
+      if (st.lock && t >= st.lock.until) { st.lock.after?.(); st.lock = null; }
+      if (!st.lock) {
+        st.pos += (target - st.pos) * (1 - Math.exp(-dt / 0.12));
+        if (Math.abs(target - st.pos) < 0.5) st.pos = target;
+      }
+      const v = (st.pos - st.prev) / dt;
+      nodes.forEach((n, i) => {
+        if (st.lit.has(i) || !(st.prev < n.y && st.pos >= n.y)) return;
+        st.lit.add(i);
+        n.el.classList.add('is-lit', 'is-flash');
+        setTimeout(() => n.el.classList.remove('is-flash'), 300);
+        if (!st.lock && Math.abs(v) <= 900) { st.pos = n.y; st.lock = { type: 'look', until: t + 600 }; }
+      });
+      // 迷你血条：滚动到底 = 98
+      let full = false;
+      if (S.bar) {
+        const p = Math.min(1, scroll / 98);
+        const n = Math.round(p * 20);
+        cells.forEach((c, i) => c.classList.toggle('is-on', i < n));
+        full = n === 20;
+      }
+      if (full && !st.full) {
+        st.full = true; st.pose = 'stand'; st.pos = E; st.dir = 1;
+        st.lock = { type: 'jump', until: t + 600 };
+        st.coin = t;
+      }
+      const inSeg = segs.some(([a, b]) => st.pos >= a && st.pos <= b);
+      if (!st.lock && st.pose === 'climb' && Math.abs(v) > 6 && Math.sign(v) !== st.dir) {
+        const nd = Math.sign(v);
+        if (inSeg) st.dir = nd;
+        else { st.pos = st.prev; st.lock = { type: 'turn', until: t + 90, after: () => (st.dir = nd) }; }
+      }
+      let state;
+      if (st.lock) state = st.lock.type;
+      else if (st.pose === 'stand') state = 'idle';
+      else if (inSeg) state = 'hide';
+      else if (Math.abs(v) > 900) { state = 'run'; st.still = 0; }
+      else if (Math.abs(v) > 6) { state = 'walk'; st.still = 0; }
+      else { st.still += dt; state = st.still > 0.12 ? 'idle' : st.state === 'hide' ? 'idle' : st.state; }
+      st.state = state;
+      st.prev = st.pos;
+      st.scroll = scroll;
+    };
+    const render = (still) => {
+      world.style.transform = `translateY(${-Math.round(st.scroll)}px)`;
+      const x = st.pose === 'stand' ? XG_X - 4 : XG_X;
+      xg.style.transform = `translate(${x}px, ${Math.round(st.pos - st.scroll - 16)}px)`;
+      xg.dataset.pose = st.pose;
+      if (spr.dataset.state !== st.state) spr.dataset.state = st.state;
+      spr.dataset.dir = st.dir;
+      if (still) {
+        // 定格：把一次性的探头 / 跳跃停在关键帧
+        if (st.state === 'look') { lift.style.animation = 'none'; lift.style.translate = '0 -4px'; }
+        if (st.state === 'jump') { lift.style.animation = 'none'; lift.style.translate = '0 -24px'; }
+      }
+      // 金币：从血条末端掉下 600ms 6 格，之后消失
+      if (st.coin != null) {
+        let c = scene.querySelector('.mcoin');
+        const k = (st.t - st.coin) / 600;
+        if (k > 1.5) c?.remove();
+        else {
+          if (!c) { c = document.createElement('div'); c.className = 'mcoin'; c.innerHTML = coinSvg(); scene.append(c); }
+          c.style.left = '132px';
+          c.style.top = 6 + Math.floor(Math.min(1, k) * 6) * 8 + 'px';
+        }
+      }
+    };
+    reset();
+    return { S, el, reset, step, render };
+  });
+
+  if (STILL) {
+    sims.forEach((s) => { for (let i = 0; i < Math.round(s.S.still / (1000 / 60)); i++) s.step(1 / 60); s.render(true); });
+  } else {
+    let last = performance.now();
+    const loop = (now) => {
+      const n = Math.max(1, Math.min(6, Math.round((now - last) / (1000 / 60))));
+      last = now;
+      sims.forEach((s) => {
+        for (let i = 0; i < n; i++) s.step(1 / 60);
+        s.render(false);
+      });
+      requestAnimationFrame(loop);
+    };
+    // 循环：每格到 loop 时长重来
+    sims.forEach((s) => {
+      const origStep = s.step;
+      let t = 0;
+      s.step = (dt) => { t += dt * 1000; if (t > s.S.loop) { t = 0; s.reset(); } origStep(dt); };
+      s.el.querySelector('[data-replay]').addEventListener('click', () => { t = 0; s.reset(); });
+    });
+    document.querySelector('[data-replay-all]').addEventListener('click', () => sims.forEach((s) => s.el.querySelector('[data-replay]').click()));
+    requestAnimationFrame(loop);
+  }
+})();
+</script>
+</body>
+</html>

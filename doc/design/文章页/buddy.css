@@ -1,0 +1,146 @@
+/* 文章页二期「小港陪读」设计稿样式，叠在 article.css 之上。
+   上半「沿用」：src/components/Xiaogang.astro 里小港的帧切换和跳跃，原样搬来（只把 --xs 固定为 1）。
+   下半「二期新增」：路、关卡点、终端段、终点平台、小港的新状态。定稿后整段搬进 global.css。
+   没有新增色值，也没有新增颜色变量：路用第三期已有的颜色角色 --crate-wood / --crate-hi。 */
+
+/* 设计稿里 global.css 第三期的两个颜色角色（article.css 只搬了一期用到的，这里补上，值和 global.css 一致） */
+:root {
+  --hb-wood: #3a2e52; --hb-wood-hi: #54456e; --win-alt: #ff6b6b;
+  --crate-wood: var(--hb-wood-hi); --crate-hi: var(--muted);
+  --coin-shade: var(--hb-box-g); --coin-hi: var(--star); --hat-top: var(--star); --hat-shade: var(--muted);
+}
+[data-theme="light"] {
+  --hb-wood: #8a5a3c; --hb-wood-hi: #b07a50; --win-alt: #b8d4ff;
+  --crate-wood: var(--hb-wood); --crate-hi: var(--hb-wood-hi); --hat-shade: var(--win-alt);
+}
+
+/* ───────── 沿用：Xiaogang.astro 的帧切换 ───────── */
+.xg-hat { display: none; }
+html[data-captain] .xg-hat { display: inline; }
+.xg { display: block; position: relative; width: calc(32px * var(--xs, 1)); height: calc(32px * var(--xs, 1)); }
+.xg-lift, .xg-body { position: absolute; inset: 0; display: block; }
+.xg[data-dir="-1"] .xg-body { transform: scaleX(-1); }
+.xg-f { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+.xg[data-state="idle"] .xg-f[data-k="idle1"] { animation: xg-show-first 1.2s steps(1, end) infinite; }
+.xg[data-state="idle"] .xg-f[data-k="idle2"] { animation: xg-show-second 1.2s steps(1, end) infinite; }
+.xg[data-state="walk"] .xg-f[data-k="walk1"] { animation: xg-walk-1 0.5s steps(1, end) infinite; }
+.xg[data-state="walk"] .xg-f[data-k="walk2"] { animation: xg-walk-2 0.5s steps(1, end) infinite; }
+.xg[data-state="walk"] .xg-f[data-k="walk3"] { animation: xg-walk-3 0.5s steps(1, end) infinite; }
+.xg[data-state="walk"] .xg-f[data-k="walk4"] { animation: xg-walk-4 0.5s steps(1, end) infinite; }
+.xg[data-state="jump"] .xg-f[data-k="jump"] { visibility: visible; }
+.xg[data-state="jump"] .xg-lift { animation: xg-jump 0.6s steps(1, end); }
+.xg[data-state="hide"] .xg-f[data-k="act"] { visibility: visible; }
+@keyframes xg-show-first { 0%, 49.99% { visibility: visible; } 50%, 100% { visibility: hidden; } }
+@keyframes xg-show-second { 0%, 49.99% { visibility: hidden; } 50%, 100% { visibility: visible; } }
+@keyframes xg-walk-1 { 0%, 24.99% { visibility: visible; } 25%, 100% { visibility: hidden; } }
+@keyframes xg-walk-2 { 0%, 24.99%, 50%, 100% { visibility: hidden; } 25%, 49.99% { visibility: visible; } }
+@keyframes xg-walk-3 { 0%, 49.99%, 75%, 100% { visibility: hidden; } 50%, 74.99% { visibility: visible; } }
+@keyframes xg-walk-4 { 0%, 74.99% { visibility: hidden; } 75%, 100% { visibility: visible; } }
+@keyframes xg-jump {
+  0%, 100% { translate: 0 0; }
+  15%, 85% { translate: 0 calc(var(--xs, 2) * -9px); }
+  30%, 70% { translate: 0 calc(var(--xs, 2) * -18px); }
+  45%, 55% { translate: 0 calc(var(--xs, 2) * -24px); }
+}
+
+/* ═══════════════════════ 二期新增 ═══════════════════════ */
+
+/* 只在 ≥1280px 出现 */
+.rb-road, .rb-xg { display: none; }
+@media (min-width: 1280px) { .rb-road, .rb-xg { display: block; } }
+
+/* 路：贴着正文窗口左外框的一条竖向木栈道，跟正文一起滚动。
+   12px 宽 = 2px 描边 + 8px 板面 + 2px 描边；板面每 12px 一道 2px 横缝（像梯子横档）。
+   left = 窗口外框左缘 - 48px；top = 窗口顶；高度到终点平台（JS 算）。 */
+.rb-road {
+  position: absolute; top: 0; left: 0; z-index: 1; width: 12px; pointer-events: none;
+  background:
+    linear-gradient(var(--hb-outline), var(--hb-outline)) 0 0 / 2px 100% no-repeat,
+    linear-gradient(var(--hb-outline), var(--hb-outline)) 100% 0 / 2px 100% no-repeat,
+    repeating-linear-gradient(to bottom, var(--crate-wood) 0 10px, var(--crate-hi) 10px 12px) 2px 0 / 8px 100% no-repeat;
+}
+/* 顶上的桩帽：20×8，比路宽出两边各 4px */
+.rb-road::before {
+  content: ""; position: absolute; top: -8px; left: -4px; width: 20px; height: 8px;
+  background: var(--crate-hi); box-shadow: inset 0 0 0 2px var(--hb-outline);
+}
+
+/* 终端段：路在代码块旁边的那一段换成「数据线」：--screen 底，中线 2×4 的 --screen-ink 虚线 */
+.rb-seg {
+  position: absolute; left: 0; right: 0;
+  background:
+    linear-gradient(var(--hb-outline), var(--hb-outline)) 0 0 / 2px 100% no-repeat,
+    linear-gradient(var(--hb-outline), var(--hb-outline)) 100% 0 / 2px 100% no-repeat,
+    repeating-linear-gradient(to bottom, var(--screen-ink) 0 4px, transparent 4px 8px) 5px 0 / 2px 100% no-repeat,
+    var(--screen);
+}
+
+/* 关卡点：和血条刻度的关卡点同一个样子（12×12，2px --line 边），中心对齐 STAGE 小牌的中线 */
+.rb-node {
+  position: absolute; left: 0; width: 12px; height: 12px; margin-top: -6px;
+  border: 2px solid var(--line); background: var(--surface);
+}
+.rb-node.is-lit { background: var(--gold); }
+.rb-node .fl { position: absolute; inset: -2px; background: var(--star); opacity: 0; }
+
+/* 终点平台：路的下端向右接一块 40×8 的平台，左端插一面 --gold 小旗 */
+.rb-goal {
+  position: absolute; left: 0; bottom: -8px; width: 40px; height: 8px;
+  background:
+    linear-gradient(var(--hb-outline), var(--hb-outline)) 0 0 / 100% 2px no-repeat,
+    linear-gradient(var(--hb-outline), var(--hb-outline)) 0 100% / 100% 2px no-repeat,
+    linear-gradient(var(--hb-outline), var(--hb-outline)) 100% 0 / 2px 100% no-repeat,
+    var(--crate-wood);
+}
+.rb-goal::before { content: ""; position: absolute; left: -8px; bottom: 8px; width: 4px; height: 24px; background: var(--hb-outline); }
+.rb-goal::after { content: ""; position: absolute; left: -20px; bottom: 24px; width: 12px; height: 8px; background: var(--gold); box-shadow: inset 0 0 0 2px var(--hb-outline); }
+
+/* 小港：1 倍 32×32，绝对定位在文档里（跟着页面滚，不抖），JS 每帧只改 transform。
+   climb：在路上爬，整体顺时针转 90°（脚抓路、眼柄朝正文、脸朝下）；往上走时沿用 data-dir="-1" 的镜像，脸朝上。
+   stand：在终点平台上站直（不转）。 */
+.rb-xg { position: absolute; top: 0; left: 0; z-index: 2; width: 32px; height: 32px; pointer-events: none; will-change: transform; }
+.rb-rot { position: absolute; inset: 0; }
+.rb-xg[data-pose="climb"] .rb-rot { transform: rotate(90deg); }
+
+/* 新状态 */
+/* 小跑：同 4 帧，0.25 秒一轮（走路的 2 倍速） */
+.xg[data-state="run"] .xg-f[data-k="walk1"] { animation: xg-walk-1 0.25s steps(1, end) infinite; }
+.xg[data-state="run"] .xg-f[data-k="walk2"] { animation: xg-walk-2 0.25s steps(1, end) infinite; }
+.xg[data-state="run"] .xg-f[data-k="walk3"] { animation: xg-walk-3 0.25s steps(1, end) infinite; }
+.xg[data-state="run"] .xg-f[data-k="walk4"] { animation: xg-walk-4 0.25s steps(1, end) infinite; }
+/* 抬头看：停住，待机第 1 帧（眼柄伸到最长、不眨眼），身体朝正文方向探 2→4px 再收回，600ms 7 格 */
+.xg[data-state="look"] .xg-f[data-k="idle1"] { visibility: visible; }
+.xg[data-state="look"] .xg-lift { animation: xg-look 0.6s steps(1, end); }
+/* 转身：停 1 格（90ms）待机第 1 帧，之后 data-dir 翻转 */
+.xg[data-state="turn"] .xg-f[data-k="idle1"] { visibility: visible; }
+@keyframes xg-look {
+  0% { translate: 0 0; }
+  14% { translate: 0 -2px; }
+  28%, 71% { translate: 0 -4px; }
+  86% { translate: 0 -2px; }
+  100% { translate: 0 0; }
+}
+
+/* 读到底掉金币（现有行为，设计稿里只做示意） */
+.coin-drop { position: fixed; z-index: 60; width: 48px; height: 48px; pointer-events: none; }
+.coin-drop svg { width: 100%; height: 100%; display: block; }
+.coin-pop {
+  position: fixed; z-index: 60; padding: 2px 6px; background: var(--surface); color: var(--ink); box-shadow: var(--frame);
+  font-family: var(--font-pixel); font-size: 12px; line-height: 16px; -webkit-font-smoothing: none; pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rb-node.is-flash .fl { animation: tick-fl 300ms steps(1) both; }
+  .coin-drop { animation: coin-fall 600ms steps(6, jump-end) both; }
+}
+@keyframes coin-fall { from { translate: 0 0; } to { translate: 0 132px; opacity: 1; } }
+
+/* reduced-motion：只显示待机第 1 帧，没有帧动画、探头、跳跃（同 Xiaogang.astro） */
+@media (prefers-reduced-motion: reduce) {
+  .xg .xg-f { animation: none !important; visibility: hidden !important; }
+  .xg .xg-f[data-k="idle1"] { visibility: visible !important; }
+  .xg .xg-lift { animation: none !important; }
+}
+html.force-reduced .xg .xg-f { animation: none !important; visibility: hidden !important; }
+html.force-reduced .xg .xg-f[data-k="idle1"] { visibility: visible !important; }
+html.force-reduced .xg .xg-lift { animation: none !important; }

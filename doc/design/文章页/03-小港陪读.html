@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文章页 · 03 二期小港陪读</title>
+<script>
+  // ?theme=light 切白天；?captain 戴帽；?collected 已收过 read 金币；?reduced 模拟减少动效
+  const Q = new URLSearchParams(location.search);
+  if (Q.get('theme') === 'light') document.documentElement.dataset.theme = 'light';
+  if (Q.has('captain')) document.documentElement.dataset.captain = '';
+  if (Q.has('reduced')) document.documentElement.classList.add('force-reduced');
+</script>
+<link rel="stylesheet" href="article.css">
+<link rel="stylesheet" href="buddy.css">
+<style>
+  /* ── 设计稿辅助（沿用 01，不进 src） ── */
+  .hd-ph {
+    position: absolute; top: 20px; left: 50%; translate: -50% 0; width: min(640px, calc(100% - 40px)); height: 88px;
+    display: grid; place-items: center; border: 2px dashed var(--muted); color: var(--muted); text-align: center;
+  }
+  .theme-tag {
+    position: fixed; right: 16px; bottom: 16px; z-index: 70; padding: 4px 8px;
+    background: var(--surface); color: var(--ink); box-shadow: var(--frame);
+  }
+  @media (max-width: 767px) { .theme-tag { display: none; } }
+  .pt { padding-top: 128px; }
+  .main-grid { margin-top: 32px; gap: 24px; }
+  @media (min-width: 1024px) { .main-grid { display: grid; grid-template-columns: minmax(0, 1fr) 16rem; } .pt { padding-top: 160px; } }
+  .toc { display: none; }
+  @media (min-width: 1024px) { .toc { display: block; } }
+  .h1 { font-size: 24px; }
+  @media (min-width: 768px) { .h1 { font-size: 36px; } }
+  .desc { margin-top: 20px; font-size: 18px; color: var(--muted); }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .note-pin { display: inline-block; margin-left: 8px; padding: 0 6px; border: 2px dashed var(--gold); color: var(--gold); font-family: var(--font-pixel); font-size: 12px; line-height: 16px; vertical-align: 2px; -webkit-font-smoothing: none; }
+  [data-theme="light"] .note-pin { border-color: var(--line); color: var(--ink); }
+
+  /* 样张区 */
+  .sheet { margin-top: 96px; }
+  .sheet-h { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-top: 48px; }
+  .sheet-h h2 { font-size: 24px; }
+  .sheet-h h2::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 12px; vertical-align: 0.2em; background: var(--accent); }
+  .cmp { display: grid; gap: 24px; margin-top: 20px; }
+  @media (min-width: 768px) { .cmp { grid-template-columns: 1fr 1fr; } }
+  .cmp .px-win > .prose-post > h2:first-child { margin-top: 0; }
+  .cap { margin-top: 16px; font-size: 14px; line-height: 1.7; color: var(--muted); }
+  .cap b { color: var(--ink); font-weight: 600; }
+  .states { display: flex; flex-wrap: wrap; gap: 24px 32px; margin-top: 20px; align-items: flex-start; }
+  .states figure { display: grid; gap: 8px; justify-items: start; }
+  .states figcaption { font-family: var(--font-pixel); font-size: 12px; line-height: 16px; color: var(--muted); -webkit-font-smoothing: none; }
+  .bar-only { width: 300px; }
+  .bar-only .px-win-bar { margin: 0; }
+  .term-copy.is-hover { background: var(--accent); color: var(--accent-ink); }
+  .term-copy.is-focus { outline: 4px solid var(--gold); outline-offset: -4px; }
+  .tick-zoom { position: relative; width: 40px; height: 32px; transform: scale(3); transform-origin: 0 0; margin: 0 80px 64px 0; }
+  .tick-zoom .bar { position: absolute; inset: 0 0 auto 0; height: 12px; padding: 2px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--surface); border-bottom: 4px solid var(--line); }
+  .tick-zoom .bar i { background: var(--accent); opacity: 0.2; }
+  .tick-zoom .bar i.on { opacity: 1; }
+  .tick-zoom.flash .fl { opacity: 1; }
+  .tick-zoom.flash s { opacity: 1; translate: calc(var(--dx) * 8px) calc(var(--dy) * 8px); }
+  table.spec { width: 100%; margin-top: 20px; border-collapse: collapse; background: var(--surface); font-size: 14px; line-height: 1.6; }
+  table.spec th, table.spec td { border: 2px solid var(--muted); padding: 6px 10px; text-align: left; vertical-align: top; }
+  table.spec th { font-family: var(--font-pixel); font-weight: 400; font-size: 12px; background: var(--surface-2); -webkit-font-smoothing: none; }
+  table.spec code { font-family: var(--font-mono); font-size: 12px; }
+  .tbl-scroll { overflow-x: auto; }
+  .ft-ph {
+    margin-top: 64px; height: 320px; display: grid; place-items: center;
+    border: 2px dashed var(--muted); color: var(--muted); text-align: center;
+  }
+  .ctl {
+    position: fixed; right: 16px; bottom: 16px; z-index: 70; display: grid; gap: 4px; padding: 8px;
+    background: var(--surface); color: var(--ink); box-shadow: var(--frame);
+  }
+  .ctl a { display: block; padding: 4px 8px; min-height: 28px; }
+  .ctl a:hover { background: var(--accent); color: var(--accent-ink); }
+  .ctl a.on::before { content: "■ "; color: var(--gold); }
+  @media (max-width: 1279px) { .ctl { display: none; } }
+
+  /* 设计说明区 */
+  .notes-sep { margin-top: 96px; padding-top: 24px; border-top: 4px dashed var(--muted); }
+  .cmp .rec { color: var(--gold); }
+  .mini { position: relative; height: 300px; margin-top: 4px; overflow: hidden; background: var(--bg); box-shadow: inset 0 0 0 2px var(--muted); }
+  .mini-bar { position: absolute; inset: 0 0 auto 0; height: 8px; background: var(--surface); border-bottom: 2px solid var(--line); }
+  .mini-bar i { position: absolute; top: 2px; left: 2px; height: 4px; width: 38%; background: var(--accent); }
+  .mini-win { position: absolute; left: 96px; right: 92px; top: -40px; bottom: -40px; background: var(--surface); box-shadow: var(--frame); }
+  .mini-toc { position: absolute; right: 16px; top: 24px; width: 60px; height: 92px; background: var(--surface); box-shadow: var(--frame); }
+  .mini-toc i { position: absolute; left: 8px; width: 40px; height: 4px; background: var(--muted); }
+  .mini-toc i.on { background: var(--accent); }
+  .ln { position: absolute; left: 12px; height: 4px; background: var(--muted); opacity: 0.55; }
+  .hh { position: absolute; left: 8px; width: 40px; height: 8px; background: var(--accent); }
+  .hh + .ln { opacity: 1; background: var(--ink); height: 6px; }
+  .tt { position: absolute; left: 10px; right: 30px; background: var(--screen); box-shadow: 0 0 0 2px var(--line); }
+  .mini .rb-road, .mini .rb-xg { display: block; }
+  .mini-line { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed var(--gold); }
+  .mini-line span { position: absolute; left: 104px; top: -20px; padding: 0 4px; background: var(--surface); color: var(--gold); }
+  .mini-note { position: absolute; left: 104px; padding: 0 4px; background: var(--surface); color: var(--muted); font-size: 12px; line-height: 16px; }
+  .formula { margin-top: 20px; }
+  .formula pre { margin: 0; padding: 16px 20px; background: var(--screen); color: var(--screen-ink); font-family: var(--font-mono); font-size: 13px; line-height: 1.9; overflow-x: auto; }
+  .formula pre b { color: var(--gold); font-weight: 400; }
+  .formula pre i { color: var(--muted); font-style: normal; }
+  ul.dots { margin-top: 12px; display: grid; gap: 6px; font-size: 14px; line-height: 1.7; }
+  ul.dots li { position: relative; padding-left: 20px; }
+  ul.dots li::before { content: ""; position: absolute; left: 2px; top: 9px; width: 6px; height: 6px; background: var(--accent); }
+  .swatch { display: inline-block; width: 12px; height: 12px; vertical-align: -1px; margin-right: 4px; box-shadow: 0 0 0 2px var(--line); }
+</style>
+</head>
+<body>
+<nav class="ctl label" aria-label="设计稿开关" data-ctl></nav>
+
+<!-- ② 阅读血条：20 格 + 关卡刻度（脚本生成；刻度改用「阅读线」口径，见说明区） -->
+<div class="reading-bar" aria-hidden="true" data-reading-bar></div>
+
+<div style="position:relative">
+  <div class="hd-ph label">HEADER · 手柄导航（沿用现状，本稿从略）</div>
+</div>
+
+<div class="wrap pt">
+  <a href="#" class="btn btn-ghost">← 全部文章</a>
+
+  <div class="main-grid">
+    <div class="px-win" style="min-width:0">
+      <header>
+        <div class="px-win-bar">
+          <span>LOG · 项目时间 <time datetime="2026-05-08">2026.05.08</time></span>
+          <span>5 MIN</span>
+        </div>
+        <ul class="tags" aria-label="标签">
+          <li><span class="label tag text-accent" style="text-transform:none">Web3</span></li>
+          <li><span class="label tag text-muted" style="text-transform:none">viem</span></li>
+          <li><span class="label tag text-muted" style="text-transform:none">稳定性</span></li>
+        </ul>
+        <h1 class="h1">公共 RPC 不可靠：给 DApp 配多节点 fallback</h1>
+        <p class="desc">一个节点挂了页面就白屏？用 viem 的 fallback transport 把读写分开兜底。</p>
+        <p class="label text-muted" style="margin-top:20px">写于 <time datetime="2026-12-10">2026.12.10</time>，上面的日期是这件事在项目里做完的时间</p>
+      </header>
+      <div class="px-divider" style="margin:40px 0"></div>
+
+      <article class="prose-post">
+        <p>VORAN 上线前压测时发现一个问题：页面偶尔所有余额都显示 0，过几秒又好了。查下来是 BSC 的公共 RPC 节点在限流，请求返回了 429。</p>
+
+        <!-- ⑤ 引用块示例（原文是普通段落，这里借来演示） -->
+        <blockquote class="npc">
+          <span class="npc-face" aria-hidden="true"><svg viewBox="5 7 19 20" shape-rendering="crispEdges"><path d="M17 8h3v1h-3zM21 8h3v1h-3zM16 9h1v1h-1zM20 9h1v1h-1zM24 9h1v1h-1zM16 10h1v1h-1zM19 10h2v1h-2zM23 10h1v1h-1zM16 11h1v1h-1zM19 11h2v1h-2zM23 11h1v1h-1zM0 12h18v1h-18zM19 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM25 12h4v1h-4zM0 13h1v1h-1zM16 13h2v1h-2zM19 13h1v1h-1zM21 13h1v1h-1zM23 13h2v1h-2zM29 13h1v1h-1zM0 14h1v1h-1zM16 14h8v1h-8zM30 14h1v1h-1zM0 15h1v1h-1zM16 15h1v1h-1zM22 15h2v1h-2zM31 15h1v1h-1zM0 16h1v1h-1zM23 16h1v1h-1zM28 16h3v1h-3zM0 17h1v1h-1zM23 17h1v1h-1zM27 17h2v1h-2zM0 18h1v1h-1zM23 18h1v1h-1zM29 18h1v1h-1zM0 19h1v1h-1zM21 19h1v1h-1zM23 19h2v1h-2zM30 19h1v1h-1zM0 20h1v1h-1zM23 20h1v1h-1zM25 20h5v1h-5zM0 21h1v1h-1zM23 21h1v1h-1zM0 22h1v1h-1zM16 22h1v1h-1zM23 22h1v1h-1zM25 22h3v1h-3zM0 23h1v1h-1zM16 23h1v1h-1zM22 23h1v1h-1zM24 23h1v1h-1zM28 23h1v1h-1zM0 24h17v1h-17zM21 24h1v1h-1zM23 24h1v1h-1zM26 24h2v1h-2zM3 25h1v1h-1zM6 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM14 25h1v1h-1zM16 25h3v1h-3zM21 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM2 26h1v1h-1zM4 26h2v1h-2zM7 26h1v1h-1zM9 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM19 26h2v1h-2zM22 26h1v1h-1zM25 26h3v1h-3zM1 27h1v1h-1zM3 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM16 27h1v1h-1zM18 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM5 28h1v1h-1zM7 28h1v1h-1zM16 28h1v1h-1zM18 28h1v1h-1zM21 28h1v1h-1zM23 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM5 29h1v1h-1zM7 29h1v1h-1zM16 29h1v1h-1zM18 29h1v1h-1zM21 29h1v1h-1zM23 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM5 30h1v1h-1zM7 30h1v1h-1zM16 30h1v1h-1zM18 30h1v1h-1zM21 30h1v1h-1zM23 30h1v1h-1zM1 31h1v1h-1zM6 31h1v1h-1zM17 31h1v1h-1zM22 31h1v1h-1z" style="fill:var(--hb-outline)"/><path d="M17 9h3v1h-3zM21 9h3v1h-3zM17 10h2v1h-2zM21 10h2v1h-2zM17 11h2v1h-2zM21 11h2v1h-2zM3 15h4v1h-4z" style="fill:var(--star)"/><path d="M18 12h1v1h-1zM22 12h1v1h-1zM18 13h1v1h-1zM22 13h1v1h-1zM25 13h4v1h-4zM24 14h2v1h-2zM28 14h2v1h-2zM17 15h5v1h-5zM24 15h7v1h-7zM17 16h3v1h-3zM22 16h1v1h-1zM24 16h4v1h-4zM17 17h4v1h-4zM22 17h1v1h-1zM24 17h3v1h-3zM17 18h6v1h-6zM24 18h5v1h-5zM16 19h3v1h-3zM20 19h1v1h-1zM22 19h1v1h-1zM16 20h7v1h-7zM16 21h7v1h-7zM17 22h5v1h-5zM17 23h4v1h-4zM25 23h3v1h-3zM24 24h2v1h-2zM4 25h2v1h-2zM9 25h1v1h-1zM15 25h1v1h-1zM19 25h2v1h-2zM25 25h3v1h-3zM3 26h1v1h-1zM8 26h1v1h-1zM16 26h1v1h-1zM21 26h1v1h-1zM2 27h1v1h-1zM7 27h1v1h-1zM17 27h1v1h-1zM22 27h1v1h-1zM1 28h1v1h-1zM6 28h1v1h-1zM17 28h1v1h-1zM22 28h1v1h-1zM1 29h1v1h-1zM6 29h1v1h-1zM17 29h1v1h-1zM22 29h1v1h-1zM1 30h1v1h-1zM6 30h1v1h-1zM17 30h1v1h-1zM22 30h1v1h-1z" style="fill:var(--accent)"/><path d="M1 13h1v1h-1zM15 13h1v1h-1zM1 23h1v1h-1zM15 23h1v1h-1z" style="fill:var(--muted)"/><path d="M2 13h13v1h-13zM1 14h1v1h-1zM3 14h2v1h-2zM6 14h2v1h-2zM9 14h2v1h-2zM12 14h2v1h-2zM15 14h1v1h-1zM1 15h1v1h-1zM9 15h2v1h-2zM12 15h2v1h-2zM15 15h1v1h-1zM1 16h1v1h-1zM9 16h2v1h-2zM12 16h2v1h-2zM1 17h1v1h-1zM9 17h2v1h-2zM12 17h2v1h-2zM1 18h1v1h-1zM9 18h2v1h-2zM12 18h2v1h-2zM1 19h1v1h-1zM3 19h2v1h-2zM6 19h2v1h-2zM9 19h2v1h-2zM12 19h2v1h-2zM1 20h1v1h-1zM3 20h2v1h-2zM6 20h2v1h-2zM9 20h2v1h-2zM12 20h2v1h-2zM1 21h1v1h-1zM3 21h2v1h-2zM6 21h2v1h-2zM9 21h2v1h-2zM12 21h2v1h-2zM1 22h1v1h-1zM3 22h2v1h-2zM6 22h2v1h-2zM9 22h2v1h-2zM12 22h2v1h-2zM15 22h1v1h-1z" style="fill:var(--coin-face)"/><path d="M2 14h1v1h-1zM5 14h1v1h-1zM8 14h1v1h-1zM11 14h1v1h-1zM14 14h1v1h-1zM2 15h1v1h-1zM8 15h1v1h-1zM11 15h1v1h-1zM14 15h1v1h-1zM2 16h1v1h-1zM8 16h1v1h-1zM11 16h1v1h-1zM14 16h1v1h-1zM2 17h1v1h-1zM8 17h1v1h-1zM11 17h1v1h-1zM14 17h1v1h-1zM2 18h1v1h-1zM8 18h1v1h-1zM11 18h1v1h-1zM14 18h1v1h-1zM2 19h1v1h-1zM5 19h1v1h-1zM8 19h1v1h-1zM11 19h1v1h-1zM2 20h1v1h-1zM5 20h1v1h-1zM8 20h1v1h-1zM11 20h1v1h-1zM2 21h1v1h-1zM5 21h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM2 22h1v1h-1zM5 22h1v1h-1zM8 22h1v1h-1zM11 22h1v1h-1zM14 22h1v1h-1zM2 23h13v1h-13z" style="fill:var(--hb-box-g)"/><path d="M26 14h2v1h-2zM20 16h2v1h-2zM21 17h1v1h-1zM19 19h1v1h-1z" style="fill:var(--hb-red-hi)"/><path d="M7 15h1v1h-1zM7 16h1v1h-1zM7 17h1v1h-1zM7 18h1v1h-1z" style="fill:var(--hb-box-b)"/><path d="M3 16h4v1h-4zM3 17h4v1h-4zM3 18h4v1h-4z" style="fill:var(--warm)"/><path d="M15 16h2v1h-2zM15 17h2v1h-2zM15 18h2v1h-2zM14 19h2v1h-2zM14 20h2v1h-2zM14 21h2v1h-2z" style="fill:var(--screen)"/><path d="M25 19h5v1h-5zM22 22h1v1h-1zM21 23h1v1h-1zM17 24h4v1h-4z" style="fill:var(--hb-accent-shade)"/></svg></span>
+          <p>DApp 的所有链上数据都要经过 RPC 节点。只配一个节点，它就是单点。</p>
+          <span class="npc-more" aria-hidden="true">▼</span>
+        </blockquote>
+
+        <!-- ① h2 关卡牌（定稿 A：括号牌） -->
+        <h2 class="stage" id="s1"><span class="stage-tag" aria-hidden="true">STAGE 1</span><span class="stage-t">读和写走的不是一条路</span></h2>
+        <p>先分清两件事：</p>
+        <!-- ④ 无序列表 -->
+        <ul>
+          <li><strong>写操作</strong>（发交易）默认走用户钱包里配置的 RPC，前端管不着</li>
+          <li><strong>读操作</strong>（查余额、查额度、读合约状态、等交易回执）走的是你在 wagmi 里配的 transport</li>
+        </ul>
+        <p>用户看到的「页面数据出不来」，几乎都是读操作的问题。这部分完全可以自己兜底。</p>
+
+        <h2 class="stage" id="s2"><span class="stage-tag" aria-hidden="true">STAGE 2</span><span class="stage-t">fallback transport</span></h2>
+        <p>viem 提供了 <code>fallback</code>，传一组 transport，前面的失败了自动换下一个：</p>
+
+        <!-- ③ 终端窗口 -->
+        <figure class="px-win term">
+          <div class="px-win-bar">
+            <span>TERMINAL</span>
+            <span class="term-lang">TS</span>
+            <button type="button" class="term-copy" aria-label="复制代码">COPY</button>
+          </div>
+          <div class="term-body">
+<pre><code><span class="k">import</span> { fallback, http } <span class="k">from</span> <span class="s">'viem'</span>;
+<span class="k">import</span> { bsc } <span class="k">from</span> <span class="s">'viem/chains'</span>;
+
+<span class="k">const</span> <span class="c">transports</span> <span class="k">=</span> {
+  [bsc.<span class="c">id</span>]: <span class="f">fallback</span>([
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed1.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed2.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed3.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc-dataseed4.binance.org'</span>),
+    <span class="f">http</span>(<span class="s">'https://bsc.publicnode.com'</span>),
+  ]),
+};</code></pre>
+            <span class="term-scan" aria-hidden="true"></span>
+          </div>
+        </figure>
+
+        <p>把它交给 wagmi 的配置，所有 <code>useReadContract</code>、<code>useBalance</code>、<code>waitForTransactionReceipt</code> 都会自动享受到重试。</p>
+
+        <h2 class="stage" id="s3"><span class="stage-tag" aria-hidden="true">STAGE 3</span><span class="stage-t">几个要调的参数</span></h2>
+        <p><strong>超时。</strong> <code>http()</code> 默认的超时比较长，一个半死不活的节点会让用户等很久才切走。读请求给 5 秒左右比较合适：</p>
+        <figure class="px-win term">
+          <div class="px-win-bar">
+            <span>TERMINAL</span>
+            <span class="term-lang">TS</span>
+            <button type="button" class="term-copy" aria-label="复制代码">COPY</button>
+          </div>
+          <div class="term-body">
+<pre><code><span class="f">http</span>(url, { timeout: <span class="c">5_000</span> })</code></pre>
+            <span class="term-scan" aria-hidden="true"></span>
+          </div>
+        </figure>
+        <p><strong>排序。</strong> <code>fallback</code> 可以开启 <code>rank</code>，它会定期探测各节点的延迟和稳定性，把好的排到前面。节点多、质量参差时值得开；只有两三个差不多的节点时不用开，探测本身也是请求。</p>
+        <p><strong>批量。</strong> <code>http(url, { batch: true })</code> 会把同一时刻发出的多个请求合并成一个 JSON-RPC 批量请求，能明显降低被限流的概率。首页一次要读十几个合约值的时候效果很好。</p>
+
+        <h2 class="stage" id="s4"><span class="stage-tag" aria-hidden="true">STAGE 4</span><span class="stage-t">节点从哪来</span></h2>
+        <ul>
+          <li>官方公共节点：免费，有限流，适合兜底</li>
+          <li>第三方公共节点：同上，换个机房</li>
+          <li>付费节点：稳定，但 key 写在前端等于公开，要在服务商后台限制来源域名</li>
+        </ul>
+        <p>我的排法是付费节点放第一位，公共节点跟在后面。付费节点额度用完或者出故障时，用户无感知地降级到公共节点。</p>
+
+        <h2 class="stage" id="s5"><span class="stage-tag" aria-hidden="true">STAGE 5</span><span class="stage-t">兜不住的情况</span></h2>
+        <p><strong>所有节点都挂了。</strong> 很少见，但要有个体面的表现：数据位显示占位符加一个重试按钮，不要显示 0。余额显示 0 会吓到人。</p>
+        <p><strong>节点数据不同步。</strong> 不同节点的区块高度可能差一两个块。刚发完交易就去读状态，有可能读到的是旧值。等回执的时候带上确认数，或者读完发现没变就过一两秒再读一次。</p>
+        <p><strong>用户钱包的 RPC 有问题。</strong> 发交易失败且报的是网络错误时，提示用户检查钱包的网络设置，这一段前端代码改不了。</p>
+
+        <h2 class="stage" id="s6"><span class="stage-tag" aria-hidden="true">STAGE 6</span><span class="stage-t">顺手做的事</span></h2>
+        <p>把合约读取的错误统一接到一个地方，区分「合约 revert」和「网络错误」。前者是业务问题，要告诉用户原因；后者只需要一句「网络繁忙，请重试」。两种混在一起显示，用户和你自己排查起来都费劲。</p>
+      </article>
+    </div>
+
+    <nav class="toc px-win" aria-label="目录">
+      <p class="px-win-bar"><span>MAP</span></p>
+      <ul>
+        <li><a href="#s1">读和写走的不是一条路</a></li>
+        <li><a href="#s2" class="is-active">fallback transport</a></li>
+        <li><a href="#s3">几个要调的参数</a></li>
+        <li><a href="#s4">节点从哪来</a></li>
+        <li><a href="#s5">兜不住的情况</a></li>
+        <li><a href="#s6">顺手做的事</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <section class="px-win" style="margin-top:48px" aria-label="存档点">
+    <p class="px-win-bar"><span>SAVE POINT</span></p>
+    <p class="font-pixel" style="display:flex;align-items:center;gap:12px;font-size:24px">
+      <svg class="text-gold" width="24" height="24" viewBox="0 0 8 8" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true" style="flex:none"><rect x="0" y="0" width="7" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="2" y="1" width="3" height="1"/><rect x="6" y="1" width="2" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="2" y="2" width="3" height="1"/><rect x="6" y="2" width="2" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="6" y="3" width="2" height="1"/><rect x="0" y="4" width="8" height="1"/><rect x="0" y="5" width="2" height="1"/><rect x="6" y="5" width="2" height="1"/><rect x="0" y="6" width="2" height="1"/><rect x="6" y="6" width="2" height="1"/><rect x="0" y="7" width="8" height="1"/></svg>GAME SAVED · 读完了
+    </p>
+    <nav style="margin-top:24px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))" aria-label="上下篇">
+      <a href="#" class="save-link"><p class="label text-accent">← 上一篇</p><p class="font-pixel" style="margin-top:8px;font-size:24px">小程序里没有 EventSource，AI 流式对话怎么做</p></a>
+      <a href="#" class="save-link" style="text-align:right"><p class="label text-accent">下一篇 →</p><p class="font-pixel" style="margin-top:8px;font-size:24px">把 AI 认出的 K 线形态画到图上</p></a>
+    </nav>
+  </section>
+
+  <div class="ft-ph label">FOOTER · 页脚（沿用现状，本稿从略）</div>
+  <div id="page-end"></div>
+
+  <!-- ═════════ 设计说明：不属于页面。进度按 #page-end 以上计算，滚到这里时小港停在终点平台 ═════════ -->
+  <section class="sheet notes-sep">
+    <p class="label text-muted">ARTICLE · PHASE 2 · 小港陪读 · SPEC SHEET</p>
+
+    <div class="sheet-h"><h2>① 路放在哪 · 两种形态</h2><span class="label text-muted">上面整页按 B 画</span></div>
+    <div class="cmp">
+      <div class="px-win">
+        <p class="px-win-bar"><span>A · 视口里固定的栈道</span><span>不推荐</span></p>
+        <div class="mini" data-mini="a"></div>
+        <p class="cap"><b>一条整屏高的竖栈道钉在页边</b>，小港的高度 = 进度，像竖过来的血条。好处是路和终点永远整条在屏幕里，算法最简单。问题是它成了血条、目录之外的<b>第三个进度条</b>；而且小港和正在读的内容没有空间关系——按现在的进度口径，它「经过」某个 h2 时那个标题已经滚出屏幕顶，抬头看的是空白，缩壳时旁边也没有代码块。1280 宽下页边只有 76px，一根到顶到底的竖条也显得挤。</p>
+      </div>
+      <div class="px-win">
+        <p class="px-win-bar"><span>B · 跟着正文滚动的栈道</span><span class="rec">主推</span></p>
+        <div class="mini" data-mini="b"></div>
+        <p class="cap"><b>路画在文档里，紧贴正文窗口左外框</b>，跟正文一起滚：每个 h2 旁边是一个关卡点，每个代码块旁边那段换成数据线。小港站在视口 30% 高的<b>阅读线</b>上（目录高亮切换用的也是这条线），读者往下滚，路往上走，小港原地迈步——横版过关的老办法。哪个标题、哪个终端从它身边经过，它就对哪个做反应，反应和读者视线在同一高度。代价是多算一套文档坐标，走路主要靠「路在动」来表现。</p>
+      </div>
+    </div>
+
+    <div class="sheet-h"><h2>② 页边放不放得下</h2><span class="label text-muted">wrap 最大 1200（1120 + 两侧 40），窗口外框 4px</span></div>
+    <div class="tbl-scroll">
+    <table class="spec">
+      <tr><th>视口宽</th><th>页边（视口左缘 → 窗口外框）</th><th>路</th><th>小港（32 框 / 实际像素）</th><th>和外框的间距</th><th>左侧余量</th></tr>
+      <tr><td>1440</td><td>156px</td><td>x 108–120</td><td>x 120–152 / 120–144</td><td>12px（实际像素到外框）</td><td>108px</td></tr>
+      <tr><td>1280</td><td>76px</td><td>x 28–40</td><td>x 40–72 / 40–64</td><td>12px</td><td>28px</td></tr>
+      <tr><td>&lt; 1280</td><td>≤ 75px（1200 时只剩 36px）</td><td colspan="4">不出现：路和小港都不渲染，不占位</td></tr>
+    </table>
+    </div>
+    <ul class="dots">
+      <li>位置一律以<b>正文窗口外框左缘 F</b> 为基准：路 = F − 48 起 12px，小港 32 框 = F − 36 起。转 90° 后精灵最右 8 列是透明的，所以看上去离外框 12px，不贴边。</li>
+      <li><b>窗口投影</b>（12px <code>--shade</code>）在右下方，左侧没有，页边这边不用让。<b>右侧目录</b>在 wrap 里面，跟页边无关，小港永远不会走到右边。</li>
+      <li><b>顶部血条</b> 16px 高（z 55）。小港 z 2，在血条下面；中心夹在视口 [40, 视口高 − 40] 之间，再快的滚动也不会钻到血条底下或掉出屏幕。</li>
+      <li>真实页面背景是海港画布，路的两侧有 2px <code>--hb-outline</code> 描边，压在天空、水面上都能看清轮廓。</li>
+    </ul>
+
+    <div class="sheet-h"><h2>③ 小港在哪 · 映射公式</h2><span class="label text-muted">和血条同一个 p</span></div>
+    <div class="px-win formula">
+      <p class="px-win-bar"><span>FORMULA</span></p>
+<pre><i>// 每帧（rAF），只在 ≥1280 且不在演示模式时跑</i>
+<b>R</b>   = round(0.3 × innerHeight)            <i>// 阅读线：视口 30% 高，和目录 rootMargin 的 -70% 是同一条线</i>
+<b>M</b>   = scrollHeight − innerHeight          <i>// 血条用的可滚动距离</i>
+<b>p</b>   = scrollY / M                         <i>// 阅读进度，血条同一个</i>
+<b>E</b>   = R + 0.975 × M                       <i>// 终点：血条第 20 格点亮（round(p×20) = 20）时小港的位置</i>
+目标 = clamp(R + p × M, 路顶 + 16, E)         <i>// 文档坐标，即 scrollY + R</i>
+pos += (目标 − pos) × (1 − e^(−dt / 0.12s))   <i>// 跟随：稳定滚动时落后约 0.12 秒的路程；目录跳转 3000px 约 0.5 秒追上</i>
+pos  = clamp(pos, scrollY + 40, scrollY + innerHeight − 40)
+速度 v = Δpos / dt：|v| ≤ 6px/s 持续 120ms → 待机；6 &lt; |v| ≤ 900 → 走；&gt; 900 → 小跑
+关卡点 y = h2 顶 + 10（STAGE 小牌中线）；经过 = pos 从上往下越过它
+终端段 = [代码块 figure 顶, 底]；pos 落在段内 → 缩壳</pre>
+    </div>
+    <ul class="dots">
+      <li><b>要和一期一起改的一处：</b>血条刻度现在是 <code>--at = h2 顶 / M</code>，即 h2 滚到视口最顶上才点亮。二期改成 <code>(h2 顶 + 10 − R) / M</code>，刻度点亮、路上关卡点点亮、小港抬头、目录切换高亮四件事落在同一帧。不改的话小港会比刻度早 R 像素（约 0.3 屏）抬头。本稿的血条已按新口径画。</li>
+      <li>读到底：<code>reading.ts</code> 在第 20 格点亮时派发一个事件，小港收到就跳（不等它自己走到），血条末端同时掉金币；已收过 <code>read</code> 的只跳不掉。</li>
+      <li>街机演示模式盖上时 rAF 循环停掉、精灵帧动画暂停（<code>animation-play-state: paused</code>），演示结束从当前位置接着跟。</li>
+      <li>正文窗口不足一屏（M &lt; 视口高）的短页：路照画，小港停在路顶不动，到底照样跳。</li>
+    </ul>
+
+    <div class="sheet-h"><h2>④ 规格</h2><span class="label text-muted">尺寸、用色、动效；六个状态的分帧见 04</span></div>
+    <div class="tbl-scroll">
+    <table class="spec">
+      <tr><th>元素</th><th>尺寸</th><th>用色</th><th>动效</th></tr>
+      <tr><td>路</td><td>12px 宽，窗口顶到终点平台；板面每 12px 一道 2px 横缝；顶上 20×8 桩帽</td><td>描边 <code>--hb-outline</code>；板面 <code>--crate-wood</code>，横缝和桩帽 <code>--crate-hi</code>（第三期已有的颜色角色）</td><td>无，跟页面滚</td></tr>
+      <tr><td>关卡点</td><td>12×12，2px 边，压在路上，中心 = STAGE 小牌中线</td><td>边 <code>--line</code>；未经过 <code>--surface</code>；经过 <code>--gold</code>；白闪 <code>--star</code></td><td>小港经过时点亮，300ms steps(1) 白闪一格，同血条刻度。往回走不熄</td></tr>
+      <tr><td>终端段</td><td>代码块 figure 的上下沿对齐；中线 2×4 虚线</td><td>底 <code>--screen</code>；虚线 <code>--screen-ink</code>；描边 <code>--hb-outline</code></td><td>无</td></tr>
+      <tr><td>终点平台</td><td>40×8，路底向右伸；左侧 4×24 旗杆 + 12×8 旗</td><td>板 <code>--crate-wood</code>；描边、旗杆 <code>--hb-outline</code>；旗 <code>--gold</code></td><td>无</td></tr>
+      <tr><td>小港</td><td>1 倍 32×32；爬路时顺时针转 90°；平台上站直</td><td>沿用 <code>CRAB_COLORS</code>；戴帽沿用 <code>HAT_COLORS</code></td><td>见 04：待机 1.2s 循环、走 0.5s 循环、小跑 0.25s 循环、抬头 600ms、缩壳无过渡、跳 600ms、转身 90ms</td></tr>
+      <tr><td>reduced-motion</td><td colspan="3">小港直接站在目标位置，只显示待机第 1 帧；不走、不跑、不探头、不缩壳、不跳（到底时站上平台）。关卡点照样变金，不闪。血条在 reduced 下本来就隐藏</td></tr>
+    </table>
+    </div>
+
+    <div class="sheet-h"><h2>⑤ 浅色主题下的对比</h2><span class="label text-muted">路和小港都是装饰（aria-hidden），按非文字图形 3:1 看</span></div>
+    <div class="tbl-scroll">
+    <table class="spec">
+      <tr><th>部位</th><th>夜晚（底 <code>--bg</code> #0b1030）</th><th>白天（底 <code>--bg</code> #7cc8ff）</th></tr>
+      <tr><td>路的轮廓</td><td><span class="swatch" style="background:#a6b0dc"></span>横缝 <code>--crate-hi</code> 8.7:1，板面 <code>--crate-wood</code> 2.2:1——夜里靠一道道亮横缝读出「梯子」，板面本身压低，不和正文抢</td><td><span class="swatch" style="background:#1a1a2e"></span>描边 <code>--hb-outline</code> 9.4:1，板面 <code>--crate-wood</code> 3.2:1</td></tr>
+      <tr><td>关卡点</td><td>边 <code>--line</code> 16.9:1；金 <code>--gold</code> 13.4:1</td><td>边 <code>--line</code> 9.4:1；金 <code>--gold</code> 和天空只有 1.6:1，靠 2px 深色边框出形</td></tr>
+      <tr><td>终端段</td><td>底和夜空几乎同色，靠 <code>--screen-ink</code> 虚线（15.6:1）读出来</td><td><code>--screen</code> 深底 9.4:1，一眼可见</td></tr>
+      <tr><td>小港</td><td>红身体 <code>--accent</code> 4.2:1，金箱 13.4:1；描边和夜空同色，轮廓靠色块</td><td>描边 9.4:1 完整包住（红身体对天空只有 2.8:1，全靠描边），比夜晚清楚</td></tr>
+    </table>
+    </div>
+  </section>
+
+  <div style="margin-top:40px;padding-bottom:80px"><a href="#" class="btn btn-ghost">回到文章列表</a></div>
+</div>
+
+<!-- 二期：路和小港（≥1280 才显示；挂在 body 下，绝对定位在文档坐标里） -->
+<div class="rb-road" aria-hidden="true" data-road><span class="rb-goal"></span></div>
+<div class="rb-xg" aria-hidden="true" data-pose="climb" data-xg><div class="rb-rot"></div></div>
+
+<script src="xg-sprites.js"></script>
+<script src="buddy.js"></script>
+<script>
+(() => {
+  const html = document.documentElement;
+  const light = html.dataset.theme === 'light';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || html.classList.contains('force-reduced');
+
+  // 设计稿开关
+  const link = (key, val, text) => {
+    const q = new URLSearchParams(location.search);
+    const on = val === null ? q.has(key) : q.get(key) === val;
+    if (on) q.delete(key); else q.set(key, val ?? '');
+    const s = q.toString().replace(/=(&|$)/g, '$1');
+    return `<a href="?${s}" class="${on ? 'on' : ''}">${text}</a>`;
+  };
+  document.querySelector('[data-ctl]').innerHTML =
+    link('theme', 'light', light ? '白天 → 切夜晚' : '夜晚 → 切白天') + link('captain', null, '船长帽') + link('collected', null, '已收过 read') + link('reduced', null, '减少动效');
+
+  const article = document.querySelector('article.prose-post');
+  const win = article.closest('.px-win');
+  const h2s = [...article.querySelectorAll('h2.stage')];
+  const terms = [...article.querySelectorAll('figure.term')];
+  const pageEnd = document.getElementById('page-end');
+  const tocLinks = [...document.querySelectorAll('.toc a')];
+  const road = document.querySelector('[data-road]');
+  const xg = document.querySelector('[data-xg]');
+  xg.firstElementChild.innerHTML = xgSprite('idle', 1);
+  const spr = xg.querySelector('.xg');
+
+  // 血条
+  const bar = document.querySelector('[data-reading-bar]');
+  bar.innerHTML = '<i></i>'.repeat(20);
+  const cells = [...bar.children];
+  const ticks = h2s.map(() => {
+    const b = document.createElement('b');
+    b.className = 'rb-tick';
+    b.innerHTML = '<span class="m"><span class="fl"></span></span><s></s><s></s><s></s><s></s>';
+    bar.append(b);
+    return b;
+  });
+
+  let R, M, E, roadTop, F, nodes = [], segs = [];
+  const docY = (el) => el.getBoundingClientRect().top + scrollY;
+  function layout() {
+    R = Math.round(innerHeight * 0.3);
+    M = Math.max(1, Math.round(docY(pageEnd) - innerHeight));
+    E = Math.round(R + 0.975 * M);
+    F = Math.round(win.getBoundingClientRect().left) - 4;
+    roadTop = Math.round(docY(win));
+    road.style.left = F - 48 + 'px';
+    road.style.top = roadTop + 'px';
+    road.style.height = E + 16 - roadTop + 'px';
+    road.querySelectorAll('.rb-node,.rb-seg').forEach((n) => n.remove());
+    segs = terms.map((t) => {
+      const a = Math.round(docY(t)), b = Math.round(a + t.offsetHeight);
+      const s = document.createElement('span');
+      s.className = 'rb-seg';
+      s.style.top = a - roadTop + 'px';
+      s.style.height = b - a + 'px';
+      road.append(s);
+      return [a, b];
+    });
+    nodes = h2s.map((h, i) => {
+      const y = Math.round(docY(h) + 10);
+      const n = document.createElement('span');
+      n.className = 'rb-node';
+      n.innerHTML = '<span class="fl"></span>';
+      n.style.top = y - roadTop + 'px';
+      road.append(n);
+      ticks[i].style.setProperty('--at', Math.min(1, Math.max(0, (y - R) / M)));
+      return { y, el: n, tick: ticks[i], lit: false };
+    });
+  }
+
+  const flash = (el) => { el.classList.add('is-lit', 'is-flash'); setTimeout(() => el.classList.remove('is-flash'), 300); };
+  let full = false, collected = Q.has('collected');
+  function dropCoin() {
+    if (collected) return;
+    collected = true;
+    const r = cells[19].getBoundingClientRect();
+    const c = document.createElement('div');
+    c.className = 'coin-drop';
+    c.innerHTML = coinSvg();
+    c.style.left = r.left + r.width / 2 - 24 + 'px';
+    c.style.top = '20px';
+    document.body.append(c);
+    setTimeout(() => {
+      const p = document.createElement('div');
+      p.className = 'coin-pop';
+      p.textContent = '+1 COIN';
+      p.style.left = r.left + r.width / 2 - 64 + 'px';
+      p.style.top = '160px';
+      document.body.append(p);
+      setTimeout(() => { c.remove(); p.remove(); }, 900);
+    }, reduced ? 0 : 600);
+  }
+
+  let pos = null, prevPos = 0, last = 0, dir = 1, lock = null, still = 0, pose = 'climb';
+  const now = () => performance.now();
+  function frame(t) {
+    const dt = Math.min(0.1, (t - (last || t)) / 1000) || 1 / 60;
+    last = t;
+    const p = Math.min(1, Math.max(0, scrollY / M));
+    // 血条
+    const n = Math.round(p * 20);
+    cells.forEach((c, i) => c.classList.toggle('is-on', i < n));
+    nodes.forEach((nd) => { if (!nd.tick.classList.contains('is-lit') && p >= Number(nd.tick.style.getPropertyValue('--at'))) flash(nd.tick); });
+    const isFull = n === 20;
+    // 目录高亮：同一条阅读线（现有 reading.ts 的 rootMargin -70% 口径）
+    let act = h2s[0].id;
+    nodes.forEach((nd, i) => { if (nd.y - 10 <= scrollY + R) act = h2s[i].id; });
+    tocLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === '#' + act));
+
+    const target = Math.min(E, Math.max(roadTop + 16, scrollY + R));
+    if (pos === null) { pos = prevPos = target; nodes.forEach((nd) => { if (nd.y <= pos) { nd.el.classList.add('is-lit'); nd.lit = true; } }); }
+
+    if (lock && t >= lock.until) { lock.after?.(); lock = null; }
+    if (!lock) {
+      if (reduced) pos = target;
+      else {
+        pos += (target - pos) * (1 - Math.exp(-dt / 0.12));
+        if (Math.abs(target - pos) < 0.5) pos = target;
+      }
+      pos = Math.min(scrollY + innerHeight - 40, Math.max(scrollY + 40, pos));
+    }
+    const v = (pos - prevPos) / dt;
+
+    // 关卡点：从上往下越过
+    nodes.forEach((nd) => {
+      if (nd.lit || !(prevPos < nd.y && pos >= nd.y)) return;
+      nd.lit = true;
+      flash(nd.el);
+      if (!reduced && !lock && Math.abs(v) <= 900 && pose === 'climb') { pos = nd.y; lock = { type: 'look', until: t + 600 }; }
+    });
+
+    // 到底
+    if (isFull && !full) {
+      full = true;
+      pose = 'stand'; pos = E; dir = 1;
+      if (!reduced) lock = { type: 'jump', until: t + 600 };
+      dropCoin();
+    } else if (!isFull) full = false;
+    if (pose === 'stand' && target < E - 2) { pose = 'climb'; dir = -1; }
+
+    // 转身
+    if (!lock && pose === 'climb' && Math.abs(v) > 6 && Math.sign(v) !== dir && !reduced) {
+      const nd = Math.sign(v);
+      pos = prevPos;
+      lock = { type: 'turn', until: t + 90, after: () => { dir = nd; } };
+    }
+
+    let state;
+    const inSeg = segs.some(([a, b]) => pos >= a && pos <= b);
+    if (lock) state = lock.type;
+    else if (pose === 'stand') state = 'idle';
+    else if (inSeg) state = 'hide';
+    else if (Math.abs(v) > 900) { state = 'run'; still = 0; }
+    else if (Math.abs(v) > 6) { state = 'walk'; still = 0; }
+    else { still += dt; state = still > 0.12 ? 'idle' : spr.dataset.state === 'hide' ? 'idle' : spr.dataset.state; }
+    if (reduced) state = 'idle';
+
+    prevPos = pos;
+    const x = pose === 'stand' ? F - 40 : F - 36;
+    xg.style.transform = `translate(${x}px, ${Math.round(pos - 16)}px)`;
+    if (xg.dataset.pose !== pose) xg.dataset.pose = pose;
+    if (spr.dataset.state !== state) spr.dataset.state = state;
+    if (spr.dataset.dir !== String(dir)) spr.dataset.dir = dir;
+    requestAnimationFrame(frame);
+  }
+
+  // 两个对比小样
+  const mini = (el, kind) => {
+    const lines = (top, k) => Array.from({ length: k }, (_, i) => `<i class="ln" style="top:${top + i * 10}px;width:${[150, 170, 120, 160, 140][i % 5]}px"></i>`).join('');
+    const content = `<div class="mini-win">${lines(60, 4)}<i class="hh" style="top:112px"></i><i class="ln" style="top:124px;width:110px"></i>${lines(140, 3)}<i class="tt" style="top:176px;height:64px"></i>${lines(256, 3)}<i class="hh" style="top:300px"></i><i class="ln" style="top:312px;width:96px"></i>${lines(328, 2)}</div>
+      <div class="mini-toc"><i style="top:12px"></i><i class="on" style="top:24px"></i><i style="top:36px"></i><i style="top:48px"></i><i style="top:60px"></i><i style="top:72px"></i></div><div class="mini-bar"><i></i></div>`;
+    // 小样里的窗口外框左缘 = 96 - 4 = 92
+    const crab = (y, state = 'idle') => `<div class="rb-xg" data-pose="climb" style="transform:translate(56px,${y - 16}px)"><div class="rb-rot">${xgSprite(state, 1)}</div></div>`;
+    if (kind === 'a') {
+      el.innerHTML = content + `<div class="rb-road" style="left:44px;top:24px;height:264px">
+        <span class="rb-node is-lit" style="top:34px"></span><span class="rb-node is-lit" style="top:70px"></span><span class="rb-seg" style="top:84px;height:16px"></span>
+        <span class="rb-node" style="top:118px"></span><span class="rb-node" style="top:172px"></span><span class="rb-seg" style="top:190px;height:12px"></span><span class="rb-node" style="top:226px"></span></div>`
+        + crab(24 + 100) + `<p class="mini-note" style="top:276px">固定在视口 · 高度 = p</p>`;
+    } else {
+      el.innerHTML = content + `<div class="rb-road" style="left:44px;top:-40px;height:400px">
+        <span class="rb-node is-lit" style="top:120px"></span><span class="rb-seg" style="top:176px;height:64px"></span><span class="rb-node" style="top:304px"></span></div>`
+        + `<div class="mini-line" style="top:90px"><span class="label">阅读线 30%</span></div>`
+        + crab(90) + `<p class="mini-note" style="top:276px">随正文滚 · 小港在阅读线</p>`;
+    }
+  };
+  document.querySelectorAll('[data-mini]').forEach((el) => mini(el, el.dataset.mini));
+
+  const start = () => {
+    layout();
+    if (Q.has('y')) scrollTo(0, Number(Q.get('y')));
+    if (Q.has('at')) { const el = document.querySelector(Q.get('at')); if (el) scrollTo(0, docY(el) - R + Number(Q.get('dy') || 0)); }
+    requestAnimationFrame(frame);
+  };
+  addEventListener('resize', layout);
+  if (document.fonts) document.fonts.ready.then(start); else start();
+})();
+</script>
+</body>
+</html>

@@ -17,6 +17,7 @@ export function initReading() {
     if (reduced) bar.style.display = 'none';
     const cells = [...bar.children];
     let lit = -1;
+    let completed = false;
     // 读到底：20 格填满时，从进度条末端掉出一枚金币（reduced-motion 下进度条藏起来，仍按滚动进度判断）
     const dropCoin = () => {
       const r = (cells[cells.length - 1] ?? bar).getBoundingClientRect();
@@ -28,6 +29,10 @@ export function initReading() {
         if (n === lit) return;
         lit = n;
         if (!reduced) cells.forEach((c, i) => c.classList.toggle('is-on', i < n));
+        if (n === cells.length && !completed) {
+          completed = true;
+          window.dispatchEvent(new Event('reading:complete'));
+        }
         if (n === cells.length && !has('read')) dropCoin();
       }),
     );

@@ -104,8 +104,9 @@ export function initArticle() {
     let progress = 0;
     const place = () => {
       const max = document.documentElement.scrollHeight - innerHeight;
+      const R = Math.round(0.3 * innerHeight);
       h2s.forEach((h, i) => {
-        const at = max > 0 ? (h.getBoundingClientRect().top + scrollY) / max : 0;
+        const at = max > 0 ? (h.getBoundingClientRect().top + scrollY + 10 - R) / max : 0;
         ticks[i].style.setProperty('--at', String(Math.min(1, Math.max(0, at))));
       });
     };
