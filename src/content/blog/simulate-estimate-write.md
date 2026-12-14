@@ -9,7 +9,7 @@ minutes: 5
 
 DApp 里最伤用户的事，是交易上链之后才失败：gas 花了，事没办成，钱包里只留一句 `execution reverted`。
 
-在 WorldBank、SAAS 盲盒和后来的 VORAN 里，我把合约写操作统一封成了一个函数，名字就叫它做的三件事：`simulateEstimateAndWrite`。
+在几个 BSC 上的 DeFi 项目和后来的 VORAN 里，我把合约写操作统一封成了一个函数，名字就叫它做的三件事：`simulateEstimateAndWrite`。
 
 ## 第一步：模拟
 

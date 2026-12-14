@@ -6,7 +6,7 @@ summary: "给 Web3 项目方用的无代码 DeFi 搭建平台，我在这里接�
 stack: ["Vue", "Vuex", "Element UI", "ethers.js", "Webpack", "vue-i18n"]
 tags: ["Web3", "管理后台"]
 featured: false
-order: 10
+order: 8
 links:
   - label: "saasgo.xyz"
     href: "https://saasgo.xyz"

@@ -57,7 +57,7 @@ export const workflowTools = [
   {
     name: 'CLAUDE.md',
     use: '项目规矩。新会话不用重新交代背景，它自己知道颜色用哪个变量、组件有没有现成的。',
-    where: '凡溢健康小程序和后台、Longstock、AxionAI、VORAN、这个博客',
+    where: '凡溢健康小程序和后台、Longstock、VORAN、这个博客',
   },
   {
     name: '子代理',

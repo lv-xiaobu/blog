@@ -6,7 +6,7 @@ summary: "两个 Telegram Mini App：TON 上的 Meme 代币发射平台，和带
 stack: ["React 18", "Vue 3", "TypeScript", "telegram-apps SDK", "TON Connect", "@ton/core", "SWR", "Pinia", "lightweight-charts", "xgplayer"]
 tags: ["Web3", "Telegram"]
 featured: false
-order: 9
+order: 7
 ---
 
 两个 Telegram Mini App。Notmeme 是 TON 链上的 Meme 代币发射平台，支持创建 Jetton、买卖和行情查看；短剧应用提供短剧播放、小说阅读和 TON 链上充值。
